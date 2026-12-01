@@ -45,6 +45,10 @@
   position: absolute; left: -9%; top: -18%; width: 118%; height: 136%; z-index: 0; pointer-events: none;
   filter: blur(20px) saturate(1.5) brightness(1.15); opacity: .5;
   animation: m3fPulse 3.8s ease-in-out infinite;
+  /* El resplandor se desvanece dentro de su propia caja: nunca queda un borde recto, ni siquiera cuando el
+     carrusel móvil (overflow:auto) recorta lo que sobresale. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
 }
 
 /* Hover / foco / pulsación: un poco más de brillo */
