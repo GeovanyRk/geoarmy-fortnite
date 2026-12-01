@@ -5,11 +5,21 @@
   NS.loadMock = function () {
     return fetch('data/mundo-03.mock.json').then(function (r) { return r.json(); });
   };
-  NS.mountPortal = function (cfg) {
-    var slot = document.getElementById('m3fPortalSlot');
-    if (!slot || !cfg || !cfg.portal || !cfg.portal.imagen_lista) return;   // sin imagen -> se queda el marcador
-    var img = new Image(); img.alt = 'Portal dimensional — Mundo 03 Fortnite';
-    img.src = '../' + cfg.portal.imagen; slot.textContent = ''; slot.appendChild(img);
-  };
-  NS.loadMock().then(NS.mountPortal).catch(function () {});
+
+  // geoarmy-account.js dibuja enlaces relativos a la raíz del sitio (p. ej. "mi-geoarmy.html").
+  // Esta página vive en mundo-03/, así que se les antepone "../" sin tocar el archivo compartido.
+  function fixAccountLinks() {
+    var w = document.getElementById('geoAccountWidget');
+    if (!w) return;
+    w.querySelectorAll('a[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (!h || /^([a-z][a-z0-9+.-]*:|\/|#|\.\.\/)/i.test(h)) return;
+      a.setAttribute('href', '../' + h);
+    });
+  }
+  var w = document.getElementById('geoAccountWidget');
+  if (w) {
+    fixAccountLinks();
+    new MutationObserver(fixAccountLinks).observe(w, { childList: true, subtree: true });
+  }
 })();
