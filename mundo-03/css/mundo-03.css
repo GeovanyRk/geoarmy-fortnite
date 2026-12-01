@@ -1,0 +1,9 @@
+/* Mundo 03 — Fortnite · prefijo de clases: m3f- (nunca reutilizar .v3-world-locked ni .v3-world-planet-img) */
+.m3f-page{min-height:100vh;background:#0a0a14;color:#eaf2ff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+.m3f-top{padding:14px 20px}.m3f-top a{color:#a970ff;text-decoration:none;font-weight:600}
+.m3f-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.m3f-title{font-family:'Orbitron','Space Grotesk',sans-serif;letter-spacing:.18em;font-size:clamp(1.2rem,3vw,2rem);margin:0 0 .6rem}
+.m3f-sub{color:#a9bad6;margin:0 0 1.6rem}
+/* Hueco reservado para el PORTAL EN FORMA DE INFINITO (imagen y diseño pendientes) */
+.m3f-portal-slot{width:min(560px,86vw);aspect-ratio:2/1;margin:0 auto;border:2px dashed rgba(169,112,255,.45);border-radius:999px;display:flex;align-items:center;justify-content:center;color:#a9bad6;font-size:.9rem}
+.m3f-portal-slot img{width:100%;height:100%;object-fit:contain}

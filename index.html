@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- GAF-TEST:BEGIN -->
+<script src="js/fortnite-test/env.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<!-- GAF-TEST:END -->
+  <script defer src="js/geoarmy-season.js?v=20261201"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GeoArmy — Comunidad de Geovannyrk</title>
+  <meta name="description" content="Cuartel general de la comunidad GeoArmy. Streams de Fortnite y Overwatch con Geovannyrk en Twitch."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+  <!-- Google Analytics -->
+  <!-- Mi Geo Army: cuentas (Supabase Auth + Twitch) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- Tema V3 (espacial/holográfico) — antes vivía inline aquí, ahora es un archivo
+       compartido para poder reusarlo en mi-geoarmy.html y páginas nuevas -->
+  <link rel="stylesheet" href="css/v3-theme.css"/>
+  <link rel="stylesheet" href="css/geoarmy-guide.css?v=3"/>
+  <link rel="stylesheet" href="css/index-racha.css?v=1"/>
+
+  <style>
+    /* Correcciones móviles del inicio */
+    html.panels-ready .panel-tabs{ display:none !important; }
+    @media (max-width:760px){
+      .ga-dropdown{ right:auto; left:0; max-width:min(260px, calc(100vw - 32px)); }
+    }
+
+    /* Pin de Streamer vs Viewer */
+    .v3-planet-nav a.svv-pin .svv-pin-icon,
+    .v3-planet-nav a.svv-pin:hover .svv-pin-icon,
+    .v3-planet-nav a.svv-pin:focus-visible .svv-pin-icon{
+      background:none; border:0; box-shadow:none; border-radius:0;
+    }
+    .v3-planet-nav a.svv-pin:hover .svv-pin-icon,
+    .v3-planet-nav a.svv-pin:focus-visible .svv-pin-icon{ transform:scale(1.18); }
+    .v3-planet-nav a.svv-pin .v3-marker-label{
+      color:#fff1d6; border-color:rgba(255,122,26,.65);
+      background:linear-gradient(90deg, rgba(40,12,4,.94), rgba(20,8,34,.94));
+    }
+    .v3-planet-nav a.svv-pin .svv-pin-icon{
+      width:72px; height:63px; flex:none; margin-bottom:-8px;
+      overflow:visible; padding:0;
+    }
+    .v3-planet-nav a.svv-pin .svv-pin-vs{
+      display:block; width:100%; height:100%; max-width:none; object-fit:contain;
+    }
+    @media (max-width:560px){
+      .v3-planet-nav a.svv-pin .svv-pin-icon{
+        width:58px; height:51px; margin-bottom:-6px;
+      }
+    }
+
+    /* Mundo 02: el teaser solo se sustituye al llegar el 3 nov 2026, 19:00 ET.
+       La apertura económica REAL sigue controlada por Supabase. */
+    .v3-world-slide-02 .world-02-coming-soon{
+      position:relative;
+      overflow:hidden;
+    }
+    .v3-world-slide-02 .world-02-coming-soon > .world-02-teaser{
+      display:block;
+      width:100%;
+      height:auto;
+      filter:brightness(.78) saturate(.88);
+    }
+    .v3-world-slide-02 .world-02-coming-soon.is-unlocked > .world-02-teaser{
+      display:none;
+    }
+    /* Misma flotación que Mundo 01 y Mundo 03 (v3Float del tema V3).
+       El desbloqueo quita .v3-world-locked; restauramos solo su animación. */
+    .v3-world-slide-02 .world-02-coming-soon.is-unlocked{
+      animation: v3Float 6s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .v3-world-slide-02 .world-02-coming-soon.is-unlocked{
+        animation:none;
+      }
+    }
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open[hidden]{display:none!important;}
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open{
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:0;
+      width:100%;
+      padding:0 4px 10px;
+      text-align:center;
+      text-decoration:none;
+      color:#fbe8b7;
+      border:0;
+      border-radius:0;
+      background:none;
+      box-shadow:none;
+      transition:transform .2s ease;
+    }
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open:hover,
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open:focus-visible{
+      box-shadow:none;
+    }
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open:focus-visible{
+      outline:3px solid #fbd285;
+      outline-offset:-3px;
+    }
+    .v3-world-slide-02 .world-02-coming-soon .world-02-open > img{
+      display:block;
+      width:100%;
+      height:auto;
+      max-width:480px;
+      max-height:340px;
+      object-fit:contain;
+      filter:none;
+    }
+    /* Navidad: marco proporcional independiente para arte y futuros pines.
+       Solo se activa al cargar correctamente el planeta navideño. */
+    .v3-world-slide-02 .ga-santa-world{
+      width:min(480px, 33vw);
+      max-width:100%;
+    }
+    .ga-santa-art{
+      display:block;
+      position:relative;
+      width:min(468px, 100%);
+      aspect-ratio:720 / 600;
+      flex:none;
+    }
+    .ga-santa-art > img{
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+    }
+    .ga-santa-tree-pin{
+      position:absolute;left:59%;top:51%;transform:translate(-50%,-50%);
+      z-index:4;display:flex;align-items:center;flex-direction:column;
+      gap:3px;text-decoration:none;color:#fff3d5;white-space:nowrap;
+      pointer-events:auto;
+    }
+    .ga-santa-tree-pin.ga-santa-workshop-pin{left:31%;top:32%;}
+    .ga-santa-tree-pin.ga-santa-post-pin{left:27%;top:70%;}
+    .ga-santa-tree-pin.ga-santa-list-pin{left:68%;top:22%;}
+    .ga-santa-tree-pin.ga-santa-travel-pin{left:78%;top:72%;}
+    .ga-santa-tree-pin.ga-santa-regalo-pin{left:51%;top:83%;}
+    .ga-santa-regalo-pin .ga-santa-pin-icon{background:linear-gradient(150deg,#722f2e,#221a28);width:49px;height:49px;border:1.5px solid #e6c78a;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;}
+    @media(max-width:560px){.ga-santa-regalo-pin .ga-santa-pin-icon{width:40px;height:40px;}.ga-santa-regalo-pin .ga-santa-pin-label{font-size:8px;}}
+
+    .ga-santa-travel-pin .ga-santa-pin-icon{background:linear-gradient(150deg,#65332c,#172337);width:49px;height:49px;border:1.5px solid #e6c78a;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;}
+    @media(max-width:560px){.ga-santa-travel-pin .ga-santa-pin-icon{width:40px;height:40px;}.ga-santa-travel-pin .ga-santa-pin-label{font-size:8px;}}
+
+    .ga-santa-list-pin .ga-santa-pin-icon{background:linear-gradient(150deg,#71522c,#211c22);width:49px;height:49px;border:1.5px solid #e6c78a;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;}
+    @media(max-width:560px){.ga-santa-list-pin .ga-santa-pin-icon{width:40px;height:40px;}.ga-santa-list-pin .ga-santa-pin-label{font-size:8px;}}
+
+    .ga-santa-post-pin .ga-santa-pin-icon{background:linear-gradient(150deg,#682e2b,#24171f);width:49px;height:49px;border:1.5px solid #e6c78a;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;}
+    @media(max-width:560px){.ga-santa-post-pin .ga-santa-pin-icon{width:40px;height:40px;}.ga-santa-post-pin .ga-santa-pin-label{font-size:8px;}}
+
+    .ga-santa-workshop-pin .ga-santa-pin-icon{background:linear-gradient(150deg,#4f3024,#1b1820);width:49px;height:49px;border:1.5px solid #e6c78a;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;}
+    @media(max-width:560px){.ga-santa-workshop-pin .ga-santa-pin-icon{width:40px;height:40px;}}
+    .ga-santa-pin-icon{
+      display:grid;place-items:center;width:39px;height:39px;font-size:22px;
+      border:1px solid #e6c78a;border-radius:50%;background:#153d36;
+      box-shadow:0 3px 12px #0009,0 0 14px #e6c78a44;
+    }
+    .ga-santa-pin-art{box-sizing:border-box;display:block;width:52px;height:52px;padding:5px;object-fit:contain;background:linear-gradient(150deg,#19283a,#0b111d);border:1.5px solid #e6c78a;border-radius:50%;box-shadow:0 3px 0 #080c14,0 5px 12px #000c,0 0 0 2px #0b111d;transition:transform .2s ease;}
+    .ga-santa-tree-pin:hover .ga-santa-pin-art,.ga-santa-tree-pin:focus-visible .ga-santa-pin-art{transform:scale(1.1);}
+    @media(max-width:560px){.ga-santa-pin-art{width:42px;height:42px;padding:4px}}
+    .ga-santa-pin-label{
+      padding:4px 8px;border:1px solid #e6c78a;border-radius:5px;
+      background:#0d1724;color:#fff3d5;box-shadow:0 2px 7px #000b;font:700 10px Inter,system-ui,sans-serif;
+      letter-spacing:.05em;
+    }
+    .ga-santa-tree-pin:hover .ga-santa-pin-icon,
+    .ga-santa-tree-pin:focus-visible .ga-santa-pin-icon{
+      background:#296b56;outline:2px solid #fff1c4;outline-offset:2px;
+    }
+    @media(max-width:560px){.ga-santa-pin-icon{width:34px;height:34px;font-size:18px}.ga-santa-pin-label{font-size:8px}}
+    /* Los futuros pines usarán coordenadas porcentuales sobre este marco,
+       no sobre el título ni sobre la ventana del navegador. */
+    @media (max-width:1300px){
+      .v3-world-slide-02 .ga-santa-world{width:min(480px, 88vw);}
+    }
+    @media (max-width:560px){
+      .ga-santa-art{width:min(336px, 100%);}
+    }
+    .ga-onepiece-last{display:block;max-width:100%;padding:9px 12px;margin:7px auto;border:1px solid #e6c78a;border-radius:8px;color:#fff3d5;background:#392825;font:700 12px system-ui;text-align:center;text-decoration:none;} .ga-onepiece-last[hidden]{display:none!important;}
+    .world-02-open-title{
+      display:block;
+      margin-top:2px;
+      font-family:'Space Grotesk',Inter,sans-serif;
+      font-weight:700;
+      font-size:clamp(19px,2.4vw,27px);
+      letter-spacing:.075em;
+      color:#ffdc8b;
+    }
+    .world-02-open-sub{
+      display:block;
+      font-family:Inter,system-ui,sans-serif;
+      font-size:13px;
+      font-weight:600;
+      margin-top:7px;
+      color:#f7eddd;
+    }
+    @media (max-width:560px){
+      .v3-world-slide-02 .world-02-coming-soon .world-02-open{min-height:0;}
+      .v3-world-slide-02 .world-02-coming-soon .world-02-open > img{max-height:260px;}
+    }
+
+
+    /* GEO ARMY: pin de Comunidad sin flecha, tallo ni aviso antiguo. */
+    .v3-planet-nav a.ga-welcome-pin .ga-welcome-pin__label {
+      color:#f9dba0; background:rgba(18,13,23,.93);
+      border:1px solid rgba(235,179,91,.65); font-weight:800;
+      box-shadow:0 4px 14px rgba(0,0,0,.3);
+    }
+    .v3-planet-nav a.ga-welcome-pin .ga-welcome-pin__label::before,
+    .v3-planet-nav a.ga-welcome-pin .ga-welcome-pin__label::after {
+      display:none!important; content:none!important;
+    }
+    .v3-planet-nav a.ga-welcome-pin .ga-welcome-pin__symbol {
+      background:linear-gradient(150deg,#4c3119,#1c1426)!important;
+      border:1px solid #d8a657!important; color:#ffe4ac;
+      box-shadow:0 0 0 3px rgba(226,166,71,.13),0 7px 25px rgba(0,0,0,.35);
+      font-size:22px; line-height:1;
+    }
+    .v3-planet-nav a.ga-welcome-pin:hover .ga-welcome-pin__symbol,
+    .v3-planet-nav a.ga-welcome-pin:focus-visible .ga-welcome-pin__symbol{
+      box-shadow:0 0 0 4px rgba(255,193,101,.26),0 8px 28px rgba(0,0,0,.4);
+    }
+
+    /* Invitación para visitantes nuevos. No altera el CSS global. */
+    .ga-welcome-dialog {width:min(440px,calc(100vw - 28px));max-width:none;max-height:min(92dvh,760px);
+      margin:auto;padding:0;border:1px solid rgba(239,190,109,.65);border-radius:22px;
+      background:#120d18;color:#fff;overflow:auto;
+      box-shadow:0 32px 110px rgba(0,0,0,.72);font-family:Inter,system-ui,sans-serif;}
+    .ga-welcome-dialog::backdrop {background:rgba(3,4,14,.78);backdrop-filter:blur(9px);}
+    .ga-welcome-dialog *{box-sizing:border-box;}
+    .ga-welcome-top {position:relative;text-align:center;padding:29px 29px 32px;
+      background:radial-gradient(ellipse at 50% 5%,rgba(240,176,81,.32),transparent 64%),
+       linear-gradient(160deg,#3d271c 0%,#1b1423 56%,#110e19 100%);}
+    .ga-welcome-close{position:absolute;right:13px;top:13px;width:33px;height:33px;border-radius:50%;
+      background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.17);color:#fff;
+      font-size:23px;cursor:pointer;display:grid;place-items:center;line-height:1;}
+    .ga-welcome-close:hover{background:rgba(255,255,255,.22)}
+    .ga-welcome-crown{display:block;font-size:37px;color:#f6c777;filter:drop-shadow(0 5px 14px #efac5c80);}
+    .ga-welcome-eyebrow{display:inline-block;margin:12px auto 15px;padding:6px 13px;
+      font-weight:900;font-size:10px;letter-spacing:.16em;color:#f7d28e;
+      border:1px dashed rgba(244,194,110,.6);border-radius:50px;}
+    .ga-welcome-title{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,6vw,38px);
+      line-height:1.04;letter-spacing:-.045em;text-transform:uppercase;color:#fff;margin:0 0 13px;}
+    .ga-welcome-title em{color:#f5c174;font-style:normal;}
+    .ga-welcome-top p{margin:0 auto;max-width:320px;line-height:1.55;font-size:13px;color:#ddd0de;}
+    .ga-welcome-bottom{padding:25px 26px 20px;text-align:center;background:#130e1b;}
+    .ga-welcome-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:25px;}
+    .ga-welcome-step{min-width:0;font-weight:800;font-size:11px;color:#eadfea;}
+    .ga-welcome-step span{display:block;font-size:25px;margin-bottom:8px;}
+    .ga-welcome-cta{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;
+      border-radius:12px;padding:10px 14px;text-decoration:none!important;
+      background:linear-gradient(110deg,#ffdc92,#e8ad53);color:#25131c!important;
+      font-weight:900;font-size:13px;letter-spacing:.01em;
+      box-shadow:0 6px 24px rgba(218,149,57,.29);}
+    .ga-welcome-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .ga-welcome-later{margin:16px auto 0;border:0;background:none;color:#bbaebd;
+      text-decoration:underline;text-underline-offset:4px;font-size:12px;cursor:pointer;padding:8px;}
+    .ga-welcome-dialog :focus-visible{outline:3px solid #ffdb91;outline-offset:3px;}
+    @media(prefers-reduced-motion:reduce){.ga-welcome-cta{transition:none!important}}
+  </style>
+
+  <!-- TEST-FORTNITE: telemetría de producción (Better Stack) eliminada en este entorno -->
+  <link rel="stylesheet" href="css/plus-pin.css"/>
+  <script defer src="js/navidad-perfiles-2026.js?v=20261201"></script>
+  <style>
+    /* Awards: marcador de gala con laureles, fuera del globo. */
+    .v3-planet-nav a.ga-awards-pin{z-index:5;--mx:112%;--my:18.1%}
+    .v3-planet-nav a.ga-awards-pin .ga-awards-pin__cup,.v3-planet-nav a.ga-awards-pin:hover .ga-awards-pin__cup,.v3-planet-nav a.ga-awards-pin:focus-visible .ga-awards-pin__cup{position:relative;width:58px;height:70px;background:none!important;border:0!important;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 9px #ffc65d99);animation:gaAwardsOrbit 3.2s ease-in-out infinite}
+    .v3-planet-nav a.ga-awards-pin .ga-awards-pin__cup svg{width:100%;height:100%;display:block;overflow:visible}
+    .v3-planet-nav a.ga-awards-pin .ga-awards-pin__label,.v3-planet-nav a.ga-awards-pin:hover .ga-awards-pin__label,.v3-planet-nav a.ga-awards-pin:focus-visible .ga-awards-pin__label{position:absolute;top:calc(100% + 3px);left:50%;margin:0;order:0;opacity:1;transform:translateX(-50%);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;color:#ffe5a6;background:#24190eeb;border:1px solid #e6ba6599;font-weight:800}
+    .v3-planet-nav a.ga-awards-pin:focus-visible{outline:2px solid #ffe5a6;outline-offset:4px;border-radius:12px}
+    @keyframes gaAwardsOrbit{0%,100%{filter:drop-shadow(0 0 7px #ffc65d88)}50%{filter:drop-shadow(0 0 14px #ffc65dcc)}}
+    @media(max-width:1300px){.v3-planet-nav a.ga-awards-pin{--mx:108%}}
+    @media(max-width:560px){.v3-planet-nav a.ga-awards-pin{--mx:104%;--my:20%}.v3-planet-nav a.ga-awards-pin .ga-awards-pin__cup,.v3-planet-nav a.ga-awards-pin:hover .ga-awards-pin__cup,.v3-planet-nav a.ga-awards-pin:focus-visible .ga-awards-pin__cup{width:42px;height:51px}.v3-planet-nav a.ga-awards-pin .ga-awards-pin__label,.v3-planet-nav a.ga-awards-pin:hover .ga-awards-pin__label,.v3-planet-nav a.ga-awards-pin:focus-visible .ga-awards-pin__label{font-size:0;padding:2px 5px;top:calc(100% + 3px)}.v3-planet-nav a.ga-awards-pin .ga-awards-pin__label:after{content:"AWARDS";font-size:8px;letter-spacing:.04em}}
+    @media(prefers-reduced-motion:reduce){.v3-planet-nav a.ga-awards-pin .ga-awards-pin__cup{animation:none}}
+    #gaAwardsPin[hidden]{display:none!important;}
+  </style>
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+
+  <!-- Tema V3: ver css/v3-theme.css (antes este bloque estaba embebido aquí) -->
+
+  <div class="v3-page">
+    <div class="v3-stars"></div>
+    <img src="nebula-tl.webp" alt="" class="v3-nebula v3-nebula-tl"/>
+    <img src="nebula-tr.webp" alt="" class="v3-nebula v3-nebula-tr"/>
+    <img src="nebula-bl.webp" alt="" class="v3-nebula v3-nebula-bl"/>
+    <img src="nebula-br.webp" alt="" class="v3-nebula v3-nebula-br"/>
+
+    <!-- NAV -->
+    <nav class="v3-nav">
+      <div class="v3-nav-inner">
+        <a href="#inicio" class="v3-logo nav-logo">
+          <span class="v3-logo-mark"><img src="logo.png" alt="GeoArmy"/></span>
+          <span class="v3-wordmark">GEO ARMY</span>
+        </a>
+        <div class="v3-auth">
+          <div id="geoAccountWidget"></div>
+          <a href="guia.html" class="v3-join-btn" style="white-space:nowrap;color:#ffdc92" aria-label="Guía del aventurero: empieza aquí">📖 Guía</a>
+          <a href="https://twitch.tv/geovannyrk" target="_blank" class="v3-join-btn">Únete a Geo Army</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Nav real oculto: mantiene vivo el sistema de paneles / tabs de móvil, no se ve en pantalla -->
+    <div class="nav-links" aria-hidden="true">
+      <a href="#inicio">Geo Army</a>
+      <a href="comunidad.html">Comunidad</a>
+      <a href="tienda.html">Tienda</a>
+      <a href="ganadores.html">Ganadores</a>
+      <a href="puntos.html">Puntos</a>
+      <a href="streamer-vs-viewer/">Streamer vs Viewer</a>
+    </div>
+
+    <!-- Tabs de navegación para móvil -->
+    <div class="panel-tabs" id="panelTabs" aria-label="Secciones"></div>
+
+    <!-- HERO / GEO ARMY (inicio) -->
+    <section class="hero v3-hero-stage panel" id="inicio" style="border-bottom:none;padding:26px 1.5rem 10px;">
+      <h1 class="v3-h1-sr">Geo Army</h1>
+
+      <!-- Racha diaria: solo lectura (js/index-racha.js). Oculta hasta tener una lectura válida de la cuenta con sesión.
+           El botón es un enlace a Mi Geo Army: el registro NUNCA se hace desde el home. No es un pin del planeta. -->
+      <aside class="ga-racha" id="gaRacha" aria-label="Racha diaria" hidden>
+        <svg class="ga-racha-flame" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="gaRfl1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset=".55" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ffd978"/></linearGradient>
+            <linearGradient id="gaRfl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb84a"/><stop offset="1" stop-color="#fff2c4"/></linearGradient>
+          </defs>
+          <path fill="url(#gaRfl1)" d="M33 3c2 11-7 16-7 27 0 6 4 10 8 10 5 0 9-4 9-11 0-4-1-7-3-10 8 5 12 13 12 22 0 13-9 22-20 22S11 54 11 41C11 29 23 22 27 9c1-3 3-5 6-6z"/>
+          <path fill="url(#gaRfl2)" d="M32 30c1 5-4 8-4 13 0 4 3 7 6 7s6-3 6-7c0-3-1-5-2-7 4 2 6 6 6 10 0 8-5 11-10 11s-10-4-10-11c0-5 5-8 8-16z" opacity=".95"/>
+        </svg>
+        <div class="ga-racha-body">
+          <p class="ga-racha-kicker">Racha diaria</p>
+          <p class="ga-racha-count"><span class="ga-racha-n">0</span><span class="ga-racha-u">días</span></p>
+        </div>
+        <p class="ga-racha-status">
+          <svg class="ga-racha-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.5l3 3 6-6.5"/></svg>
+          <span class="ga-racha-status-text"></span>
+        </p>
+        <a class="ga-racha-cta" href="mi-geoarmy.html#racha">Ver racha</a>
+      </aside>
+
+      <div class="v3-world-header">
+        <span class="v3-now-line"></span>
+        <span class="v3-world-star">✦</span> Elige tu mundo <span class="v3-world-star">✦</span>
+        <span class="v3-now-line"></span>
+      </div>
+
+      <!-- En desktop ancho (>1300px) los 3 mundos van fijos, lado a lado (ver
+           CSS: "order" los reordena 02/activo/03 aunque el DOM empiece en el
+           activo). Por debajo de 1300px esto mismo se vuelve una tira
+           deslizable (scroll-snap) que arranca en el mundo activo porque es
+           el primero en el DOM — sin JS de por medio, para que no se rompa. -->
+      <div class="v3-orbit-wrap" id="v3WorldRow">
+        <div class="v3-world-slide v3-world-slide-main">
+        <div class="v3-globe-col">
+        <div class="v3-globe-wrap" data-reveal>
+        <picture>
+          <source srcset="geo-army-globe.webp" type="image/webp">
+          <img src="geo-army-globe.jpg" alt="Geo Army" width="900" height="1200" loading="eager"/>
+        </picture>
+
+        <!-- Nav en forma de marcadores sobre el planeta -->
+        <!-- Posiciones ajustadas por COMPOSICIÓN, no por simetría matemática:
+             cada --mx/--my se eligió muestreando el brillo real de
+             geo-army-globe.jpg debajo de cada pin (script de verificación)
+             para caer sobre zonas oscuras del planeta, con buen espacio
+             entre pins y respecto al logo. Ya no son un octágono perfecto. -->
+        <div class="v3-planet-nav" id="v3PlanetNav">
+          <!-- Awards: acceso orbital independiente del planeta de temporada, espejo de Plus. -->
+          <a href="awards-2026.html" class="ga-awards-pin" id="gaAwardsPin" hidden aria-label="GEO ARMY Awards 2026">
+            <span class="v3-marker-label ga-awards-pin__label">Awards 2026</span>
+            <span class="v3-marker-icon ga-awards-pin__cup" aria-hidden="true"><svg viewBox="0 0 64 80" fill="none"><defs><linearGradient id="gaAwardsGold" x1="8" y1="3" x2="54" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8d2"/><stop offset=".27" stop-color="#efc370"/><stop offset=".58" stop-color="#ac7026"/><stop offset=".82" stop-color="#ffdf8e"/><stop offset="1" stop-color="#fbe1a0"/></linearGradient><radialGradient id="gaAwardsDark"><stop stop-color="#30200d"/><stop offset="1" stop-color="#090807"/></radialGradient></defs><path d="M32 76C25 62 5 48 5 30a27 27 0 0 1 54 0C59 48 39 62 32 76Z" fill="url(#gaAwardsDark)" stroke="url(#gaAwardsGold)" stroke-width="2.5"/><circle cx="32" cy="30" r="21" stroke="#ecc578" stroke-opacity=".58"/><path d="M17 21q-2 17 15 27 17-10 15-27" stroke="#c99647" stroke-width=".8"/><path d="M19 25q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M45 25q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M19.28 29.5q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M44.72 29.5q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M20.12 34q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M43.879999999999995 34q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M21.52 38.5q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M42.480000000000004 38.5q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M23.48 43q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M40.519999999999996 43q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M26 47.5q-6-2-6-8 6 2 6 8m1 1q4-4 2-8-4 4-2 8" fill="url(#gaAwardsGold)"/><path d="M38 47.5q6-2 6-8-6 2-6 8m-1 1q-4-4-2-8 4 4 2 8" fill="url(#gaAwardsGold)"/><path d="M25 17h14v9c0 6-3 10-7 10s-7-4-7-10z" fill="url(#gaAwardsGold)" stroke="#ffe6a8" stroke-width=".7"/><path d="M25 20h-5v5q0 6 7 6m12-11h5v5q0 6-7 6M32 36v6m-6 1h12" stroke="#efc575" stroke-width="1.5" stroke-linecap="round"/><path d="m32 20 1.2 3 3 .2-2.3 2 .8 3-2.7-1.8-2.7 1.8.8-3-2.3-2 3-.2Z" fill="#80511f"/><path d="m32 52 5 7-5 10-5-10z" fill="url(#gaAwardsGold)" opacity=".8"/></svg></span>
+          </a>
+          <a href="ganadores.html" style="--mx:33.9%; --my:26.7%;">
+            <span class="v3-marker-label">Ganadores</span>
+            <span class="v3-marker-icon">👑</span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <a href="ranking.html" style="--mx:65.6%; --my:32.8%;">
+            <span class="v3-marker-label">Ranking</span>
+            <span class="v3-marker-icon">🏆</span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <a href="puntos.html" style="--mx:70.6%; --my:66.6%;" aria-label="Ruleta de Subs">
+            <span class="v3-marker-label">Ruleta de Subs</span>
+            <span class="v3-marker-icon">
+              <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="subs-pin-gold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fff1ba"/>
+                    <stop offset=".3" stop-color="#e3b35a"/>
+                    <stop offset=".57" stop-color="#916018"/>
+                    <stop offset=".8" stop-color="#f7dc91"/>
+                    <stop offset="1" stop-color="#a66e20"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="24" cy="25" r="17" fill="#0c1017" stroke="url(#subs-pin-gold)" stroke-width="2.5"/>
+                <g fill="url(#subs-pin-gold)">
+                  <path d="M24 25V9.8a15.2 15.2 0 0 1 10.75 4.45Z"/>
+                  <path d="M24 25h15.2a15.2 15.2 0 0 1-4.45 10.75Z"/>
+                  <path d="M24 25v15.2a15.2 15.2 0 0 1-10.75-4.45Z"/>
+                  <path d="M24 25H8.8a15.2 15.2 0 0 1 4.45-10.75Z"/>
+                </g>
+                <circle cx="24" cy="25" r="15.2" fill="none" stroke="#f9db8c" stroke-opacity=".7" stroke-width=".8"/>
+                <circle cx="24" cy="25" r="3" fill="#16120d" stroke="#f4d88d" stroke-width="1.4"/>
+                <path d="M20.4 3.5h7.2L24 10.3Z" fill="url(#subs-pin-gold)" stroke="#ffe6a3" stroke-width=".65" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <!-- Streamer vs Viewer (La Arena): ocupa el lugar del antiguo pin de
+               Alcancía (proyecto cancelado), misma posición --mx/--my y mismo
+               tamaño que el resto de pines. El VS es la imagen aportada por el
+               organizador (assets/streamer-vs-viewer/vs-pin.webp), estilizada en el bloque <style> de arriba
+               (.svv-pin). Navega a /streamer-vs-viewer/. alcancia.html y su
+               backend no se tocan, solo deja de estar enlazada desde aquí. -->
+          <a href="streamer-vs-viewer/" class="svv-pin" style="--mx:34.5%; --my:67.0%;" aria-label="Streamer vs Viewer">
+            <span class="v3-marker-label">Streamer vs Viewer</span>
+            <span class="v3-marker-icon svv-pin-icon">
+              <img class="svv-pin-vs" src="assets/streamer-vs-viewer/vs-pin.webp" alt="" width="340" height="300" decoding="async"/>
+            </span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <!-- Tienda también rozaba el borde superior de la misma franja de
+               texto "GEO ARMY" (letras G/E) en 41%. Subido a 37% para
+               despejarla. -->
+          <a href="tienda.html" style="--mx:46.4%; --my:42.6%;">
+            <span class="v3-marker-label">Tienda</span>
+            <span class="v3-marker-icon">🛒</span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <!-- Misiones: página en producción, la RPC my_missions_status()
+               ya está activa -- el pin navega a misiones.html. -->
+          <a href="misiones.html" style="--mx:27.5%; --my:37.3%;">
+            <span class="v3-marker-label">Misiones</span>
+            <span class="v3-marker-icon">🎯</span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <!-- Comunidad: ahora es su propia página (comunidad.html), ya no un
+               panel interno -- posición del pin elegida por brillo real de la
+               imagen (zona de tierra, sin overlap con el texto "GEO ARMY" ni
+               con los demás pins). No se tocó la posición al hacer la
+               separación. -->
+          <a href="comunidad.html" class="ga-welcome-pin" id="gaWelcomePin" style="--mx:75.0%; --my:45.5%;" aria-label="Conoce la comunidad Geo Army">
+            <span class="v3-marker-label ga-welcome-pin__label">Comunidad</span>
+            <span class="v3-marker-icon ga-welcome-pin__symbol" aria-hidden="true">✦</span>
+          </a>
+          <!-- Geo Army Plus: acceso FUERA del planeta, en el espacio libre arriba-izquierda (entre One Piece y el globo). Sus --mx/--my se miden sobre
+               el mismo recuadro del globo que los demás pins, así que escala con él en escritorio y móvil. Va con `hidden` y solo se muestra con GEOARMY_PLUS_PAGE_ENABLED = true
+               (js/geoarmy-plus-pin.js). El estado (abierto / bloqueado) lo decide el servidor; este HTML no autoriza nada. -->
+          <a href="mod-control.html" id="gaModControlPin" hidden style="--mx:63.0%; --my:76.5%;display:none" aria-label="Control Room">
+            <span class="v3-marker-label">Control Room</span>
+            <span class="v3-marker-icon" aria-hidden="true">🛡️</span>
+            <span class="v3-marker-stem"></span>
+            <span class="v3-marker-ring"></span>
+          </a>
+          <a href="plus.html" class="ga-plus-pin" id="gaPlusPin" hidden style="--mx:7.6%; --my:18.1%;" aria-label="Geo Army Plus">
+            <span class="v3-marker-label ga-plus-pin__label">Geo Army Plus</span>
+            <span class="v3-marker-icon ga-plus-pin__gem" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M16 2.5 28 12 16 29.5 4 12Z" fill="url(#gaPlusG)" stroke="#7dffc6" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 12h24M11 12 16 2.5 21 12M11 12l5 17.5L21 12" stroke="#c9ffe6" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/><defs><linearGradient id="gaPlusG" x1="6" y1="3" x2="26" y2="29"><stop stop-color="#5cffb8"/><stop offset="1" stop-color="#0a8f5c"/></linearGradient></defs></svg>
+              <span class="ga-plus-pin__lock"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" stroke="currentColor" stroke-width="1.5"/></svg></span>
+            </span>
+          </a>
+        </div>
+        </div>
+
+        <div class="v3-world-active">
+          <div class="v3-world-active-eyebrow">Mundo 01</div>
+          <div class="v3-world-active-name">GEO ARMY</div>
+          <div class="v3-world-active-pill"><span class="dot"></span>Mundo activo</div>
+        </div>
+        </div>
+        </div>
+
+        <!-- Mundo 02: se abre visualmente el 3 de noviembre de 2026 a las 7 PM ET
+             (después del cambio a horario estándar, UTC-05:00). El servidor
+             mantiene independiente el control de compras, misiones y premios. -->
+        <div class="v3-world-slide v3-world-slide-02">
+          <div class="v3-world-locked world-02-coming-soon" data-reveal
+               data-unlock-iso="2026-11-03T19:00:00-05:00"
+               id="wlOnePieceWorld" aria-label="Mundo 02 — Próximamente">
+            <img src="world-02-proximamente.png"
+                 alt="Mundo 02 — Próximamente · Transmisión bloqueada"
+                 class="v3-world-planet-img world-02-teaser"
+                 loading="lazy"/>
+            <a id="wlOnePieceOpen" class="world-02-open" href="onepiece.html"
+               aria-label="Entrar al Mundo 02 de One Piece" tabindex="-1" hidden>
+              <img src="assets/onepiece/planeta-diez-islas-720.webp"
+                   alt="Mapa del mundo One Piece con las diez islas" loading="lazy"/>
+              <span class="world-02-open-title">MUNDO 02 · ONE PIECE</span>
+              <span class="world-02-open-sub">Explorar el mundo pirata →</span>
+            </a>
+          </div>
+        </div>
+
+
+        <!-- Mundo 03: bloqueado, próximo evento (decorativo por ahora) -->
+        <div class="v3-world-slide v3-world-slide-03">
+        <div class="v3-world-locked" data-reveal>
+          <img src="world-03.jpg" alt="Mundo 03 — Próximamente" class="v3-world-planet-img" loading="lazy"/>
+        </div>
+        </div>
+      </div>
+
+      <div class="v3-world-hint">‹ Desliza para explorar ›</div>
+    </section>
+
+  </div>
+
+
+  <!-- SOLICITUDES -->
+  <section class="section panel" id="solicitudes">
+    <style>
+      #solicitudes .sc-wrap{max-width:960px;margin:0 auto;}
+      #solicitudes .sc-stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px;}
+      #solicitudes .sc-chip{flex:1;min-width:120px;background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;box-shadow:var(--card-shadow);transition:transform .35s var(--ease),border-color .35s var(--ease);}
+      #solicitudes .sc-chip:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18);}
+      #solicitudes .sc-chip b{font-family:'Space Grotesk',sans-serif;font-size:2rem;line-height:1;display:block;}
+      #solicitudes .sc-chip span{font-size:.7rem;text-transform:uppercase;letter-spacing:.13em;color:rgba(255,255,255,.5);}
+      #solicitudes .sc-chip.gold b{color:#ec4899;}
+      #solicitudes .sc-chip.pend b{color:#ffb13f;}
+      #solicitudes .sc-chip.done b{color:#46e0a8;}
+      #solicitudes .sc-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+      #solicitudes .sc-search{flex:1;min-width:200px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;padding:12px 16px;border-radius:12px;font-size:.95rem;font-family:inherit;}
+      #solicitudes .sc-search::placeholder{color:rgba(255,255,255,.4);}
+      #solicitudes .sc-search:focus{outline:2px solid var(--pink);outline-offset:1px;}
+      #solicitudes .sc-filters{display:flex;gap:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:5px;border-radius:100px;}
+      #solicitudes .sc-filters button{font-family:'Space Grotesk',sans-serif;font-size:.78rem;background:transparent;border:0;color:rgba(255,255,255,.55);padding:8px 14px;border-radius:100px;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease);}
+      #solicitudes .sc-filters button[aria-pressed="true"]{background:linear-gradient(135deg,#f472b6,var(--pink));color:#fff;}
+      #solicitudes .sc-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden;box-shadow:var(--card-shadow);}
+      #solicitudes .sc-row{display:flex;gap:14px;align-items:center;padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.06);transition:background .25s var(--ease);}
+      #solicitudes .sc-row:hover{background:rgba(236,72,153,.05);}
+      #solicitudes .sc-row:last-child{border-bottom:0;}
+      #solicitudes .sc-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0;background:rgba(0,0,0,.3);}
+      #solicitudes .sc-info{flex:1;min-width:0;}
+      #solicitudes .sc-item{color:#fff;font-weight:600;font-size:.95rem;}
+      #solicitudes .sc-meta{color:rgba(255,255,255,.55);font-size:.82rem;margin-top:2px;}
+      #solicitudes .sc-badge{display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:600;padding:5px 11px;border-radius:99px;white-space:nowrap;flex-shrink:0;}
+      #solicitudes .sc-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;}
+      #solicitudes .sc-badge.pend{color:#ffb13f;background:rgba(255,177,63,.13);}
+      #solicitudes .sc-badge.done{color:#46e0a8;background:rgba(70,224,168,.12);}
+      #solicitudes .sc-badge.rej{color:#ef4444;background:rgba(239,68,68,.13);}
+      #solicitudes .sc-empty{padding:44px 20px;text-align:center;color:rgba(255,255,255,.5);}
+      #solicitudes .sc-empty b{display:block;color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:6px;font-size:1.05rem;}
+      #solicitudes .sc-foot{margin-top:16px;color:rgba(255,255,255,.4);font-size:.78rem;text-align:right;}
+      @media(max-width:560px){
+        #solicitudes .sc-row{flex-wrap:wrap;}
+        #solicitudes .sc-badge{margin-left:70px;}
+      }
+    </style>
+    <div class="section-inner">
+      <div class="section-header" data-decor="CANJES">
+        <div class="section-tag">Canjes de la Geo Army</div>
+        <h2>Solicitudes de canje</h2>
+        <p>Lo que cada ganador pidió a cambio de su premio de la ruleta, con imagen del item. Se piden con <strong>/reclamar</strong> en Discord.</p>
+      </div>
+      <div class="sc-wrap" data-reveal>
+        <div class="sc-stats">
+          <div class="sc-chip gold"><b id="scTotal">0</b><span>Solicitudes</span></div>
+          <div class="sc-chip pend"><b id="scPend">0</b><span>Por entregar</span></div>
+          <div class="sc-chip done"><b id="scDone">0</b><span>Entregadas</span></div>
+        </div>
+        <div class="sc-controls">
+          <input id="scSearch" class="sc-search" type="search" placeholder="Buscar por usuario o item…" aria-label="Buscar solicitudes">
+          <div class="sc-filters" role="group" aria-label="Filtrar por estado">
+            <button data-f="todos" aria-pressed="true">Todos</button>
+            <button data-f="pendientes" aria-pressed="false">Pendientes</button>
+            <button data-f="entregados" aria-pressed="false">Entregadas</button>
+            <button data-f="rechazados" aria-pressed="false">Rechazadas</button>
+          </div>
+        </div>
+        <div class="sc-card" id="scCard"></div>
+        <div class="sc-foot" id="scUpdated">Cargando…</div>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var DATA = [], filtro = 'todos';
+      function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+      function render(){
+        var q = document.getElementById('scSearch').value.trim().toLowerCase();
+        var rows = DATA.slice().sort(function(a,b){return b.id-a.id;});
+        if(filtro==='pendientes') rows = rows.filter(function(s){return !s.entregado && !s.rechazado;});
+        if(filtro==='entregados') rows = rows.filter(function(s){return s.entregado;});
+        if(filtro==='rechazados') rows = rows.filter(function(s){return s.rechazado;});
+        if(q) rows = rows.filter(function(s){return (s.nombreFortnite+' '+s.item+' '+(s.ganadorPremio||'')).toLowerCase().indexOf(q)>-1;});
+        var card = document.getElementById('scCard');
+        if(!rows.length){
+          card.innerHTML = '<div class="sc-empty"><b>Sin resultados</b>Aún no hay solicitudes que coincidan.</div>';
+        } else {
+          card.innerHTML = rows.map(function(s){
+            var badge = s.entregado
+              ? '<span class="sc-badge done">Entregado</span>'
+              : (s.rechazado ? '<span class="sc-badge rej">Rechazado</span>' : '<span class="sc-badge pend">Pendiente</span>');
+            return '<div class="sc-row">'+
+              '<img class="sc-thumb" src="'+esc(s.imagenUrl||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"/>'+
+              '<div class="sc-info">'+
+                '<div class="sc-item">'+esc(s.item)+'</div>'+
+                '<div class="sc-meta">'+esc(s.nombreFortnite)+' · ganó '+esc(s.ganadorPremio||'')+'</div>'+
+              '</div>'+
+              badge+
+            '</div>';
+          }).join('');
+        }
+        document.getElementById('scTotal').textContent = DATA.length;
+        document.getElementById('scPend').textContent  = DATA.filter(function(s){return !s.entregado && !s.rechazado;}).length;
+        document.getElementById('scDone').textContent  = DATA.filter(function(s){return s.entregado;}).length;
+      }
+      function load(){
+        fetch('solicitudes.json?t='+Date.now(),{cache:'no-store'})
+          .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+          .then(function(j){
+            DATA = j.solicitudes || [];
+            document.getElementById('scUpdated').textContent =
+              'Actualizado ' + new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+            render();
+          })
+          .catch(function(){
+            DATA = [];
+            document.getElementById('scUpdated').textContent = 'Aún no hay solicitudes.json (todavía no se ha usado /reclamar).';
+            render();
+          });
+      }
+      document.getElementById('scSearch').addEventListener('input', render);
+      var btns = document.querySelectorAll('#solicitudes .sc-filters button');
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){
+          btns.forEach(function(x){x.setAttribute('aria-pressed','false');});
+          b.setAttribute('aria-pressed','true');
+          filtro = b.getAttribute('data-f'); render();
+         });
+      });
+      })();
+    </script>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <img src="logo.png" alt="GeoArmy" class="footer-logo-img"/>
+        GeoArmy
+      </div>
+      <div class="footer-text">Comunidad de Geovannyrk · Twitch Affiliate</div>
+      <div class="footer-code">geovanyrk.github.io</div>
+    </div>
+  </footer>
+
+
+  <!-- Invitación de bienvenida: solo visitante nuevo y solo una vez por navegador. -->
+  <dialog class="ga-welcome-dialog" id="gaWelcomeDialog" aria-labelledby="gaWelcomeTitle" aria-describedby="gaWelcomeDesc">
+    <div class="ga-welcome-top">
+      <button type="button" class="ga-welcome-close" id="gaWelcomeClose" aria-label="Cerrar invitación">×</button>
+      <span class="ga-welcome-crown" aria-hidden="true">♛</span>
+      <span class="ga-welcome-eyebrow">✦ INVITACIÓN ESPECIAL ✦</span>
+      <h2 class="ga-welcome-title" id="gaWelcomeTitle">¡BIENVENIDO A <em>GEO ARMY!</em></h2>
+      <p id="gaWelcomeDesc">Fortnite, Overwatch y una comunidad donde no solo miras: participas.</p>
+    </div>
+    <div class="ga-welcome-bottom">
+      <div class="ga-welcome-steps" aria-label="Descubre Geo Army">
+        <div class="ga-welcome-step"><span aria-hidden="true">🎮</span>Juega</div>
+        <div class="ga-welcome-step"><span aria-hidden="true">💬</span>Participa</div>
+        <div class="ga-welcome-step"><span aria-hidden="true">🏆</span>Progresa</div>
+      </div>
+      <a href="comunidad.html" class="ga-welcome-cta" id="gaWelcomeExplore">DESCUBRIR GEO ARMY <span aria-hidden="true">➜</span></a>
+      <button type="button" class="ga-welcome-later" id="gaWelcomeLater">Ahora no, gracias</button>
+    </div>
+  </dialog>
+
+
+  <!-- Invitación discreta: una vez al día; sin solicitudes a la IA hasta que el usuario escriba. -->
+  <aside class="ga-guide-nudge" id="ga-guide-nudge" hidden aria-label="Invitación de Geovany">
+    <button class="ga-guide-nudge-dismiss" id="ga-guide-nudge-dismiss" type="button" aria-label="Cerrar invitación">×</button>
+    <button class="ga-guide-nudge-open" id="ga-guide-nudge-open" type="button" aria-label="Abrir chat de Geovany">
+      <span class="ga-guide-nudge-eyebrow">👋 GEO TE AYUDA</span>
+      <strong id="ga-guide-nudge-message">¿Sabes cómo conseguir PaVos de Fortnite?</strong>
+      <span class="ga-guide-nudge-sub">Pregúntame sobre G-Coins, la Tienda y tus premios.</span>
+    </button>
+  </aside>
+
+  <!-- GEO ARMY Assistant: chatbot de IA conectado al VPS mediante HTTPS. -->
+  <button type="button" id="ga-guide-launcher" aria-controls="ga-guide-panel" aria-expanded="false" aria-label="Abrir asistente de Geovany">
+    <span class="ga-guide-launcher-icon" aria-hidden="true"><img src="assets/geovany-avatar.webp" alt="" width="40" height="40" loading="lazy" /></span>
+    <span><span class="ga-guide-launcher-caption">¿Tienes dudas?</span><span class="ga-guide-launcher-title">Habla con Geo</span></span>
+  </button>
+  <section id="ga-guide-panel" role="dialog" aria-modal="false" aria-labelledby="ga-guide-title" aria-describedby="ga-guide-subtitle" hidden>
+    <header class="ga-guide-head">
+      <span class="ga-guide-avatar" aria-hidden="true"><img src="assets/geovany-avatar.webp" alt="" width="44" height="44" /></span>
+      <span class="ga-guide-head-title"><strong id="ga-guide-title">Geovany · Tu streamer</strong><small id="ga-guide-subtitle"><span class="ga-guide-dot" aria-hidden="true"></span> Asistente virtual con IA</small></span>
+      <button class="ga-guide-close" id="ga-guide-close" type="button" aria-label="Cerrar asistente">×</button>
+    </header>
+    <div id="ga-guide-feed" class="ga-guide-feed" aria-live="polite" aria-relevant="additions text" aria-label="Conversación"></div>
+    <div class="ga-guide-quick" aria-label="Preguntas frecuentes">
+      <button type="button" data-ga-guide-topic="horario">📺 Horarios</button>
+      <button type="button" data-ga-guide-topic="misiones">🎯 Misiones</button>
+      <button type="button" data-ga-guide-topic="puntos">⭐ Rangos</button>
+      <button type="button" data-ga-guide-topic="tienda">🪙 G-Coins</button>
+      <button type="button" data-ga-guide-topic="pavos">🎮 PaVos</button>
+      <button type="button" data-ga-guide-topic="comunidad">👥 Unirme</button>
+    </div>
+    <form id="ga-guide-form" class="ga-guide-compose">
+      <input id="ga-guide-input" class="ga-guide-input" maxlength="280" autocomplete="off" placeholder="Escribe tu pregunta..." aria-label="Escribe tu pregunta" />
+      <button class="ga-guide-send" type="submit" aria-label="Enviar pregunta"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+    </form>
+    <small class="ga-guide-disclaimer">Respuestas generadas por IA. No compartas contraseñas ni datos privados.</small>
+  </section>
+
+  <script>
+  /* Mundo 02: cambio visual automático y seguro; sin escrituras ni premios.
+     Date.parse con UTC-05:00 evita el error por cambio de horario de EE. UU. */
+  (function () {
+    'use strict';
+    var world = document.getElementById('wlOnePieceWorld');
+    var link = document.getElementById('wlOnePieceOpen');
+    if (!world || !link) return;
+    var unlockAt = Date.parse(world.getAttribute('data-unlock-iso'));
+    if (!Number.isFinite(unlockAt)) return;
+    var timer = null;
+    function update() {
+      var opened = Date.now() >= unlockAt;
+      world.classList.toggle('is-unlocked', opened);
+      world.classList.toggle('v3-world-locked', !opened);
+      world.setAttribute('aria-label', opened ? 'Mundo 02 — One Piece disponible' : 'Mundo 02 — Próximamente');
+      link.hidden = !opened;
+      link.tabIndex = opened ? 0 : -1;
+      if (opened && timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    update();
+    if (!world.classList.contains('is-unlocked')) timer = setInterval(update, 1000);
+    document.addEventListener('visibilitychange', update);
+  })();
+  </script>
+
+  <script src="js/premium.js"></script>
+  <script src="js/geoarmy-config.js"></script>
+  <script src="js/navidad-lanzamiento.js?v=1"></script>
+  <script src="js/geoarmy-ranks.js"></script>
+  <script src="js/geoarmy-account.js"></script>
+  <script src="js/index-racha.js?v=1"></script>
+  <script src="js/geoarmy-plus-pin.js"></script>
+  <script defer src="js/geoarmy-mod-pin.js?v=2"></script>
+<script>
+  // ===== V3: conecta los marcadores del planeta con el sistema de paneles =====
+  // (el nav real .nav-links está oculto y sigue funcionando para móvil/JS;
+  // este bloque solo replica "activar panel" para los marcadores visibles)
+  (function () {
+    try {
+      var links = document.querySelectorAll('#v3PlanetNav a[href^="#"]');
+      links.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href').slice(1);
+          var target = document.getElementById(id);
+          if (!target || !target.classList.contains('panel')) return;
+          e.preventDefault();
+          document.querySelectorAll('.panel').forEach(function (p) {
+            p.classList.toggle('is-active', p === target);
+          });
+          history.replaceState(null, '', '#' + id);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    } catch (e) { console.warn('[v3-planet-nav]', e); }
+  })();
+  </script>
+
+  <script>
+  /* Invitación local al primer visitante: sin consultas ni escrituras a Supabase. */
+  (function(){
+    'use strict';
+    var pin = document.getElementById('gaWelcomePin');
+    var dialog = document.getElementById('gaWelcomeDialog');
+    var closeBtn = document.getElementById('gaWelcomeClose');
+    var laterBtn = document.getElementById('gaWelcomeLater');
+    var explore = document.getElementById('gaWelcomeExplore');
+    var key = 'geoarmy:welcome-v1-seen';
+    if (!pin || !dialog || !dialog.showModal) return;
+
+    function markSeen(){
+      try { localStorage.setItem(key,'1'); } catch(e) { /* navegación normal */ }
+    }
+    function dismiss(){markSeen();if(dialog.open) dialog.close();}
+    function open(){if(!dialog.open)dialog.showModal();}
+    pin.addEventListener('click',function(e){e.preventDefault();open();});
+    closeBtn.addEventListener('click',dismiss);
+    laterBtn.addEventListener('click',dismiss);
+    explore.addEventListener('click',markSeen);
+    dialog.addEventListener('cancel',markSeen);
+    dialog.addEventListener('click',function(e){if(e.target===dialog)dismiss();});
+
+    function shouldInvite(){
+      try {
+        if (localStorage.getItem(key)) return false;
+        // Cuentas Twitch/Supabase existentes: evita mostrar publicidad a veteranos.
+        // No se leen valores de sesión ni se contacta al servidor.
+        for (var i=0;i<localStorage.length;i++) {
+          var k = localStorage.key(i) || '';
+          if (/^sb-.+-auth-token$/.test(k)) return false;
+        }
+        var widget = document.getElementById('geoAccountWidget');
+        if (widget && (
+          widget.querySelector('[data-authenticated="true"], [data-logged-in="true"], .ga-user-avatar, .ga-account-avatar') ||
+          /cerrar sesi[oó]n|desconectar|logout/i.test(widget.textContent || '')
+        )) return false;
+        return true;
+      } catch(e) {
+        // Si la memoria del navegador está bloqueada, no mostramos automáticamente.
+        return false;
+      }
+    }
+    window.setTimeout(function(){
+      if (document.visibilityState==='visible' && shouldInvite()) open();
+    },5000);
+  })();
+  </script>
+
+  <script src="js/geoarmy-guide.js?v=3"></script>
+  <script>
+  /* Awards 2026: same start as the existing Christmas theme. The server
+     independently enforces the voting and nomination windows. */
+  (function(){
+    'use strict';
+    var pin=document.getElementById('gaAwardsPin');
+    if(!pin)return;
+    var start=Date.parse('2026-12-01T00:00:00-05:00');
+    function update(){pin.hidden=Date.now()<start;}
+    update();setInterval(update,1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{ "_nota": "DATOS SIMULADOS del entorno TEST — FORTNITE. No son ganadores reales.",
+  "ganadores": [
+    { "usuario": "usuario_demo_1", "premio": "1000 V-Bucks (simulado)", "evento": "Evento de prueba", "estado": "entregado" },
+    { "usuario": "usuario_demo_2", "premio": "Pase de batalla (simulado)", "evento": "Evento de prueba", "estado": "pendiente" }
+  ] }

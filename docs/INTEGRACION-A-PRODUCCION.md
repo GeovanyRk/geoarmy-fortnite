@@ -1,0 +1,58 @@
+# Cómo llevar el Mundo 03 — Fortnite a producción SIN pisar el evento de fin de año
+
+Principio: **este repo nunca se sube entero a producción.** Producción sigue avanzando (Navidad, Año Nuevo) mientras aquí se
+desarrolla Fortnite, así que se integra **solo lo nuevo + parches mínimos**, nunca copias completas de archivos compartidos.
+Flujo de siempre: subida manual por la web de GitHub (sin comandos Git).
+
+## 0. Mientras se desarrolla (reglas que hacen fácil la integración)
+- Todo lo nuevo vive en archivos **propios**: `mundo-03/**`, `assets/mundo-03/**`, y como mucho **un** CSS nuevo (p. ej. `css/mundo-03-portal.css`).
+- No editar aquí archivos del fin de año (`index.html`, `css/christmas-home.css`, `css/navidad-*.css`, `js/navidad-*.js`,
+  `js/geoarmy-season.js`, `navidad-*.html`) salvo el parche mínimo de la portada, y ese parche se anota en `docs/PARCHES-COMPARTIDOS.md`
+  (archivo, qué línea, qué se añadió/cambió) **en el momento de hacerlo**.
+- Nada de rutas escritas a mano con `/geoarmy-fortnite/` ni llaves/URLs reales.
+
+## 1. Clasificar los archivos
+| Clase | Qué es | Qué se hace |
+|---|---|---|
+| **A — Nuevos** | `mundo-03/**`, `assets/mundo-03/**`, `css/mundo-03-portal.css` | Se suben como archivos nuevos (tras el paso 4) |
+| **B — Compartidos** | `index.html` (hueco de la portada), cualquier otro que ya exista en producción | **No se sube la copia de pruebas.** Se abre el archivo **actual de producción** en el editor web de GitHub y se aplica el parche anotado |
+| **C — Nunca** | `js/fortnite-test/**`, `js/geoarmy-config.js`, `tienda.html`/`pinatas.html`/`mod-control.html` (stubs), `data/**`, `tools/**`, `docs/**`, `README.md`, `.nojekyll` | No se suben |
+
+## 2. Detectar qué cambió en producción desde la copia
+Abrir en el navegador (la base de esta copia es `b3c88d0`):
+`https://github.com/GeovanyRk/GeovanyRk.github.io/compare/b3c88d0...main`
+- Los archivos que aparezcan ahí y también estén en la clase B → **conflicto potencial**: el parche se rehace sobre la versión actual de producción.
+- Los de clase A no pueden chocar (no existen en producción).
+
+## 3. Respaldo antes de tocar producción
+En producción: desplegable de ramas → escribir `backup/pre-mundo-fortnite-AAAA-MM-DD` → *Create branch*
+(mismo patrón que `backup/pre-navidad-2026-11-26`). No se continúa sin la rama creada.
+
+## 4. Preparar los archivos de clase A (copias limpias, el repo no se modifica)
+```
+python3 tools/prepare-for-production.py salida/ mundo-03 css/mundo-03-portal.css assets/mundo-03
+```
+Quita los bloques `GAF-TEST` (env.js + noindex) y **avisa** de cualquier resto de entorno de pruebas
+(`/geoarmy-fortnite/`, `gaf-test`, `.invalid`…). Cada aviso se corrige a mano antes de subir.
+Comprobar además: `GEOARMY_SITE_BASE` en producción es `'/'` (las páginas deben usar `../` o la base, nunca ruta fija).
+
+## 5. Subir (orden)
+1. Subir carpeta `mundo-03/` y assets nuevos (clase A) en un commit: *«Add Mundo 03 Fortnite (sin enlazar)»*. Aún nadie llega a ellos porque la portada no los enlaza.
+2. Probar en `https://geoarmy.tv/mundo-03/` (ruta directa, sin portal).
+3. **Último paso:** aplicar el parche de la portada (clase B) editando `index.html` **de producción** en otro commit pequeño. Si falla algo, se revierte solo ese commit.
+
+## 6. Verificación posterior (obligatoria)
+- Compare web `backup/pre-mundo-fortnite-…...main`: solo deben aparecer archivos clase A + el/los de clase B anotados. Cualquier otro archivo (sobre todo `navidad-*`, `christmas-home.css`, `geoarmy-season.js`) = algo se pisó → revertir.
+- Portada, Navidad (`navidad-*.html`), login, Mi Geo Army y Ranking cargan igual que antes; consola sin errores nuevos.
+- `Mundo 03` abre y vuelve a la portada.
+
+## 7. Reversión
+Revertir el commit de la portada (botón *Revert* del commit en GitHub) → vuelve al estado anterior. Si hiciera falta más:
+restaurar archivos desde la rama `backup/pre-mundo-fortnite-…`.
+
+## 8. Backend (cuando exista)
+Nada de Supabase/VPS se toca desde este repo. Si el Mundo 03 necesita tablas/RPC/Edge Functions, será un paquete SQL separado,
+con respaldo previo y **ejecutado por ti en el SQL Editor**; la economía (V-Bucks, G-Coins, premios) no se activa hasta pasar la batería integral.
+
+## 9. Pendiente de decidir antes de integrar
+El «Mundo 03» actual de la portada es el **Casino bloqueado** (`world-03.jpg`). Hay que decidir si Fortnite lo reemplaza o si el Casino se reubica.

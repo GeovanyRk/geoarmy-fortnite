@@ -1,0 +1,4 @@
+{ "_nota": "DATOS SIMULADOS del Mundo 03 — Fortnite. Sustituir cuando se diseñe el interior.",
+  "mundo": { "id": 3, "slug": "fortnite", "nombre": "Mundo 03 — Fortnite", "estado": "en-construccion" },
+  "portal": { "forma": "infinito", "imagen": "mundo-03/assets/portal-infinito.webp", "imagen_lista": false }
+}
