@@ -1,0 +1,29 @@
+/* Mundo 03 — Fortnite · páginas de sección (placeholders limpios) · prefijo m3f-
+   Usa la cabecera original (css/v3-theme.css) y el botón .m3f-back definido en mundo-03.css */
+.m3f-page{margin:0;background:#04070f;color:#eaf2ff;font-family:Inter,system-ui,sans-serif}
+.m3f-world{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#04070f}
+.m3f-world .v3-nav{flex:0 0 auto}
+.m3f-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;flex:1 1 auto;width:100%;max-width:1320px;margin:0 auto;padding:18px 1.5rem 40px}
+.m3f-back{position:relative;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+  font-family:'Orbitron','Space Grotesk',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.04em;white-space:nowrap;
+  color:#eaf2ff;text-decoration:none;background:rgba(6,10,24,.62);border:1px solid rgba(185,205,234,.35);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .25s,border-color .25s,transform .25s}
+.m3f-back:hover{background:rgba(6,10,24,.82);border-color:rgba(185,205,234,.7);transform:translateX(-2px)}
+.m3f-back:focus-visible{outline:2px solid #3aa0ff;outline-offset:3px}
+
+.m3f-seccion{--c:#9fb3d1;--c-rgb:159,179,209}
+.m3f-seccion--carrera{--c:#3fe0f5;--c-rgb:63,224,245}
+.m3f-seccion--ranking{--c:#f4c451;--c-rgb:244,196,81}
+.m3f-seccion--historial{--c:#b080ff;--c-rgb:176,128,255}
+
+.m3f-panel{align-self:center;margin:auto;padding:36px 20px;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.m3f-panel-icon{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;color:var(--c);
+  background:rgba(7,11,26,.62);border:1.5px solid rgba(var(--c-rgb),.62);box-shadow:0 0 14px rgba(var(--c-rgb),.28)}
+.m3f-panel-icon svg{width:50%;height:50%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.m3f-eyebrow{margin:22px 0 6px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#a9bad6}
+.m3f-panel-title{margin:0 0 14px;font-family:'Orbitron','Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:.08em;color:#f2f6ff}
+.m3f-panel-text{margin:0 0 18px;max-width:440px;color:#b9cdea;line-height:1.55;font-size:15px}
+.m3f-panel-note{margin:0;padding:8px 16px;border:1px dashed rgba(var(--c-rgb),.45);border-radius:999px;font-size:12.5px;color:#a9bad6}
+
+@media (max-width:760px){.m3f-stage{padding:14px 1rem 32px}.m3f-back{font-size:11.5px;padding:9px 16px}}
+@media (prefers-reduced-motion:reduce){.m3f-back{transition:none}.m3f-back:hover{transform:none}}

@@ -21,7 +21,7 @@ Portada (`index.html` → `.v3-world-slide-03`): enlace `a.m3f-entry` → `mundo
 - Solo escenario: imagen a pantalla completa `mundo-03/assets/escenario-interior.png` (1672×941, original sin modificar) con `object-fit: cover` (se recorta, nunca se deforma; encuadre `object-position` 62%/64% 50% para mantener el castillo central a la vista en vertical).
 - Barra superior = la original de GEO ARMY (`css/v3-theme.css`, mismo marcado que la portada con enlaces `../`) + botón «← Volver al universo» → `../index.html#inicio`. Sin pantalla con scroll.
 - `js/mundo-03.js` antepone `../` a los enlaces relativos que `geoarmy-account.js` pinta en el widget de cuenta (p. ej. `mi-geoarmy.html`), sin tocar el archivo compartido.
-- Sin pines, títulos, efectos ni elementos decorativos todavía (pendiente de diseño). No se conectan estadísticas.
+- Sin títulos grandes, efectos ni decoración. No se conectan estadísticas.
 - Al integrar en producción: todo `mundo-03/` es clase A (archivos nuevos); la imagen pesa ~2,9 MB (valorar una versión optimizada aparte).
 
 ## Reglas
@@ -30,3 +30,18 @@ Portada (`index.html` → `.v3-world-slide-03`): enlace `a.m3f-entry` → `mundo
 - Sin llamadas a Supabase/VPS reales; si hace falta un backend, será un proyecto de PRUEBAS aparte (decisión posterior).
 - **Casino:** el planeta bloqueado (`world-03.jpg`) ya no se muestra en la portada de PRUEBAS, pero se conserva y su bloque original está en
   `docs/PARCHES-COMPARTIDOS.md`. Antes de integrar a producción hay que decidir dónde vivirá el Casino (proyecto futuro).
+
+## Pines V1 (interior)
+Seis pines HTML/CSS/SVG independientes (sin imágenes ni librerías) dentro de `<nav class="m3f-pins">` en `mundo-03/index.html`; estilos en `mundo-03/css/pines.css`.
+| Pin | Estado | Acento | X / Y (sobre la imagen) |
+|---|---|---|---|
+| Mi carrera | `mi-carrera.html` (placeholder) | cian | 25% / 37% |
+| Ranking | `ranking.html` (placeholder) | dorado | 64% / 33% |
+| Historial | `historial.html` (placeholder) | violeta | 86% / 40% |
+| Misiones | Próximamente | neutro | 18% / 69% |
+| Competencias | Próximamente | neutro | 49% / 76% |
+| Colecciones | Próximamente | neutro | 82% / 69% |
+- **Horizontal (aspecto ≥ 7:5):** la capa de pines replica exactamente la caja del fondo (`object-fit: cover` + `--m3f-px`), así X/Y son % de la esquina superior izquierda de la imagen aunque se recorte. Cambiar una posición = editar `--x/--y` de ese pin en `pines.css`.
+- **Vertical (móvil/tablet):** el fondo se recorta demasiado para fiarse de la imagen; cada pin tiene posición propia (`--mx/--my`, % del área libre bajo cabecera y botón): zigzag 2-1-2-1, o cuadrícula 2×3 si la pantalla es muy baja (≤600 px). Verificado sin solapes ni recortes de 320×568 a 1920×1080.
+- «Próximamente» = `<button aria-disabled="true">` sin enlace. Las 3 páginas de sección (`css/seccion.css`) usan la cabecera original, botón «← Volver al Mundo 03» y un panel placeholder sin datos.
+- Solo en pruebas: un `<style>` dentro del bloque `GAF-TEST` de `mundo-03/index.html` mueve la pastilla TEST a la esquina en pantallas horizontales bajas (se elimina al preparar producción).

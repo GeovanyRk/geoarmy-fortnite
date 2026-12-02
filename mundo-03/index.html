@@ -4,6 +4,8 @@
 <!-- GAF-TEST:BEGIN -->
 <script src="../js/fortnite-test/env.js"></script>
 <meta name="robots" content="noindex,nofollow">
+<!-- En pantallas horizontales bajas la pastilla TEST (centro-abajo) taparía «Competencias»: se pasa a la esquina -->
+<style>@media (min-aspect-ratio:7/5) and (max-height:480px){#gafTestBadge{left:10px!important;transform:none!important}}</style>
 <!-- GAF-TEST:END -->
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -18,6 +20,7 @@
 <script src="../js/geoarmy-config.js"></script>
 <link rel="stylesheet" href="../css/v3-theme.css"/>
 <link rel="stylesheet" href="css/mundo-03.css"/>
+<link rel="stylesheet" href="css/pines.css"/>
 </head>
 <body class="m3f-page">
 
@@ -42,6 +45,37 @@
 
     <main class="m3f-stage" aria-label="Mundo 03 — Fortnite">
       <a class="m3f-back" href="../index.html#inicio">← Volver al universo</a>
+
+      <!-- Pines V1: 3 activos (placeholders) + 3 «Próximamente». Posiciones en css/pines.css -->
+      <nav class="m3f-pins" aria-label="Secciones del Mundo 03">
+      <a class="m3f-pin m3f-pin--carrera" href="mi-carrera.html">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.9 3.7-6.2 7.5-6.2s6.9 2.3 7.5 6.2"/></svg></span>
+        <span class="m3f-pin-name">Mi carrera</span>
+      </a>
+      <a class="m3f-pin m3f-pin--ranking" href="ranking.html">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l1.2 2.4 2.7.4-2 1.9.5 2.6L12 8.5 9.6 9.9l.5-2.6-2-1.9 2.7-.4z"/><path d="M3.5 21h17"/><rect x="9" y="11.5" width="6" height="9.5"/><rect x="3.5" y="15" width="5.5" height="6"/><rect x="15" y="17" width="5.5" height="4"/></svg></span>
+        <span class="m3f-pin-name">Ranking</span>
+      </a>
+      <a class="m3f-pin m3f-pin--historial" href="historial.html">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.2h4.2"/><path d="M12 7.5V12l3 1.8"/></svg></span>
+        <span class="m3f-pin-name">Historial</span>
+      </a>
+      <button type="button" class="m3f-pin m3f-pin--misiones is-soon" aria-disabled="true" aria-label="Misiones: próximamente">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21V4"/><path d="M6 4.5h11l-2.3 3.8L17 12H6"/></svg></span>
+        <span class="m3f-pin-name">Misiones</span>
+        <span class="m3f-pin-soon">Próximamente</span>
+      </button>
+      <button type="button" class="m3f-pin m3f-pin--competencias is-soon" aria-disabled="true" aria-label="Competencias: próximamente">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5c0 3 1.3 4.6 3.6 4.9"/><path d="M16 5.5h3.5c0 3-1.3 4.6-3.6 4.9"/><path d="M12 13v3.5"/><path d="M9.5 20v-3.5h5V20"/><path d="M8.5 20h7"/></svg></span>
+        <span class="m3f-pin-name">Competencias</span>
+        <span class="m3f-pin-soon">Próximamente</span>
+      </button>
+      <button type="button" class="m3f-pin m3f-pin--colecciones is-soon" aria-disabled="true" aria-label="Colecciones: próximamente">
+        <span class="m3f-pin-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4h11l3.5 5-9 11L3 9z"/><path d="M3 9h18"/><path d="M9.5 4L8 9l4 11 4-11-1.5-5"/></svg></span>
+        <span class="m3f-pin-name">Colecciones</span>
+        <span class="m3f-pin-soon">Próximamente</span>
+      </button>
+      </nav>
     </main>
   </div>
 
