@@ -73,5 +73,5 @@
 }
 @media (min-aspect-ratio:7/5) and (max-height:480px){
   .m3f-pins{--d:42px}.m3f-pin-name{font-size:10.5px}
-  .m3f-back{min-height:36px;padding:6px 14px;font-size:11px}
+  .m3f-back{min-height:34px;padding:5px 12px;font-size:10.5px;letter-spacing:.02em}
 }
