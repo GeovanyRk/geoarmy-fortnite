@@ -113,27 +113,27 @@
        · `access` = qué pasa AHORA con el acceso a las estadísticas:
            none (sin cuenta) | syncing | available | private | stale | error | unavailable (vinculada pero sin datos).
      «Sincronizado/ok» nunca se muestra como bueno si el acceso es privado, erróneo o inexistente: se usa `access`. */
-  NS.deriveView = function (p, now) {
+  /* Núcleo común del eje «acceso» (Mi carrera, Historial): mismas reglas, una sola definición.
+     link = {state}, privacy = {stats}|null, sync = {status,lastUpdated,lastAttempt}, hasData = hay algo que mostrar. */
+  NS.deriveAccess = function (link, privacy, sync, hasData, now) {
     now = now || Date.now();
-    var st = p.sync.status;
-    var age = p.sync.lastUpdated ? now - Date.parse(p.sync.lastUpdated) : null;
-    var attemptAge = p.sync.lastAttempt ? now - Date.parse(p.sync.lastAttempt) : null;
+    var st = sync.status;
+    var age = sync.lastUpdated ? now - Date.parse(sync.lastUpdated) : null;
+    var attemptAge = sync.lastAttempt ? now - Date.parse(sync.lastAttempt) : null;
     if (st === 'ok' && age !== null && age > NS.STALE_AFTER_MS) st = 'stale';
-    var linked = p.link.state !== 'none';
-    var isPrivate = linked && !!p.privacy && p.privacy.stats === 'private';
-    var hasData = !!(p.scopes.season || p.scopes.lifetime);
+    var linked = link.state !== 'none';
+    var isPrivate = linked && !!privacy && privacy.stats === 'private';
     var access = !linked ? 'none'
       : st === 'syncing' ? 'syncing'
       : st === 'error' ? 'error'
       : isPrivate ? 'private'
       : st === 'stale' ? 'stale'
       : hasData ? 'available' : 'unavailable';
-    return {
-      link: p.link.state, linked: linked, isPrivate: isPrivate, sync: st, access: access, ageMs: age, attemptAgeMs: attemptAge,
-      hasData: hasData,
-      showStats: linked && !isPrivate && hasData,
-      dim: st === 'stale' || st === 'error'
-    };
+    return { link: link.state, linked: linked, isPrivate: isPrivate, sync: st, access: access, ageMs: age, attemptAgeMs: attemptAge,
+             hasData: hasData, showStats: linked && !isPrivate && hasData, dim: st === 'stale' || st === 'error' };
+  };
+  NS.deriveView = function (p, now) {
+    return NS.deriveAccess(p.link, p.privacy, p.sync, !!(p.scopes.season || p.scopes.lifetime), now);
   };
 
   /* ---- Formato (es) ---- */

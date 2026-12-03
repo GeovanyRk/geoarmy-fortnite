@@ -4,6 +4,8 @@
 <!-- GAF-TEST:BEGIN -->
 <script src="../js/fortnite-test/env.js"></script>
 <meta name="robots" content="noindex,nofollow">
+<!-- La pastilla TEST de esta página va en el flujo (al final), nunca fija sobre el contenido -->
+<style>#gafTestBadge{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;display:block!important;width:max-content;max-width:calc(100% - 24px);margin:0 auto 16px!important;opacity:1!important}</style>
 <!-- GAF-TEST:END -->
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -18,6 +20,9 @@
 <link rel="stylesheet" href="../css/v3-theme.css"/>
 <link rel="stylesheet" href="css/mundo-03.css"/>
 <link rel="stylesheet" href="css/seccion.css"/>
+<!-- Componentes compartidos (cabecera, chips, avisos, botones) de Mi carrera + acento violeta del Historial -->
+<link rel="stylesheet" href="css/mi-carrera.css"/>
+<link rel="stylesheet" href="css/historial.css"/>
 </head>
 <body class="m3f-page">
 
@@ -39,21 +44,98 @@
       </div>
     </nav>
 
-    <main class="m3f-stage" aria-labelledby="m3fTitulo">
-      <a class="m3f-back" href="index.html">← Volver al Mundo 03</a>
+    <main class="m3f-stage m3f-carrera m3f-historial" aria-labelledby="m3fTitulo">
+      <div class="m3f-toprow">
+        <a class="m3f-back" href="index.html">← Volver al Mundo 03</a>
+      </div>
+      <!-- GAF-TEST:BEGIN -->
+      <div id="m3fSim" class="m3f-sim-bar"></div>
+      <!-- GAF-TEST:END -->
 
-      <section class="m3f-panel">
-        <span class="m3f-panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.2h4.2"/><path d="M12 7.5V12l3 1.8"/></svg></span>
-        <p class="m3f-eyebrow">Mundo 03 · Fortnite</p>
-        <h1 class="m3f-panel-title" id="m3fTitulo">Historial</h1>
-        <p class="m3f-panel-text">Aquí quedará el registro de tu actividad en el Mundo 03. Esta sección se conectará más adelante.</p>
-        <p class="m3f-panel-note">Sin datos conectados · entorno de pruebas</p>
+      <header class="m3f-hero" id="m3fHero">
+        <div class="m3f-hero-id">
+          <div class="m3f-avatar m3f-avatar-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.2h4.2"/><path d="M12 7.5V12l3 1.8"/></svg></div>
+          <div class="m3f-hero-text">
+            <p class="m3f-eyebrow">Mundo 03 · Fortnite</p>
+            <h1 class="m3f-hero-title" id="m3fTitulo">Historial</h1>
+            <p class="m3f-account">Tus temporadas de Fortnite: la actual y las ya cerradas</p>
+          </div>
+        </div>
+        <div class="m3f-chips" id="m3fChips"></div>
+      </header>
+
+      <div id="m3fBanner" class="m3f-banner-slot"></div>
+
+      <div id="m3fHsMeta" class="m3f-kpis m3f-hs-meta" aria-label="Resumen del historial"></div>
+
+      <div class="m3f-hs-bar">
+        <ul class="m3f-hs-legend" aria-label="Indicadores de registro">
+          <li><span class="m3f-hs-dot is-complete" aria-hidden="true"></span><strong>Completo</strong> registro propio de inicio a cierre</li>
+          <li><span class="m3f-hs-dot is-partial" aria-hidden="true"></span><strong>Parcial</strong> faltan registros</li>
+          <li><span class="m3f-hs-dot is-provisional" aria-hidden="true"></span><strong>Provisional</strong> temporada en curso</li>
+        </ul>
+        <button type="button" id="m3fHsRefresh" class="m3f-btn m3f-btn-ghost">Actualizar</button>
+      </div>
+
+      <div id="m3fHsResults" class="m3f-hs-results" aria-label="Historial de temporadas" aria-busy="true">
+        <section id="m3fHsList" aria-labelledby="m3fHsListT" hidden>
+          <h2 class="m3f-sec-title" id="m3fHsListT">Temporadas registradas</h2>
+          <div id="m3fHsCurrent"></div>
+          <h3 class="m3f-hs-sub" id="m3fHsClosedT">Temporadas cerradas</h3>
+          <div id="m3fHsClosed" class="m3f-hs-grid"></div>
+        </section>
+
+        <section id="m3fHsDetail" class="m3f-card m3f-hs-detail" aria-live="polite" hidden></section>
+
+        <section id="m3fHsEvo" class="m3f-card" aria-labelledby="m3fHsEvoT" hidden>
+          <div class="m3f-hs-evo-head">
+            <h2 class="m3f-card-title" id="m3fHsEvoT">Evolución</h2>
+            <div class="m3f-tabs m3f-hs-metrics" id="m3fHsMetrics" role="tablist" aria-label="Métrica de las gráficas"></div>
+          </div>
+          <div class="m3f-hs-charts">
+            <figure class="m3f-hs-chart"><figcaption id="m3fHsChartAT"></figcaption><div id="m3fHsChartA"></div></figure>
+            <figure class="m3f-hs-chart"><figcaption><span id="m3fHsChartBT"></span>
+              <span class="m3f-hs-seg" role="group" aria-label="Tipo de gráfica de la temporada">
+                <button type="button" id="m3fHsModeCum" class="m3f-hs-segbtn" aria-pressed="true">Acumulado</button>
+                <button type="button" id="m3fHsModePer" class="m3f-hs-segbtn" aria-pressed="false">Por periodo</button>
+              </span></figcaption><div id="m3fHsChartB"></div></figure>
+          </div>
+          <ul class="m3f-hs-legend m3f-hs-legend-chart" aria-label="Leyenda de las barras">
+            <li><span class="m3f-hs-key is-complete" aria-hidden="true"></span>Completa</li>
+            <li><span class="m3f-hs-key is-partial" aria-hidden="true"></span>Parcial</li>
+            <li><span class="m3f-hs-key is-provisional" aria-hidden="true"></span>En curso (provisional)</li>
+          </ul>
+        </section>
+
+        <section id="m3fHsCompare" class="m3f-card" aria-labelledby="m3fHsCmpT" hidden></section>
+
+        <div id="m3fHsState" class="m3f-hs-state is-loading"></div>
+      </div>
+
+      <section class="m3f-rk-rules" aria-label="Reglas del historial">
+        <details><summary>Cómo se registra el historial</summary><ul id="m3fHsRules"></ul></details>
+        <p class="m3f-fineprint" id="m3fHsFine"></p>
       </section>
+
+      <div id="m3fLive" class="m3f-sr" aria-live="polite" role="status"></div>
+      <noscript><p class="m3f-fineprint">Esta página necesita JavaScript para mostrar el historial.</p></noscript>
     </main>
   </div>
 
   <script src="../js/geoarmy-ranks.js"></script>
   <script src="../js/geoarmy-account.js"></script>
   <script src="js/mundo-03.js"></script>
+  <!-- Mismo modelo y mismos adaptadores que Mi carrera y Ranking (una sola fuente de estadísticas); el de prueba solo en TEST -->
+  <script src="js/fortnite-model.js"></script>
+  <script src="js/fortnite-history.js"></script>
+  <script src="js/m3f-ui.js"></script>
+  <script src="js/fortnite-adapter-gateway.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/fortnite-adapter-mock.js"></script>
+  <!-- GAF-TEST:END -->
+  <script src="js/historial.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/historial-sim.js"></script>
+  <!-- GAF-TEST:END -->
 </body>
 </html>

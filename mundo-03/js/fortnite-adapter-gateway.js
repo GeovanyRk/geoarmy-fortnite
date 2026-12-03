@@ -11,16 +11,21 @@
      POST   {baseUrl}/verify            -> Profile   (opcional; si no existe, la interfaz oculta «Verificar»)
      GET    {baseUrl}/leaderboard         -> Leaderboard (ver js/fortnite-ranking.js)   [Ranking]
      POST   {baseUrl}/leaderboard/refresh -> Leaderboard (opcional)
+     GET    {baseUrl}/history             -> History (ver js/fortnite-history.js)       [Historial]
+     POST   {baseUrl}/history/refresh     -> History (opcional)
    Fortnite-API.com NO ofrece una clasificación global: solo estadísticas por cuenta (wins, kills, matches, kd, minutos…, por
    temporada actual o histórico). El Leaderboard lo compone el gateway reuniendo las estadísticas de las cuentas VERIFICADAS de
    GEO ARMY (la verificación es de GEO ARMY, no de Fortnite-API.com). La interfaz no cambia: solo recibe el Leaderboard normalizado.
+   Fortnite-API.com solo entrega «season» (temporada en curso) y «lifetime». El HISTORIAL de temporadas CERRADAS no sale de esa API:
+   lo guarda GEO ARMY (el gateway conserva la última instantánea de cada temporada al cerrarse y las instantáneas semanales de la
+   temporada en curso). Un acumulado «lifetime» nunca se presenta como una temporada (el normalizador lo rechaza).
    La autenticación (sesión de GEO ARMY) la aporta cfg.getAuthHeaders(), si hace falta. Aquí no hay ninguna URL real. */
 (function () {
   'use strict';
   var NS = (window.GeoArmyFortnite = window.GeoArmyFortnite || {});
   NS.adapters = NS.adapters || {};
   var cfg = window.GEOARMY_FORTNITE_GATEWAY || {};
-  var ROUTES = { profile: '/profile', link: '/link', refresh: '/refresh', verify: '/verify', leaderboard: '/leaderboard', leaderboardRefresh: '/leaderboard/refresh' };
+  var ROUTES = { profile: '/profile', link: '/link', refresh: '/refresh', verify: '/verify', leaderboard: '/leaderboard', leaderboardRefresh: '/leaderboard/refresh', history: '/history', historyRefresh: '/history/refresh' };
 
   function fail(code, message) { var e = new Error(message); e.code = code; return e; }
 
@@ -38,6 +43,14 @@
     lb.source = 'gateway';
     lb.synthetic = false;
     return lb;
+  }
+
+  /* Punto único de traducción del HISTORIAL: si el gateway devuelve otra forma, se adapta AQUÍ. */
+  function mapHistoryResponse(raw) {
+    var h = NS.normalizeHistory(raw);
+    h.source = 'gateway';
+    h.synthetic = false;
+    return h;
   }
 
   function request(method, path, body, mapper) {
@@ -62,6 +75,8 @@
     refresh: function () { return request('POST', ROUTES.refresh); },
     getLeaderboard: function () { return request('GET', ROUTES.leaderboard, null, mapLeaderboardResponse); },
     refreshLeaderboard: cfg.supportsLeaderboardRefresh ? function () { return request('POST', ROUTES.leaderboardRefresh, null, mapLeaderboardResponse); } : undefined,
+    getHistory: function () { return request('GET', ROUTES.history, null, mapHistoryResponse); },
+    refreshHistory: cfg.supportsHistoryRefresh ? function () { return request('POST', ROUTES.historyRefresh, null, mapHistoryResponse); } : undefined,
     verify: cfg.supportsVerify ? function () { return request('POST', ROUTES.verify); } : undefined
   };
   NS.adapters.gateway = adapter;
