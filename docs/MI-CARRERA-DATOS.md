@@ -22,7 +22,10 @@ Profile {
   schema, source: 'mock'|'gateway', synthetic: boolean,
   link:    { state: 'none'|'unverified'|'verified', epicName },
   privacy: { stats: 'public'|'private' } | null,
-  sync:    { status: 'idle'|'syncing'|'ok'|'stale'|'error', lastUpdated: ISO, error: {code,message} },
+  sync:    { status: 'idle'|'syncing'|'ok'|'stale'|'error',
+             lastUpdated: ISO,      // última sincronización CORRECTA (con estadísticas obtenidas)
+             lastAttempt?: ISO,     // último intento, correcto o no
+             error: {code,message} },
   battlePass: { level, progress(0-100) } | null,
   scopes:  { season: Scope|null, lifetime: Scope|null }
 }
@@ -34,19 +37,41 @@ Un modo ausente se muestra como «Sin datos en este periodo», nunca como ceros 
 
 **Fuera del contrato a propósito** (la API no los proporciona): coronas, cofres abiertos, historial por partida, monedas/recompensas. No añadirlos sin confirmar que el gateway los entrega.
 
+## Dos ejes: acceso actual ≠ última sincronización correcta
+
+`deriveView()` devuelve `access`, que decide qué se muestra como estado actual (chip del encabezado y «Estado de acceso»). **«Sincronizado» ya no existe como estado verde**: un proceso que «terminó» no significa que haya estadísticas.
+
+| `access` | Cuándo | Chip |
+|---|---|---|
+| `none` | sin cuenta vinculada | Sin datos |
+| `syncing` | `sync.status = syncing` (o una acción en curso) | Sincronizando… |
+| `error` | `sync.status = error` (prevalece sobre privado: no se sabe) | Error de API |
+| `private` | `privacy.stats = private` | Estadísticas privadas |
+| `stale` | `status = stale` **o** `lastUpdated` > 48 h (`STALE_AFTER_MS`, regla provisional) | Datos desactualizados |
+| `available` | vinculada y con datos | Estadísticas disponibles |
+| `unavailable` | vinculada, sin datos y sin error | Sin datos todavía |
+
+La tarjeta **Sincronización** muestra por separado: *Estado de acceso* (chip), *Última sincronización correcta* («Ninguna todavía» si nunca hubo datos) y *Último intento* (solo si difiere de la anterior, con su resultado: falló / sin acceso: estadísticas privadas). Ejemplos: privadas → última correcta «Ninguna todavía», intento «sin acceso»; error con datos → última correcta hace 26 h, último intento «falló».
+
 ## Estados visuales
 
-| Estado | Cómo se produce | Qué se ve |
-|---|---|---|
-| Sin vincular | `link.state = none` | Banner informativo, formulario de vinculación, KPIs «—» |
-| Vinculada sin verificar | `unverified` | Chip ámbar, botón «Verificar cuenta» (solo si el adaptador implementa `verify`) |
-| Verificada | `verified` | Chip verde |
-| Privada | `privacy.stats = private` | Banner violeta, sin estadísticas |
-| Desactualizada | `sync.status = stale` **o** `lastUpdated` > 48 h (`STALE_AFTER_MS`, regla provisional) | Banner ámbar, datos atenuados |
-| Error de sincronización | `sync.status = error` | Banner coral + «Reintentar»; si hay datos previos se muestran atenuados |
-| Sincronizando | `sync.status = syncing` | Chip y esqueleto de carga |
+Vínculo (`link.state`): Sin vincular · Sin verificar · Verificada. Con datos sintéticos la verificación se rotula **«Verificada (simulada)»**.
 
-Simulador (solo TEST): selector «Simulador TEST» o `?estado=verified|unverified|none|syncing_first|private|stale|error|error_initial`.
+| Simulador (selector) | `?estado=` |
+|---|---|
+| Cuenta › Sin cuenta vinculada | `none` |
+| Cuenta › Cuenta sin verificar (estadísticas disponibles) | `unverified` |
+| Cuenta › Cuenta verificada (estadísticas disponibles) | `verified` |
+| Acceso › Estadísticas privadas | `private` |
+| Acceso › Datos desactualizados | `stale` |
+| Acceso › Error de API (con datos previos / sin datos) | `error` / `error_initial` |
+| Acceso › Sincronización en curso (con datos previos / primera vez) | `syncing` / `syncing_first` |
+
+## Reglas de interfaz (auditoría 2026-12-02)
+- **Un solo botón de actualizar**: vive en la tarjeta Sincronización y cambia de rótulo (*Actualizar ahora* / *Reintentar* si hay error / *Volver a comprobar* si es privado). Los banners solo informan, no tienen botones.
+- **Simulación visible**: con `synthetic = true`, la tarjeta de cuenta lleva el sello «Simulación» y una nota; los botones dicen «Vincular (simulado)», «Verificar (simulado)», «Desvincular (simulado)». Con un gateway real (`synthetic = false`) desaparecen.
+- **Pastilla TEST**: en esta página se coloca en el flujo, al final del documento (`<style>` dentro del bloque `GAF-TEST` de `mi-carrera.html`); no es fija y nunca tapa contenido.
+- La verificación simulada no altera el acceso (privadas o error siguen igual); `?estado=` reinicia el estado del simulador.
 
 ## Interfaz del adaptador
 

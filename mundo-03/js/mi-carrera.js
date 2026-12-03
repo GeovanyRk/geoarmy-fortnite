@@ -64,16 +64,21 @@
 
   /* ---------- Hero ---------- */
   var VERIF = {
-    none: { tone: 'idle', text: 'Sin cuenta', ico: 'help' },
+    none: { tone: 'idle', text: 'Sin vincular', ico: 'help' },
     unverified: { tone: 'warn', text: 'Sin verificar', ico: 'help' },
     verified: { tone: 'ok', text: 'Verificada', ico: 'shield' }
   };
-  var SYNCL = {
-    idle: { tone: 'idle', text: 'Sin sincronizar' },
-    syncing: { tone: 'info', text: 'Sincronizando…' },
-    ok: { tone: 'ok', text: 'Sincronizado' },
-    stale: { tone: 'warn', text: 'Desactualizado' },
-    error: { tone: 'err', text: 'Error de sincronización' }
+  // La vinculación/verificación del origen de prueba son SIMULADAS: se dice siempre que el perfil es sintético.
+  function verifText(p) { return VERIF[p.link.state].text + (p.synthetic && p.link.state === 'verified' ? ' (simulada)' : ''); }
+  // Estado ACTUAL de acceso a las estadísticas (no confundir con la última sincronización correcta).
+  var ACCESS = {
+    none: { tone: 'idle', ico: 'link', text: 'Sin datos' },
+    syncing: { tone: 'info', ico: 'sync', text: 'Sincronizando…' },
+    available: { tone: 'ok', ico: 'check', text: 'Estadísticas disponibles' },
+    private: { tone: 'priv', ico: 'lock', text: 'Estadísticas privadas' },
+    stale: { tone: 'warn', ico: 'clock', text: 'Datos desactualizados' },
+    error: { tone: 'err', ico: 'alert', text: 'Error de API' },
+    unavailable: { tone: 'idle', ico: 'info', text: 'Sin datos todavía' }
   };
   function chip(tone, ico, text) { return el('span', { class: 'm3f-chip m3f-tone-' + tone }, icon(ico), el('span', { text: text })); }
 
@@ -84,48 +89,49 @@
     var acc = $('m3fAccount');
     acc.textContent = name || 'Ninguna cuenta de Epic Games vinculada';
     acc.classList.toggle('is-empty', !name);
-    var vf = VERIF[p.link.state], sy = SYNCL[v.sync];
+    var vf = VERIF[p.link.state], ac = ACCESS[v.access];
     fill($('m3fChips'),
       p.synthetic ? el('span', { class: 'm3f-chip m3f-tone-test', title: 'Ningún dato de esta página es real' }, icon('flask'), el('span', { text: 'TEST · datos sintéticos' })) : null,
-      chip(vf.tone, vf.ico, vf.text),
-      chip(sy.tone, v.sync === 'error' ? 'alert' : 'sync', sy.text));
+      chip(vf.tone, vf.ico, verifText(p)),
+      chip(ac.tone, ac.ico, ac.text));
   }
 
-  /* ---------- Banner de estado (uno solo, el más importante) ---------- */
+  /* ---------- Banner de estado (uno solo, el más importante) ----------
+     Solo informa. La ÚNICA acción de actualizar vive en la tarjeta «Sincronización» (evita botones duplicados). */
   function renderBanner(p, v) {
     var slot = $('m3fBanner'), b = null;
-    var when = p.sync.lastUpdated ? FN.fmt.ago(v.ageMs) + ' (' + FN.fmt.date(p.sync.lastUpdated) + ')' : '';
+    var last = p.sync.lastUpdated ? FN.fmt.ago(v.ageMs) + ' (' + FN.fmt.date(p.sync.lastUpdated) + ')' : null;
+    var hint = ' Puedes volver a intentarlo desde la tarjeta «Sincronización».';
     if (S.actionError) {
       b = { tone: 'err', ico: 'alert', title: 'No se pudo completar la acción', text: S.actionError };
-    } else if (v.sync === 'error') {
-      b = { tone: 'err', ico: 'alert', title: 'Error de sincronización',
-        text: (p.sync.error ? p.sync.error.message + ' ' : '') + (v.hasData ? 'Mostramos los últimos datos guardados' + (when ? ', actualizados ' + when : '') + '.' : 'Todavía no hay datos que mostrar.'),
-        action: { label: 'Reintentar', fn: doRefresh } };
-    } else if (v.isPrivate) {
+    } else if (v.access === 'error') {
+      b = { tone: 'err', ico: 'alert', title: 'Error de API',
+        text: (p.sync.error ? p.sync.error.message + ' ' : '') + (v.hasData ? 'Mostramos los últimos datos guardados; la última sincronización correcta fue ' + last + '.' : 'Todavía no hay ninguna sincronización correcta ni datos que mostrar.') + hint };
+    } else if (v.access === 'private') {
       b = { tone: 'priv', ico: 'lock', title: 'Estadísticas privadas',
-        text: 'La cuenta ' + p.link.epicName + ' tiene sus estadísticas en privado en Fortnite, así que no podemos mostrarlas. Cuando las hagas visibles en los ajustes de privacidad del juego, pulsa «Actualizar ahora».',
-        action: { label: 'Actualizar ahora', fn: doRefresh } };
-    } else if (v.sync === 'stale') {
+        text: 'La cuenta ' + p.link.epicName + ' tiene sus estadísticas en privado en Fortnite, así que no podemos mostrarlas ni sincronizarlas. Cuando las hagas visibles en los ajustes de privacidad del juego, vuelve a comprobarlo desde la tarjeta «Sincronización».' };
+    } else if (v.access === 'stale') {
       b = { tone: 'warn', ico: 'clock', title: 'Datos desactualizados',
-        text: 'La última actualización fue ' + when + '. Mostramos la última información guardada, que puede no reflejar tus partidas más recientes.',
-        action: { label: 'Actualizar ahora', fn: doRefresh } };
-    } else if (v.sync === 'syncing') {
-      b = { tone: 'info', ico: 'sync', title: 'Sincronizando', text: v.hasData ? 'Actualizando tus estadísticas…' : 'Estamos haciendo la primera sincronización de tu cuenta. Puede tardar unos segundos.' };
-    } else if (!v.linked) {
-      b = { tone: 'info', ico: 'link', title: 'Cuenta no vinculada', text: 'Vincula tu cuenta de Epic Games para ver aquí tus estadísticas de Fortnite.',
-        action: { label: 'Vincular cuenta', fn: function () { var i = $('m3fEpicName'); if (i) i.focus(); } } };
+        text: 'La última sincronización correcta fue ' + last + '. Mostramos la última información guardada, que puede no reflejar tus partidas más recientes.' + hint };
+    } else if (v.access === 'syncing') {
+      b = { tone: 'info', ico: 'sync', title: 'Sincronización en curso', text: v.hasData ? 'Actualizando tus estadísticas; mientras tanto se muestran las últimas guardadas.' : 'Estamos haciendo la primera sincronización de tu cuenta. Puede tardar unos segundos.' };
+    } else if (v.access === 'none') {
+      b = { tone: 'info', ico: 'link', title: 'Cuenta no vinculada', text: 'Vincula tu cuenta de Epic Games para ver aquí tus estadísticas de Fortnite.' };
+    } else if (v.access === 'unavailable') {
+      b = { tone: 'info', ico: 'info', title: 'Sin estadísticas todavía', text: 'La cuenta está vinculada, pero aún no hay estadísticas guardadas.' + hint };
     }
     if (!b) return fill(slot);
     fill(slot, el('div', { class: 'm3f-banner m3f-tone-' + b.tone, role: b.tone === 'err' ? 'alert' : null },
       icon(b.ico),
-      el('div', { class: 'm3f-banner-body' }, el('strong', { text: b.title }), el('span', { text: b.text })),
-      b.action ? el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', onclick: b.action.fn, disabled: !!S.busy }, b.action.label) : null));
+      el('div', { class: 'm3f-banner-body' }, el('strong', { text: b.title }), el('span', { text: b.text }))));
   }
 
   /* ---------- Panel de cuenta (vincular / desvincular / verificar) ---------- */
   function renderLink(p, v) {
     var box = $('m3fLink'), busy = !!S.busy;
-    var head = el('h2', { class: 'm3f-card-title' }, 'Cuenta de Epic Games');
+    var head = el('div', { class: 'm3f-card-head' }, el('h2', { class: 'm3f-card-title' }, 'Cuenta de Epic Games'),
+      p.synthetic ? el('span', { class: 'm3f-chip m3f-chip-sm m3f-tone-test' }, icon('flask'), el('span', { text: 'Simulación' })) : null);
+    var simNote = p.synthetic ? el('p', { class: 'm3f-simnote', text: 'Vincular y verificar son simulaciones de prueba: no se contacta con Epic Games ni se comprueba ninguna cuenta real.' }) : null;
     if (!v.linked) {
       var input = el('input', { id: 'm3fEpicName', class: 'm3f-input', type: 'text', maxlength: '32', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
         placeholder: 'Tu nombre en Epic Games', 'aria-describedby': 'm3fLinkHelp', 'aria-invalid': S.linkError ? 'true' : null, disabled: busy });
@@ -135,45 +141,51 @@
         el('label', { class: 'm3f-label', for: 'm3fEpicName' }, 'Nombre visible'),
         input,
         el('p', { id: 'm3fLinkHelp', class: 'm3f-help' + (S.linkError ? ' is-error' : ''), text: S.linkError || 'Escribe el nombre con el que apareces en Fortnite (3–32 caracteres).' }),
-        el('button', { type: 'submit', class: 'm3f-btn m3f-btn-primary', disabled: busy }, S.busy === 'link' ? 'Vinculando…' : 'Vincular cuenta'));
-      return fill(box, head, form);
+        el('button', { type: 'submit', class: 'm3f-btn m3f-btn-primary', disabled: busy }, S.busy === 'link' ? 'Vinculando…' : (p.synthetic ? 'Vincular (simulado)' : 'Vincular cuenta')));
+      return fill(box, head, simNote, form);
     }
     var vf = VERIF[p.link.state];
     var row = el('div', { class: 'm3f-linked' },
       el('div', { class: 'm3f-avatar m3f-avatar-sm', 'aria-hidden': 'true', text: p.link.epicName.trim().charAt(0).toUpperCase() }),
-      el('div', { class: 'm3f-linked-text' }, el('strong', { class: 'm3f-linked-name', text: p.link.epicName }), chip(vf.tone, vf.ico, vf.text)));
-    var note = el('p', { class: 'm3f-help', text: p.link.state === 'verified'
-      ? 'Hemos confirmado que esta cuenta es tuya.'
-      : 'Aún no hemos confirmado que esta cuenta sea tuya.' });
+      el('div', { class: 'm3f-linked-text' }, el('strong', { class: 'm3f-linked-name', text: p.link.epicName }), chip(vf.tone, vf.ico, verifText(p))));
+    var note = el('p', { class: 'm3f-help', text: p.synthetic
+      ? (p.link.state === 'verified' ? 'Verificación simulada: no se ha comprobado nada con Epic Games.' : 'Vinculación simulada. La verificación también lo será.')
+      : (p.link.state === 'verified' ? 'Hemos confirmado que esta cuenta es tuya.' : 'Aún no hemos confirmado que esta cuenta sea tuya.') });
     var actions = el('div', { class: 'm3f-actions' });
     if (p.link.state === 'unverified' && typeof adapter.verify === 'function')
-      actions.appendChild(el('button', { type: 'button', class: 'm3f-btn m3f-btn-primary', disabled: busy, onclick: doVerify }, S.busy === 'verify' ? 'Verificando…' : 'Verificar cuenta'));
+      actions.appendChild(el('button', { type: 'button', class: 'm3f-btn m3f-btn-primary', disabled: busy, onclick: doVerify }, S.busy === 'verify' ? 'Verificando…' : (p.synthetic ? 'Verificar (simulado)' : 'Verificar cuenta')));
     if (!S.confirmUnlink) {
-      actions.appendChild(el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', disabled: busy, onclick: function () { S.confirmUnlink = true; render(); var b = $('m3fUnlinkNo'); if (b) b.focus(); } }, 'Desvincular'));
-      return fill(box, head, row, note, actions);
+      actions.appendChild(el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', disabled: busy, onclick: function () { S.confirmUnlink = true; render(); var b = $('m3fUnlinkNo'); if (b) b.focus(); } }, p.synthetic ? 'Desvincular (simulado)' : 'Desvincular'));
+      return fill(box, head, simNote, row, note, actions);
     }
     var confirm = el('div', { class: 'm3f-confirm', role: 'alertdialog', 'aria-labelledby': 'm3fUnlinkQ' },
       el('p', { id: 'm3fUnlinkQ', text: '¿Desvincular ' + p.link.epicName + '? Dejarás de ver tus estadísticas hasta que vincules una cuenta.' }),
       el('div', { class: 'm3f-actions' },
         el('button', { type: 'button', id: 'm3fUnlinkNo', class: 'm3f-btn m3f-btn-ghost', onclick: function () { S.confirmUnlink = false; render(); } }, 'Cancelar'),
         el('button', { type: 'button', class: 'm3f-btn m3f-btn-danger', disabled: busy, onclick: doUnlink }, S.busy === 'unlink' ? 'Desvinculando…' : 'Sí, desvincular')));
-    return fill(box, head, row, note, confirm);
+    return fill(box, head, simNote, row, note, confirm);
   }
 
-  /* ---------- Estado de sincronización ---------- */
+  /* ---------- Sincronización: acceso ACTUAL ≠ última sincronización CORRECTA ---------- */
   function renderSync(p, v) {
-    var sy = SYNCL[v.sync], busy = !!S.busy;
+    var ac = ACCESS[v.access], busy = !!S.busy;
     var origin = p.source === 'mock' ? 'Datos de prueba (TEST)' : p.source === 'gateway' ? 'Gateway del Fortnite Tracker' : p.source;
-    var canRefresh = v.linked && !busy;
+    var ok = p.sync.lastUpdated
+      ? [FN.fmt.date(p.sync.lastUpdated), el('span', { class: 'm3f-dim', text: ' · ' + FN.fmt.ago(v.ageMs) })]
+      : el('span', { class: 'm3f-dim', text: v.linked ? 'Ninguna todavía' : '—' });
+    // El último intento solo se muestra si aporta algo distinto de la última correcta.
+    var showAttempt = v.linked && p.sync.lastAttempt && p.sync.lastAttempt !== p.sync.lastUpdated && v.access !== 'syncing';
+    var attemptResult = v.access === 'error' ? 'falló' : v.access === 'private' ? 'sin acceso: estadísticas privadas' : 'correcto';
+    var label = v.access === 'error' ? 'Reintentar' : v.access === 'private' ? 'Volver a comprobar' : 'Actualizar ahora';
     fill($('m3fSync'),
       el('h2', { class: 'm3f-card-title' }, 'Sincronización'),
-      el('div', { class: 'm3f-sync-state' }, chip(sy.tone, v.sync === 'error' ? 'alert' : 'sync', sy.text)),
       el('dl', { class: 'm3f-dl' },
-        el('div', {}, el('dt', { text: 'Última actualización' }),
-          el('dd', {}, p.sync.lastUpdated ? [FN.fmt.date(p.sync.lastUpdated), el('span', { class: 'm3f-dim', text: ' · ' + FN.fmt.ago(v.ageMs) })] : 'Nunca')),
+        el('div', {}, el('dt', { text: 'Estado de acceso' }), el('dd', {}, chip(ac.tone, ac.ico, ac.text))),
+        el('div', {}, el('dt', { text: 'Última sincronización correcta' }), el('dd', {}, ok)),
+        showAttempt ? el('div', {}, el('dt', { text: 'Último intento' }), el('dd', {}, FN.fmt.date(p.sync.lastAttempt), el('span', { class: 'm3f-dim', text: ' · ' + attemptResult }))) : null,
         el('div', {}, el('dt', { text: 'Origen' }), el('dd', { text: origin }))),
-      el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost m3f-btn-block', disabled: !canRefresh, onclick: doRefresh },
-        icon('sync'), el('span', { text: S.busy === 'refresh' ? 'Actualizando…' : (v.sync === 'error' ? 'Reintentar' : 'Actualizar ahora') })));
+      el('button', { type: 'button', id: 'm3fRefresh', class: 'm3f-btn m3f-btn-ghost m3f-btn-block', disabled: !v.linked || busy, onclick: doRefresh },
+        icon('sync'), el('span', { text: S.busy === 'refresh' ? 'Actualizando…' : label })));
   }
 
   /* ---------- Selector temporada / histórico ---------- */
@@ -209,7 +221,7 @@
   }
   function renderStats(p, v) {
     var sc = v.showStats ? p.scopes[S.scope] : null, o = sc && sc.overall ? sc.overall : {}, f = FN.fmt;
-    var syncing = v.sync === 'syncing' && !v.hasData;
+    var syncing = v.access === 'syncing' && !v.hasData;
     var tabs = $('m3fTabs'); tabs.classList.toggle('is-off', !v.showStats);
     $('m3fScopeLabel').textContent = sc ? sc.label : '';
     var main = document.querySelector('.m3f-main'); main.classList.toggle('is-dim', v.dim && v.showStats); main.classList.toggle('is-loading', syncing);
@@ -271,7 +283,7 @@
       });
   }
   function load() { S.actionError = ''; run('load', function () { return adapter.getProfile(); }); }
-  function doRefresh() { run('refresh', function () { return adapter.refresh(); }, function (p) { return 'Estado: ' + SYNCL[FN.deriveView(p).sync].text; }); }
+  function doRefresh() { run('refresh', function () { return adapter.refresh(); }, function (p) { return 'Estado: ' + ACCESS[FN.deriveView(p).access].text; }); }
   function doVerify() { run('verify', function () { return adapter.verify(); }, function () { return 'Cuenta verificada'; }); }
   function doUnlink() { run('unlink', function () { return adapter.unlink(); }, function () { return 'Cuenta desvinculada'; }); }
   function doLink(raw) {

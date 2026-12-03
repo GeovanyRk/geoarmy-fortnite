@@ -8,8 +8,14 @@
 
   var sel = document.createElement('select');
   sel.id = 'm3fSimSel'; sel.className = 'm3f-sim-select';
+  var groups = {};
   mock.scenarios.forEach(function (s) {
-    var o = document.createElement('option'); o.value = s.id; o.textContent = s.label; sel.appendChild(o);
+    var parent = sel;
+    if (s.group) {
+      if (!groups[s.group]) { groups[s.group] = document.createElement('optgroup'); groups[s.group].label = s.group; sel.appendChild(groups[s.group]); }
+      parent = groups[s.group];
+    }
+    var o = document.createElement('option'); o.value = s.id; o.textContent = s.label; parent.appendChild(o);
   });
   sel.value = mock.getScenario();
   sel.addEventListener('change', function () { mock.setScenario(sel.value); window.GeoArmyCarrera.reload(); });

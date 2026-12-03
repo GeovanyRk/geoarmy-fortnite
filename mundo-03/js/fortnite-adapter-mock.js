@@ -10,16 +10,20 @@
   var DEFAULT_NAME = 'TEST_Geo';
   var H = 3600 * 1000;
 
+  // group: agrupa el selector del simulador. «Cuenta» = estado del vínculo; «Acceso» = qué pasa con las estadísticas.
   var SCENARIOS = [
-    { id: 'verified', label: 'Verificada' },
-    { id: 'unverified', label: 'Vinculada sin verificar' },
-    { id: 'none', label: 'No vinculada' },
-    { id: 'syncing_first', label: 'Primera sincronización' },
-    { id: 'private', label: 'Estadísticas privadas' },
-    { id: 'stale', label: 'Datos desactualizados' },
-    { id: 'error', label: 'Error de sincronización (con datos)' },
-    { id: 'error_initial', label: 'Error de sincronización (sin datos)' }
+    { id: 'none', group: 'Cuenta', label: 'Sin cuenta vinculada' },
+    { id: 'unverified', group: 'Cuenta', label: 'Cuenta sin verificar (estadísticas disponibles)' },
+    { id: 'verified', group: 'Cuenta', label: 'Cuenta verificada (estadísticas disponibles)' },
+    { id: 'private', group: 'Acceso', label: 'Estadísticas privadas' },
+    { id: 'stale', group: 'Acceso', label: 'Datos desactualizados' },
+    { id: 'error', group: 'Acceso', label: 'Error de API (con datos previos)' },
+    { id: 'error_initial', group: 'Acceso', label: 'Error de API (sin datos)' },
+    { id: 'syncing', group: 'Acceso', label: 'Sincronización en curso (con datos previos)' },
+    { id: 'syncing_first', group: 'Acceso', label: 'Sincronización en curso (primera vez)' }
   ];
+  // Escenarios cuyo vínculo base es «verificada» (el resto, «sin verificar»); verify() lo sube sin tocar el acceso.
+  var BASE_VERIFIED = { verified: 1, stale: 1, error: 1, syncing: 1 };
 
   // mk(partidas, victorias, eliminaciones, minutos por partida): muertes = partidas − victorias; K/D y % se derivan, así todo cuadra.
   function mk(m, w, k, mpm) {
@@ -46,27 +50,34 @@
 
   var db = load();
   var fromUrl = new URLSearchParams(location.search).get('estado');
-  if (fromUrl && SCENARIOS.some(function (s) { return s.id === fromUrl; })) { db.scenario = fromUrl; save(db); }
+  if (fromUrl && SCENARIOS.some(function (s) { return s.id === fromUrl; })) { db.scenario = fromUrl; db.verified = false; db.refreshedAt = null; db.attemptAt = null; save(db); }
   if (!db.scenario) db.scenario = 'verified';
   function name() { return db.scenario === 'none' ? null : (db.epicName || DEFAULT_NAME); }
 
   function build() {
     var now = Date.now(), sc = db.scenario;
     var fresh = db.refreshedAt && now - db.refreshedAt < 6 * H ? db.refreshedAt : now - 3 * H; // «hace 3 h» salvo que se haya refrescado
+    var linkState = sc === 'none' ? 'none' : (BASE_VERIFIED[sc] || db.verified ? 'verified' : 'unverified');
     var p = {
       schema: 1, source: 'mock', synthetic: true,
-      link: { state: sc === 'none' ? 'none' : (sc === 'unverified' || sc === 'private' || sc === 'syncing_first' || sc === 'error_initial' ? 'unverified' : 'verified'), epicName: name() },
+      link: { state: linkState, epicName: name() },
       privacy: sc === 'none' ? null : { stats: sc === 'private' ? 'private' : 'public' },
-      sync: { status: 'ok', lastUpdated: new Date(fresh).toISOString() },
+      sync: { status: 'ok', lastUpdated: new Date(fresh).toISOString(), lastAttempt: new Date(fresh).toISOString() },
       battlePass: { level: 47, progress: 62 },
       scopes: { season: season(), lifetime: lifetime() }
     };
-    if (sc === 'none') { p.sync = { status: 'idle', lastUpdated: null }; p.battlePass = null; p.scopes = { season: null, lifetime: null }; }
-    if (sc === 'syncing_first') { p.sync = { status: 'syncing', lastUpdated: null }; p.battlePass = null; p.scopes = { season: null, lifetime: null }; }
-    if (sc === 'private') { p.sync.lastUpdated = new Date(now - 2 * H).toISOString(); p.battlePass = null; p.scopes = { season: null, lifetime: null }; }
-    if (sc === 'stale') { p.sync = { status: 'stale', lastUpdated: new Date(now - 9 * 24 * H).toISOString() }; }
-    if (sc === 'error') { p.sync = { status: 'error', lastUpdated: new Date(now - 26 * H).toISOString(), error: { code: 'GATEWAY_TIMEOUT', message: 'El servicio de estadísticas no respondió a tiempo (simulado).' } }; }
-    if (sc === 'error_initial') { p.sync = { status: 'error', lastUpdated: null, error: { code: 'GATEWAY_UNAVAILABLE', message: 'No se pudo completar la primera sincronización (simulado).' } }; p.battlePass = null; p.scopes = { season: null, lifetime: null }; }
+    var noData = function () { p.battlePass = null; p.scopes = { season: null, lifetime: null }; };
+    var attempt = function (msAgo) { return new Date(db.attemptAt && now - db.attemptAt < 6 * H ? db.attemptAt : now - msAgo).toISOString(); };
+    if (sc === 'none') { p.sync = { status: 'idle', lastUpdated: null, lastAttempt: null }; noData(); }
+    // En curso: el intento es «ahora»; la última correcta se conserva si la hubo.
+    if (sc === 'syncing') { p.sync = { status: 'syncing', lastUpdated: new Date(now - 3 * H).toISOString(), lastAttempt: new Date(now).toISOString() }; }
+    if (sc === 'syncing_first') { p.sync = { status: 'syncing', lastUpdated: null, lastAttempt: new Date(now).toISOString() }; noData(); }
+    // Privadas: la API respondió (hay intento) pero NO se obtuvieron estadísticas, así que no hay sincronización correcta.
+    if (sc === 'private') { p.sync = { status: 'ok', lastUpdated: null, lastAttempt: attempt(2 * H) }; noData(); }
+    if (sc === 'stale') { p.sync = { status: 'stale', lastUpdated: new Date(now - 9 * 24 * H).toISOString(), lastAttempt: attempt(9 * 24 * H) }; }
+    // Error con datos: la última correcta fue hace 26 h; el último intento (fallido) es posterior.
+    if (sc === 'error') { p.sync = { status: 'error', lastUpdated: new Date(now - 26 * H).toISOString(), lastAttempt: attempt(0.2 * H), error: { code: 'GATEWAY_TIMEOUT', message: 'El servicio de estadísticas no respondió a tiempo (simulado).' } }; }
+    if (sc === 'error_initial') { p.sync = { status: 'error', lastUpdated: null, lastAttempt: attempt(0.2 * H), error: { code: 'GATEWAY_UNAVAILABLE', message: 'No se pudo completar la primera sincronización (simulado).' } }; noData(); }
     return NS.normalizeProfile(p);
   }
   function wait(ms, fn) { return new Promise(function (res) { setTimeout(function () { res(fn()); }, ms); }); }
@@ -76,27 +87,30 @@
     getScenario: function () { return db.scenario; },
     setScenario: function (id) {
       if (!SCENARIOS.some(function (s) { return s.id === id; })) return;
-      db.scenario = id; db.refreshedAt = null; save(db);
+      db.scenario = id; db.refreshedAt = null; db.attemptAt = null; db.verified = false; save(db);
     },
     reset: function () { db = { scenario: 'verified' }; save(db); },
     getProfile: function () { return wait(350, build); },
     link: function (epicName) {
-      return wait(700, function () { db.epicName = epicName; db.scenario = 'unverified'; db.refreshedAt = Date.now(); save(db); return build(); });
+      return wait(700, function () { db.epicName = epicName; db.scenario = 'unverified'; db.verified = false; db.refreshedAt = Date.now(); db.attemptAt = Date.now(); save(db); return build(); });
     },
     unlink: function () {
-      return wait(400, function () { db.scenario = 'none'; db.epicName = null; db.refreshedAt = null; save(db); return build(); });
+      return wait(400, function () { db.scenario = 'none'; db.epicName = null; db.verified = false; db.refreshedAt = null; db.attemptAt = null; save(db); return build(); });
     },
     refresh: function () {
       return wait(1100, function () {
-        // desactualizada / primera sincronización / correcta -> se actualiza; con error sigue fallando (para poder ver ese estado)
+        // desactualizada / en curso -> se completa; privadas y errores siguen igual (para poder ver ese estado) pero registran el intento
         if (db.scenario === 'stale') db.scenario = 'verified';
+        if (db.scenario === 'syncing') db.scenario = 'verified';
         if (db.scenario === 'syncing_first') db.scenario = 'unverified';
-        if (db.scenario !== 'error' && db.scenario !== 'error_initial') db.refreshedAt = Date.now();
+        db.attemptAt = Date.now();
+        if (db.scenario !== 'error' && db.scenario !== 'error_initial' && db.scenario !== 'private') db.refreshedAt = Date.now();
         save(db); return build();
       });
     },
+    // Verificación SIMULADA: solo cambia el vínculo; no altera el acceso a las estadísticas (privadas/errores se mantienen).
     verify: function () {
-      return wait(900, function () { if (db.scenario !== 'none') db.scenario = 'verified'; save(db); return build(); });
+      return wait(900, function () { if (db.scenario !== 'none') db.verified = true; save(db); return build(); });
     }
   };
   NS.adapters.mock = mock;

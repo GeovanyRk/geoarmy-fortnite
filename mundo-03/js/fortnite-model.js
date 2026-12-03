@@ -8,7 +8,9 @@
      synthetic: boolean,                            // true => la interfaz marca TODO como TEST
      link:   { state: 'none' | 'unverified' | 'verified', epicName: string | null },
      privacy:{ stats: 'public' | 'private' } | null,
-     sync:   { status: 'idle' | 'syncing' | 'ok' | 'stale' | 'error', lastUpdated: ISO-8601 | null,
+     sync:   { status: 'idle' | 'syncing' | 'ok' | 'stale' | 'error',
+               lastUpdated: ISO-8601 | null,    // última sincronización CORRECTA (con estadísticas obtenidas)
+               lastAttempt?: ISO-8601 | null,   // último intento, correcto o no (para distinguirlo del anterior)
                error?: { code: string, message: string } },
      battlePass: { level: number, progress?: number (0-100) } | null,   // solo temporada actual
      scopes: { season: Scope | null, lifetime: Scope | null }
@@ -83,7 +85,8 @@
       privacy: raw.privacy && raw.privacy.stats === 'private' ? { stats: 'private' } : (raw.privacy ? { stats: 'public' } : null),
       sync: {
         status: SYNC.indexOf(sync.status) >= 0 ? sync.status : 'error',
-        lastUpdated: sync.lastUpdated && !isNaN(Date.parse(sync.lastUpdated)) ? new Date(sync.lastUpdated).toISOString() : null
+        lastUpdated: sync.lastUpdated && !isNaN(Date.parse(sync.lastUpdated)) ? new Date(sync.lastUpdated).toISOString() : null,
+        lastAttempt: sync.lastAttempt && !isNaN(Date.parse(sync.lastAttempt)) ? new Date(sync.lastAttempt).toISOString() : null
       },
       battlePass: bp,
       scopes: {
@@ -95,17 +98,29 @@
     return out;
   };
 
-  /** Lo que la interfaz necesita decidir a partir de un Profile. */
+  /** Lo que la interfaz necesita decidir a partir de un Profile.
+     Dos ejes distintos:
+       · `sync`   = estado del proceso de sincronización (idle | syncing | ok | stale | error).
+       · `access` = qué pasa AHORA con el acceso a las estadísticas:
+           none (sin cuenta) | syncing | available | private | stale | error | unavailable (vinculada pero sin datos).
+     «Sincronizado/ok» nunca se muestra como bueno si el acceso es privado, erróneo o inexistente: se usa `access`. */
   NS.deriveView = function (p, now) {
     now = now || Date.now();
     var st = p.sync.status;
     var age = p.sync.lastUpdated ? now - Date.parse(p.sync.lastUpdated) : null;
+    var attemptAge = p.sync.lastAttempt ? now - Date.parse(p.sync.lastAttempt) : null;
     if (st === 'ok' && age !== null && age > NS.STALE_AFTER_MS) st = 'stale';
     var linked = p.link.state !== 'none';
     var isPrivate = linked && !!p.privacy && p.privacy.stats === 'private';
     var hasData = !!(p.scopes.season || p.scopes.lifetime);
+    var access = !linked ? 'none'
+      : st === 'syncing' ? 'syncing'
+      : st === 'error' ? 'error'
+      : isPrivate ? 'private'
+      : st === 'stale' ? 'stale'
+      : hasData ? 'available' : 'unavailable';
     return {
-      link: p.link.state, linked: linked, isPrivate: isPrivate, sync: st, ageMs: age,
+      link: p.link.state, linked: linked, isPrivate: isPrivate, sync: st, access: access, ageMs: age, attemptAgeMs: attemptAge,
       hasData: hasData,
       showStats: linked && !isPrivate && hasData,
       dim: st === 'stale' || st === 'error'

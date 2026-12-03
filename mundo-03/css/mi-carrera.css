@@ -2,7 +2,7 @@
    La cabecera original (css/v3-theme.css) y el botón .m3f-back (css/seccion.css) no se tocan aquí. */
 .m3f-carrera{--c:#1fe3ff;--c-rgb:31,227,255;--ok:#2ee59d;--warn:#ffc83d;--err:#ff6b5e;--priv:#a875ff;--idle:#9fb3d1;--info:#1fe3ff;
   --panel:linear-gradient(180deg,rgba(14,22,46,.88),rgba(8,13,30,.92));--line:rgba(130,190,255,.16);--txt:#eaf2ff;--dim:#93a6c6;
-  align-self:stretch;max-width:1180px;padding-bottom:56px;color:var(--txt)}
+  align-self:stretch;max-width:1180px;padding-bottom:18px;color:var(--txt)}
 .m3f-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .m3f-dim{color:var(--dim)}
 
@@ -51,6 +51,11 @@
 .m3f-layout{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:20px;width:100%;margin-top:18px;align-items:start}
 .m3f-side{display:flex;flex-direction:column;gap:16px}
 .m3f-card{padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.m3f-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.m3f-card-head .m3f-card-title{margin:0}
+.m3f-chip-sm{padding:3px 9px 3px 7px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.m3f-chip-sm .m3f-ico{width:13px;height:13px}
+.m3f-simnote{margin:0 0 14px;padding:9px 12px;border-radius:10px;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#ffe3a0;background:rgba(255,200,61,.08);border:1px dashed rgba(255,200,61,.45)}
 .m3f-card-title{margin:0 0 14px;font:700 12px Orbitron,'Space Grotesk',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
 
 /* botones y formulario */
@@ -81,7 +86,6 @@
 .m3f-confirm .m3f-actions{margin-top:12px}
 
 /* sincronización */
-.m3f-sync-state{margin-bottom:12px}
 .m3f-dl{margin:0 0 16px;display:grid;gap:12px}
 .m3f-dl dt{font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .m3f-dl dd{margin:3px 0 0;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#fff}
