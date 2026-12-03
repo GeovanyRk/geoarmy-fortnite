@@ -1,6 +1,6 @@
 # Mi carrera — datos, estados y adaptador (Mundo 03 · Fase 1)
 
-Página: `mundo-03/mi-carrera.html`. Todo el contenido actual es **sintético (TEST)**. No hay conexión con el Fortnite Tracker, Supabase ni el VPS.
+Página: `mundo-03/mi-carrera.html`. Última auditoría funcional y visual: commit `d686604` (2026-12-02). Todo el contenido actual es **sintético (TEST)**. No hay conexión con el Fortnite Tracker, Supabase ni el VPS.
 
 ## Arquitectura (capas independientes)
 
