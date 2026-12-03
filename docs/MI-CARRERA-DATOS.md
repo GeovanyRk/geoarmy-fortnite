@@ -96,3 +96,7 @@ Vínculo (`link.state`): Sin vincular · Sin verificar · Verificada. Con datos 
 
 ## Fuera de alcance de la Fase 1
 Carrera competitiva a nivel 100 y recompensas económicas: **no habilitadas**.
+
+
+## Relación con el Historial (Fase 3)
+La temporada en curso del Historial sale de `Profile.scopes.season`. `deriveAccess` (en `fortnite-model.js`) concentra el cálculo de acceso/sincronización; `deriveView` devuelve lo mismo que antes. Ver `docs/HISTORIAL-DATOS.md`.

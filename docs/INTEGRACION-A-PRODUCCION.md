@@ -64,3 +64,7 @@ El «Mundo 03» actual de la portada es el **Casino bloqueado** (`world-03.jpg`)
 
 ## Ranking de Mundo 03 (Fase 2)
 Añadir a la lista de archivos de producción: `mundo-03/ranking.html`, `css/ranking.css`, `js/ranking.js`, `js/fortnite-ranking.js`, `js/m3f-ui.js`. Los `@gaf-test-only` (`fortnite-adapter-mock.js`, `ranking-sim.js`, `mi-carrera-sim.js`) NO se copian. Pendiente: gateway real (`/leaderboard`), verificación real de cuentas y regla real de «desactualizado». Ver `docs/RANKING-DATOS.md`.
+
+
+## Historial de Mundo 03 (Fase 3)
+Añadir a la lista de archivos de producción: `mundo-03/historial.html`, `css/historial.css`, `js/historial.js`, `js/fortnite-history.js`. Los `@gaf-test-only` (`fortnite-adapter-mock.js`, `historial-sim.js`) NO se copian. Pendiente: gateway real (`GET /history`, opcional `POST /history/refresh`), dónde y cómo se guardan las temporadas cerradas (propiedad de GEO ARMY), política de cierre y retención. Ver `docs/HISTORIAL-DATOS.md`.

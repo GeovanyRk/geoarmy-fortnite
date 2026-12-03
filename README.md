@@ -24,8 +24,8 @@ css/  js/  lib/  assets/  Rangos/  rank-badges/  icons/  *.webp|png|jpg   ← re
 js/geoarmy-config.js            ← REEMPLAZADO: sin llaves reales, SITE_BASE='/geoarmy-fortnite/', todo apagado
 js/fortnite-test/env.js         ← aislamiento (storage, red, Supabase simulado, analítica, indicador TEST)
 data/                           ← datos simulados (ganadores / puntos)
-mundo-03/                       ← esqueleto modular del Mundo 03 (aún sin interior)
-docs/                           ← ENTORNO-TEST · MUNDO-03-ESTRUCTURA · INTEGRACION-A-PRODUCCION · AUDITORIA-Y-BASE
+mundo-03/                       ← Mundo 03 modular: portal, escenario con 6 pines; Mi carrera, Ranking e Historial implementados con datos TEST
+docs/                           ← ENTORNO-TEST · MUNDO-03-ESTRUCTURA · MI-CARRERA-DATOS · RANKING-DATOS · HISTORIAL-DATOS · INTEGRACION-A-PRODUCCION · AUDITORIA-Y-BASE · PARCHES-COMPARTIDOS
 tools/                          ← verify-isolation.py · prepare-for-production.py
 ```
 
