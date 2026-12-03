@@ -48,3 +48,7 @@ Seis pines HTML/CSS/SVG independientes (sin imágenes ni librerías) dentro de `
 - **V2 (aspecto, solo `css/pines.css`):** discos ≈ +60 % (`--d`: horizontal `clamp(56px, min(5.6vw, 9.6vh), 108px)`; móvil 64–84 px según ancho; tableta vertical 92 px), fondo oscuro opaco con toque del color, borde de 2,5 px luminoso + resplandor exterior controlado, iconos más grandes (56 %) y gruesos (trazo 2,4), nombres Orbitron 900 con sombra, pulso muy suave (anillo + halo de 4 s, desfasado por pin; sin tocar `transform`) y elevación al hover (−7 px, los «Próximamente» −3 px). Cada pin define `--c` / `--c-rgb`; los «Próximamente» conservan su color.
 - **Móvil:** cuadrícula 2×3 cuando el alto ≤ 740 px (zigzag 2-1-2-1 en pantallas más altas); en apaisado bajo (≤ 480 / ≤ 400 px de alto) pines y botón de volver más compactos. Comprobado sin solapes de 320×568 a 1920×1080.
 - Para probar en local con la tipografía real (Orbitron/Inter) hay que inyectarla: la fuente de reserva es más estrecha y oculta solapes que en producción sí aparecen.
+
+
+## Fase 1 — Mi carrera (activa en TEST)
+`mi-carrera.html` ya no es un placeholder: estadísticas personales sintéticas con adaptador de datos independiente. Detalle en `docs/MI-CARRERA-DATOS.md`. Ranking e Historial siguen como placeholders; Misiones, Competencias y Colecciones, «Próximamente».

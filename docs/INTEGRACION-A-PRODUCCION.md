@@ -56,3 +56,7 @@ con respaldo previo y **ejecutado por ti en el SQL Editor**; la economía (V-Buc
 
 ## 9. Pendiente de decidir antes de integrar
 El «Mundo 03» actual de la portada es el **Casino bloqueado** (`world-03.jpg`). Hay que decidir si Fortnite lo reemplaza o si el Casino se reubica.
+
+
+## Mi carrera (Mundo 03)
+`tools/prepare-for-production.py` omite los archivos marcados `@gaf-test-only` (`fortnite-adapter-mock.js`, `mi-carrera-sim.js`). En producción hace falta un adaptador real (gateway) activado por `window.GEOARMY_FORTNITE_GATEWAY`; sin él la página muestra «No hay ningún origen de datos configurado». Ver `docs/MI-CARRERA-DATOS.md`.

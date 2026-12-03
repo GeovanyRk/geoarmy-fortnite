@@ -16,8 +16,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../js/geoarmy-config.js"></script>
 <link rel="stylesheet" href="../css/v3-theme.css"/>
-<link rel="stylesheet" href="css/mundo-03.css"/>
 <link rel="stylesheet" href="css/seccion.css"/>
+<link rel="stylesheet" href="css/mi-carrera.css"/>
 </head>
 <body class="m3f-page">
 
@@ -39,21 +39,63 @@
       </div>
     </nav>
 
-    <main class="m3f-stage" aria-labelledby="m3fTitulo">
-      <a class="m3f-back" href="index.html">← Volver al Mundo 03</a>
+    <main class="m3f-stage m3f-carrera" aria-labelledby="m3fTitulo">
+      <div class="m3f-toprow">
+        <a class="m3f-back" href="index.html">← Volver al Mundo 03</a>
+        <!-- GAF-TEST:BEGIN -->
+        <div id="m3fSim" class="m3f-sim-host"></div>
+        <!-- GAF-TEST:END -->
+      </div>
 
-      <section class="m3f-panel">
-        <span class="m3f-panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.9 3.7-6.2 7.5-6.2s6.9 2.3 7.5 6.2"/></svg></span>
-        <p class="m3f-eyebrow">Mundo 03 · Fortnite</p>
-        <h1 class="m3f-panel-title" id="m3fTitulo">Mi carrera</h1>
-        <p class="m3f-panel-text">Aquí verás tu recorrido personal en el Mundo 03. Esta sección se conectará más adelante.</p>
-        <p class="m3f-panel-note">Sin datos conectados · entorno de pruebas</p>
-      </section>
+      <!-- Identidad de la cuenta: se rellena desde js/mi-carrera.js -->
+      <header class="m3f-hero" id="m3fHero">
+        <div class="m3f-hero-id">
+          <div class="m3f-avatar" id="m3fAvatar" aria-hidden="true">?</div>
+          <div class="m3f-hero-text">
+            <p class="m3f-eyebrow">Mundo 03 · Fortnite</p>
+            <h1 class="m3f-hero-title" id="m3fTitulo">Mi carrera</h1>
+            <p class="m3f-account" id="m3fAccount">Cargando…</p>
+          </div>
+        </div>
+        <div class="m3f-chips" id="m3fChips"></div>
+      </header>
+
+      <div id="m3fBanner" class="m3f-banner-slot"></div>
+
+      <div class="m3f-layout">
+        <aside class="m3f-side" aria-label="Cuenta y sincronización">
+          <section class="m3f-card" id="m3fLink"></section>
+          <section class="m3f-card" id="m3fSync"></section>
+        </aside>
+
+        <section class="m3f-main" aria-label="Estadísticas de Fortnite">
+          <div class="m3f-toolbar">
+            <div class="m3f-tabs" id="m3fTabs" role="tablist" aria-label="Periodo de las estadísticas"></div>
+            <p class="m3f-scope-label" id="m3fScopeLabel"></p>
+          </div>
+          <div id="m3fKpis" class="m3f-kpis"></div>
+          <div id="m3fModes"></div>
+          <p class="m3f-fineprint" id="m3fFine"></p>
+        </section>
+      </div>
+
+      <div id="m3fLive" class="m3f-sr" aria-live="polite" role="status"></div>
+      <noscript><p class="m3f-fineprint">Esta página necesita JavaScript para mostrar tus estadísticas.</p></noscript>
     </main>
   </div>
 
   <script src="../js/geoarmy-ranks.js"></script>
   <script src="../js/geoarmy-account.js"></script>
   <script src="js/mundo-03.js"></script>
+  <!-- Modelo (contrato de datos) + adaptadores: el de gateway va siempre; el de prueba solo en TEST -->
+  <script src="js/fortnite-model.js"></script>
+  <script src="js/fortnite-adapter-gateway.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/fortnite-adapter-mock.js"></script>
+  <!-- GAF-TEST:END -->
+  <script src="js/mi-carrera.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/mi-carrera-sim.js"></script>
+  <!-- GAF-TEST:END -->
 </body>
 </html>
