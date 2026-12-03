@@ -31,17 +31,20 @@ Portada (`index.html` → `.v3-world-slide-03`): enlace `a.m3f-entry` → `mundo
 - **Casino:** el planeta bloqueado (`world-03.jpg`) ya no se muestra en la portada de PRUEBAS, pero se conserva y su bloque original está en
   `docs/PARCHES-COMPARTIDOS.md`. Antes de integrar a producción hay que decidir dónde vivirá el Casino (proyecto futuro).
 
-## Pines V1 (interior)
+## Pines (interior) — V1 estructura, V2 aspecto
 Seis pines HTML/CSS/SVG independientes (sin imágenes ni librerías) dentro de `<nav class="m3f-pins">` en `mundo-03/index.html`; estilos en `mundo-03/css/pines.css`.
-| Pin | Estado | Acento | X / Y (sobre la imagen) |
+| Pin | Estado | Color (V2) | X / Y (sobre la imagen) |
 |---|---|---|---|
-| Mi carrera | `mi-carrera.html` (placeholder) | cian | 25% / 37% |
-| Ranking | `ranking.html` (placeholder) | dorado | 64% / 33% |
-| Historial | `historial.html` (placeholder) | violeta | 86% / 40% |
-| Misiones | Próximamente | neutro | 18% / 69% |
-| Competencias | Próximamente | neutro | 49% / 76% |
-| Colecciones | Próximamente | neutro | 82% / 69% |
+| Mi carrera | `mi-carrera.html` (placeholder) | cian eléctrico `#1fe3ff` | 25% / 37% |
+| Ranking | `ranking.html` (placeholder) | dorado `#ffc83d` | 64% / 33% |
+| Historial | `historial.html` (placeholder) | violeta `#a875ff` | 86% / 40% |
+| Misiones | Próximamente | verde esmeralda `#2ee59d` | 18% / 69% |
+| Competencias | Próximamente | rojo coral `#ff6b5e` | 49% / 76% |
+| Colecciones | Próximamente | rosa magenta `#ff4fd8` | 82% / 69% |
 - **Horizontal (aspecto ≥ 7:5):** la capa de pines replica exactamente la caja del fondo (`object-fit: cover` + `--m3f-px`), así X/Y son % de la esquina superior izquierda de la imagen aunque se recorte. Cambiar una posición = editar `--x/--y` de ese pin en `pines.css`.
 - **Vertical (móvil/tablet):** el fondo se recorta demasiado para fiarse de la imagen; cada pin tiene posición propia (`--mx/--my`, % del área libre bajo cabecera y botón): zigzag 2-1-2-1, o cuadrícula 2×3 si la pantalla es muy baja (≤600 px). Verificado sin solapes ni recortes de 320×568 a 1920×1080.
 - «Próximamente» = `<button aria-disabled="true">` sin enlace. Las 3 páginas de sección (`css/seccion.css`) usan la cabecera original, botón «← Volver al Mundo 03» y un panel placeholder sin datos.
 - Solo en pruebas: un `<style>` dentro del bloque `GAF-TEST` de `mundo-03/index.html` mueve la pastilla TEST a la esquina en pantallas horizontales bajas (se elimina al preparar producción).
+- **V2 (aspecto, solo `css/pines.css`):** discos ≈ +60 % (`--d`: horizontal `clamp(56px, min(5.6vw, 9.6vh), 108px)`; móvil 64–84 px según ancho; tableta vertical 92 px), fondo oscuro opaco con toque del color, borde de 2,5 px luminoso + resplandor exterior controlado, iconos más grandes (56 %) y gruesos (trazo 2,4), nombres Orbitron 900 con sombra, pulso muy suave (anillo + halo de 4 s, desfasado por pin; sin tocar `transform`) y elevación al hover (−7 px, los «Próximamente» −3 px). Cada pin define `--c` / `--c-rgb`; los «Próximamente» conservan su color.
+- **Móvil:** cuadrícula 2×3 cuando el alto ≤ 740 px (zigzag 2-1-2-1 en pantallas más altas); en apaisado bajo (≤ 480 / ≤ 400 px de alto) pines y botón de volver más compactos. Comprobado sin solapes de 320×568 a 1920×1080.
+- Para probar en local con la tipografía real (Orbitron/Inter) hay que inyectarla: la fuente de reserva es más estrecha y oculta solapes que en producción sí aparecen.

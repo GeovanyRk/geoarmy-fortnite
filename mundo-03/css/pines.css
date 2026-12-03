@@ -1,42 +1,59 @@
-/* Mundo 03 — Fortnite · Pines V1 · prefijo m3f-
+/* Mundo 03 — Fortnite · Pines V2 · prefijo m3f-
    Escritorio/horizontal: los pines se miden sobre la IMAGEN (misma caja que ocupa el fondo con object-fit:cover),
    así X/Y son % de la esquina superior izquierda del escenario.
    Vertical (móvil/tablet): el fondo se recorta mucho, así que cada pin tiene posición propia (--mx/--my) dentro
-   del área libre bajo la cabecera y el botón de volver; ninguno depende del recorte. */
+   del área libre bajo la cabecera y el botón de volver; ninguno depende del recorte.
+   V2: ~60 % más grandes, iconos más gruesos, fondo más opaco, borde y resplandor visibles, nombres en negrita con sombra,
+   pulso suave (anillo + halo) y elevación al pasar el cursor. Cada pin tiene su color (--c / --c-rgb). */
 
-.m3f-pins{--d:clamp(46px,3.5vw,66px);position:relative;z-index:2;flex:1 1 auto;align-self:stretch;min-height:330px;margin:4px 0 44px;pointer-events:none} /* 44px libres abajo: pastilla TEST */
+.m3f-pins{--d:clamp(64px,20vw,84px);position:relative;z-index:2;flex:1 1 auto;align-self:stretch;min-height:330px;margin:4px 0 44px;pointer-events:none} /* 44px libres abajo: pastilla TEST */
 
-.m3f-pin{position:absolute;left:var(--mx);top:var(--my);width:max-content;max-width:42vw;display:flex;flex-direction:column;align-items:center;gap:7px;
-  transform:translate(-50%,calc(var(--d) / -2));text-align:center;text-decoration:none;color:#eaf2ff;pointer-events:auto;
+.m3f-pin{--c:#9fb3d1;--c-rgb:159,179,209;--dly:0s;
+  position:absolute;left:var(--mx);top:var(--my);width:max-content;display:flex;flex-direction:column;align-items:center;gap:9px;
+  transform:translate(-50%,calc(var(--d) / -2));text-align:center;text-decoration:none;color:#fff;pointer-events:auto;
   background:none;border:0;padding:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 
-.m3f-pin-disc{--c:#9fb3d1;--c-rgb:159,179,209;display:flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border-radius:50%;
-  color:var(--c);background:rgba(7,11,26,.62);border:1.5px solid rgba(var(--c-rgb),.62);
-  box-shadow:0 0 12px rgba(var(--c-rgb),.28),0 4px 12px rgba(0,0,0,.35);
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
-  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s,background .3s}
-.m3f-pin-disc svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Disco: fondo oscuro con un toque del color del pin, borde luminoso y resplandor exterior controlado */
+.m3f-pin-disc{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border-radius:50%;
+  color:var(--c);
+  background:radial-gradient(circle at 50% 32%,rgba(var(--c-rgb),.26) 0%,rgba(var(--c-rgb),0) 72%),rgba(7,10,26,.95);
+  border:2.5px solid rgba(var(--c-rgb),.96);
+  box-shadow:0 0 0 1.5px rgba(3,5,14,.6),0 0 16px 2px rgba(var(--c-rgb),.5),inset 0 0 14px rgba(var(--c-rgb),.24),0 8px 14px rgba(0,0,0,.45);
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+.m3f-pin-disc svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 4px rgba(var(--c-rgb),.65))}
 
-.m3f-pin-name{font-family:'Orbitron','Space Grotesk',sans-serif;font-weight:700;font-size:clamp(11px,.85vw,14px);letter-spacing:.05em;line-height:1.15;white-space:nowrap;
-  color:#f2f6ff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.65)}
-.m3f-pin-soon{margin-top:-4px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(9.5px,.7vw,11.5px);letter-spacing:.08em;text-transform:uppercase;
-  color:#cbd8ee;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.65)}
+/* Pulso muy suave: anillo que se expande y se desvanece + halo exterior que "respira" (no tocan transform del disco) */
+.m3f-pin-disc::before,.m3f-pin-disc::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.m3f-pin-disc::before{z-index:-1;inset:-9px;background:radial-gradient(circle,rgba(var(--c-rgb),.55) 52%,rgba(var(--c-rgb),0) 72%);
+  opacity:.5;animation:m3fHalo 4s ease-in-out infinite;animation-delay:var(--dly)}
+.m3f-pin-disc::after{inset:-3px;border:2px solid rgba(var(--c-rgb),.6);opacity:0;animation:m3fRing 4s ease-out infinite;animation-delay:var(--dly)}
+@keyframes m3fHalo{0%,100%{opacity:.42}50%{opacity:.78}}
+@keyframes m3fRing{0%{opacity:0;transform:scale(1)}18%{opacity:.5}100%{opacity:0;transform:scale(1.28)}}
 
-/* Acentos */
-.m3f-pin--carrera .m3f-pin-disc{--c:#3fe0f5;--c-rgb:63,224,245}
-.m3f-pin--ranking .m3f-pin-disc{--c:#f4c451;--c-rgb:244,196,81}
-.m3f-pin--historial .m3f-pin-disc{--c:#b080ff;--c-rgb:176,128,255}
+/* Nombre: más grande y grueso, con sombra para leerse sobre cualquier zona del paisaje */
+.m3f-pin-name{font-family:'Orbitron','Space Grotesk',sans-serif;font-weight:900;font-size:clamp(12.5px,1.15vw,21px);letter-spacing:.05em;line-height:1.1;white-space:nowrap;
+  color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.9),0 0 2px #000}
+.m3f-pin-soon{margin-top:-3px;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(10px,.8vw,14px);letter-spacing:.09em;text-transform:uppercase;line-height:1.1;
+  color:#e9f1ff;color:color-mix(in srgb,var(--c) 38%,#fff);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.9),0 0 2px #000}
+
+/* Colores individuales (los «Próximamente» conservan su color; solo se quitan el enlace y el cursor de mano) */
+.m3f-pin--carrera{--c:#1fe3ff;--c-rgb:31,227,255}              /* cian eléctrico */
+.m3f-pin--ranking{--c:#ffc83d;--c-rgb:255,200,61;--dly:.65s}    /* dorado */
+.m3f-pin--historial{--c:#a875ff;--c-rgb:168,117,255;--dly:1.3s} /* violeta */
+.m3f-pin--misiones{--c:#2ee59d;--c-rgb:46,229,157;--dly:1.95s}  /* verde esmeralda */
+.m3f-pin--competencias{--c:#ff6b5e;--c-rgb:255,107,94;--dly:2.6s} /* rojo coral */
+.m3f-pin--colecciones{--c:#ff4fd8;--c-rgb:255,79,216;--dly:3.25s} /* rosa magenta */
 .m3f-pin.is-soon{cursor:default}
-.m3f-pin.is-soon .m3f-pin-disc{opacity:.82}
 
-/* Hover / foco: elevación suave y borde más vivo */
+/* Hover / foco: elevación + borde y resplandor más vivos (los «Próximamente» se elevan menos) */
 @media (hover:hover){
-  .m3f-pin:hover .m3f-pin-disc{transform:translateY(-4px) scale(1.07);border-color:rgba(var(--c-rgb),.95);background:rgba(7,11,26,.78);
-    box-shadow:0 0 18px rgba(var(--c-rgb),.45),0 8px 16px rgba(0,0,0,.4)}
-  .m3f-pin.is-soon:hover .m3f-pin-disc{transform:translateY(-2px);opacity:.95}
+  .m3f-pin:hover .m3f-pin-disc{transform:translateY(-7px) scale(1.08);
+    box-shadow:0 0 0 1.5px rgba(3,5,14,.6),0 0 24px 4px rgba(var(--c-rgb),.7),inset 0 0 16px rgba(var(--c-rgb),.34),0 16px 18px rgba(0,0,0,.4)}
+  .m3f-pin.is-soon:hover .m3f-pin-disc{transform:translateY(-3px) scale(1.04)}
 }
-.m3f-pin:focus-visible .m3f-pin-disc{transform:translateY(-3px) scale(1.06);border-color:rgba(var(--c-rgb),.95);box-shadow:0 0 0 3px rgba(var(--c-rgb),.35)}
-.m3f-pin:active .m3f-pin-disc{transform:scale(.97)}
+.m3f-pin:focus-visible .m3f-pin-disc{transform:translateY(-5px) scale(1.06);box-shadow:0 0 0 3px #fff,0 0 22px 4px rgba(var(--c-rgb),.7),0 12px 16px rgba(0,0,0,.4)}
+.m3f-pin:active .m3f-pin-disc{transform:scale(.96)}
 
 /* ---- Posiciones VERTICAL (móvil/tablet): % del área libre, en zigzag para que ninguno quede fuera ---- */
 .m3f-pin--carrera{--mx:27%;--my:10%}
@@ -45,12 +62,21 @@
 .m3f-pin--misiones{--mx:27%;--my:56%}
 .m3f-pin--competencias{--mx:73%;--my:56%}
 .m3f-pin--colecciones{--mx:50%;--my:79%}
-@media (max-width:760px){.m3f-pins{--d:52px}}
+@media (max-width:760px){.m3f-pin-name{font-size:12.5px}.m3f-pin-soon{font-size:10px}}
+/* Vertical no muy alto (la mayoría de móviles): cuadrícula 2×3, más holgura entre filas que el zigzag con pines grandes */
+@media (max-width:1100px) and (max-height:740px) and (max-aspect-ratio:7/5){
+  .m3f-pin--carrera{--mx:27%;--my:10%}.m3f-pin--ranking{--mx:73%;--my:10%}
+  .m3f-pin--historial{--mx:27%;--my:46%}.m3f-pin--misiones{--mx:73%;--my:46%}
+  .m3f-pin--competencias{--mx:27%;--my:82%}.m3f-pin--colecciones{--mx:73%;--my:82%}
+}
+@media (max-width:760px) and (max-height:620px){.m3f-pins{--d:64px}.m3f-pin{gap:7px}}
+/* Tabletas verticales: pines más holgados */
+@media (min-width:761px) and (max-aspect-ratio:7/5){.m3f-pins{--d:92px}.m3f-pin-name{font-size:17px}.m3f-pin-soon{font-size:12px}}
 
 /* ---- HORIZONTAL (aspecto ≥ 7:5): sobre la imagen. Misma geometría que object-fit:cover + object-position ---- */
 @media (min-aspect-ratio:7/5){
   .m3f-world{--m3f-cw:max(100vw,calc(100dvh * 1672 / 941))}
-  .m3f-pins{position:absolute;flex:none;margin:0;min-height:0;
+  .m3f-pins{--d:clamp(56px,min(5.6vw,9.6vh),108px);position:absolute;flex:none;margin:0;min-height:0;
     width:var(--m3f-cw);height:calc(var(--m3f-cw) * 941 / 1672);
     left:calc((100vw - var(--m3f-cw)) * var(--m3f-px));top:calc((100dvh - var(--m3f-cw) * 941 / 1672) / 2)}
   .m3f-pin{left:var(--x);top:var(--y)}
@@ -61,17 +87,16 @@
   .m3f-pin--competencias{--x:49%;--y:76%}
   .m3f-pin--colecciones{--x:82%;--y:69%}
 }
-@media (prefers-reduced-motion:reduce){.m3f-pin-disc{transition:none}.m3f-pin:hover .m3f-pin-disc,.m3f-pin:focus-visible .m3f-pin-disc{transform:none}}
-
-/* Pantallas bajas: pines y botón más compactos para que nunca se pisen */
-@media (max-width:760px) and (max-height:620px){.m3f-pins{--d:44px}.m3f-pin{gap:5px}}
-/* Vertical muy bajo (p. ej. 320×568): cuadrícula 2×3, más holgura entre filas que el zigzag */
-@media (max-width:760px) and (max-height:600px){
-  .m3f-pin--carrera{--mx:27%;--my:10%}.m3f-pin--ranking{--mx:73%;--my:10%}
-  .m3f-pin--historial{--mx:27%;--my:46%}.m3f-pin--misiones{--mx:73%;--my:46%}
-  .m3f-pin--competencias{--mx:27%;--my:82%}.m3f-pin--colecciones{--mx:73%;--my:82%}
-}
 @media (min-aspect-ratio:7/5) and (max-height:480px){
-  .m3f-pins{--d:42px}.m3f-pin-name{font-size:10.5px}
+  .m3f-pin{gap:6px}.m3f-pin-name{font-size:11.5px}.m3f-pin-soon{font-size:9.5px}
   .m3f-back{min-height:34px;padding:5px 12px;font-size:10.5px;letter-spacing:.02em}
+}
+/* Móviles apaisados muy bajos (≤400 px de alto): pines algo menores y botón de volver mínimo para que no se pisen */
+@media (min-aspect-ratio:7/5) and (max-height:400px){
+  .m3f-pins{--d:46px}.m3f-pin-name{font-size:10.5px}
+  .m3f-back{min-height:30px;padding:4px 10px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .m3f-pin-disc{transition:none}.m3f-pin-disc::before{animation:none;opacity:.55}.m3f-pin-disc::after{animation:none;display:none}
+  .m3f-pin:hover .m3f-pin-disc,.m3f-pin:focus-visible .m3f-pin-disc{transform:none}
 }
