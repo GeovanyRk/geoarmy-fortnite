@@ -35,5 +35,7 @@ Cargando (esqueleto) · Ranking vacío · Error de API (sin datos) · Error con 
 Producción: `ranking.html`, `css/ranking.css`, `js/ranking.js`, `js/fortnite-ranking.js`, `js/m3f-ui.js` (+ modelo y adaptador gateway). Solo TEST (`@gaf-test-only`, no se copian a producción): `js/fortnite-adapter-mock.js`, `js/ranking-sim.js`, `js/mi-carrera-sim.js` y los bloques `GAF-TEST`.
 `css/ranking.css` se apoya en `css/mi-carrera.css` (acento dorado `#ffc83d`). `m3f-ui.js` repite helpers DOM para no tocar el `mi-carrera.js` aprobado.
 
+Commit funcional: `184296a`.
+
 ## Pruebas (Fase 2)
 106 comprobaciones de navegador (orden de 5 categorías × 2 temporadas contra `buildRanking`, podio = top 3, empates, ausente/cero, K/D mínimo, búsqueda, teclado, igualdad con Mi carrera, cambios de posición, 6 estados del ranking × 4 de la cuenta, sin scroll horizontal ni solapes de la pastilla TEST en 1920, 1366, 1024, 820, 390, 360, 320 y 844×390) + 12 pruebas del módulo y 9 del adaptador. `tools/verify-isolation.py`: aislado.
