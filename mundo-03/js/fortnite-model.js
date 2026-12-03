@@ -66,6 +66,20 @@
     return { label: String(sc.label || ''), overall: overall, modes: modes };
   }
 
+  /* Estado de sincronización (idéntico en Profile y en Leaderboard). */
+  function normSync(sync) {
+    sync = sync && typeof sync === 'object' ? sync : {};
+    var o = {
+      status: SYNC.indexOf(sync.status) >= 0 ? sync.status : 'error',
+      lastUpdated: sync.lastUpdated && !isNaN(Date.parse(sync.lastUpdated)) ? new Date(sync.lastUpdated).toISOString() : null,
+      lastAttempt: sync.lastAttempt && !isNaN(Date.parse(sync.lastAttempt)) ? new Date(sync.lastAttempt).toISOString() : null
+    };
+    if (sync.error) o.error = { code: String(sync.error.code || 'ERROR'), message: String(sync.error.message || 'Error desconocido') };
+    return o;
+  }
+  // Piezas compartidas con el Ranking (js/fortnite-ranking.js): una sola definición de «estadísticas», «periodo» y «sincronización».
+  NS.normStats = normStats; NS.normScope = normScope; NS.normSync = normSync;
+
   /** Valida y completa un Profile venido de cualquier adaptador. Nunca lanza: lo dudoso pasa a null/'error'. */
   NS.normalizeProfile = function (raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
@@ -83,18 +97,13 @@
         epicName: link.epicName ? String(link.epicName) : null
       },
       privacy: raw.privacy && raw.privacy.stats === 'private' ? { stats: 'private' } : (raw.privacy ? { stats: 'public' } : null),
-      sync: {
-        status: SYNC.indexOf(sync.status) >= 0 ? sync.status : 'error',
-        lastUpdated: sync.lastUpdated && !isNaN(Date.parse(sync.lastUpdated)) ? new Date(sync.lastUpdated).toISOString() : null,
-        lastAttempt: sync.lastAttempt && !isNaN(Date.parse(sync.lastAttempt)) ? new Date(sync.lastAttempt).toISOString() : null
-      },
+      sync: normSync(sync),
       battlePass: bp,
       scopes: {
         season: normScope(raw.scopes && raw.scopes.season),
         lifetime: normScope(raw.scopes && raw.scopes.lifetime)
       }
     };
-    if (sync.error) out.sync.error = { code: String(sync.error.code || 'ERROR'), message: String(sync.error.message || 'Error desconocido') };
     return out;
   };
 

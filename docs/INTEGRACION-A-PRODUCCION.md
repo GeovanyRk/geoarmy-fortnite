@@ -60,3 +60,7 @@ El «Mundo 03» actual de la portada es el **Casino bloqueado** (`world-03.jpg`)
 
 ## Mi carrera (Mundo 03)
 `tools/prepare-for-production.py` omite los archivos marcados `@gaf-test-only` (`fortnite-adapter-mock.js`, `mi-carrera-sim.js`). En producción hace falta un adaptador real (gateway) activado por `window.GEOARMY_FORTNITE_GATEWAY`; sin él la página muestra «No hay ningún origen de datos configurado». Ver `docs/MI-CARRERA-DATOS.md`.
+
+
+## Ranking de Mundo 03 (Fase 2)
+Añadir a la lista de archivos de producción: `mundo-03/ranking.html`, `css/ranking.css`, `js/ranking.js`, `js/fortnite-ranking.js`, `js/m3f-ui.js`. Los `@gaf-test-only` (`fortnite-adapter-mock.js`, `ranking-sim.js`, `mi-carrera-sim.js`) NO se copian. Pendiente: gateway real (`/leaderboard`), verificación real de cuentas y regla real de «desactualizado». Ver `docs/RANKING-DATOS.md`.

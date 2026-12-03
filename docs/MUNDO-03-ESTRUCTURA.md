@@ -36,7 +36,7 @@ Seis pines HTML/CSS/SVG independientes (sin imágenes ni librerías) dentro de `
 | Pin | Estado | Color (V2) | X / Y (sobre la imagen) |
 |---|---|---|---|
 | Mi carrera | `mi-carrera.html` (placeholder) | cian eléctrico `#1fe3ff` | 25% / 37% |
-| Ranking | `ranking.html` (placeholder) | dorado `#ffc83d` | 64% / 33% |
+| Ranking | `ranking.html` (clasificación TEST) | dorado `#ffc83d` | 64% / 33% |
 | Historial | `historial.html` (placeholder) | violeta `#a875ff` | 86% / 40% |
 | Misiones | Próximamente | verde esmeralda `#2ee59d` | 18% / 69% |
 | Competencias | Próximamente | rojo coral `#ff6b5e` | 49% / 76% |
@@ -51,4 +51,4 @@ Seis pines HTML/CSS/SVG independientes (sin imágenes ni librerías) dentro de `
 
 
 ## Fase 1 — Mi carrera (activa en TEST)
-`mi-carrera.html` ya no es un placeholder: estadísticas personales sintéticas con adaptador de datos independiente. Detalle en `docs/MI-CARRERA-DATOS.md`. Ranking e Historial siguen como placeholders; Misiones, Competencias y Colecciones, «Próximamente».
+`mi-carrera.html` ya no es un placeholder: estadísticas personales sintéticas con adaptador de datos independiente. Detalle en `docs/MI-CARRERA-DATOS.md`. `ranking.html` es ahora una clasificación competitiva con datos sintéticos (`docs/RANKING-DATOS.md`). Historial sigue como placeholder; Misiones, Competencias y Colecciones, «Próximamente».
