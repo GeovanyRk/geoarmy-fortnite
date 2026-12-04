@@ -68,3 +68,6 @@ Añadir a la lista de archivos de producción: `mundo-03/ranking.html`, `css/ran
 
 ## Historial de Mundo 03 (Fase 3)
 Añadir a la lista de archivos de producción: `mundo-03/historial.html`, `css/historial.css`, `js/historial.js`, `js/fortnite-history.js`. Los `@gaf-test-only` (`fortnite-adapter-mock.js`, `historial-sim.js`) NO se copian. Pendiente: gateway real (`GET /history`, opcional `POST /history/refresh`), dónde y cómo se guardan las temporadas cerradas (propiedad de GEO ARMY), política de cierre y retención. Ver `docs/HISTORIAL-DATOS.md`.
+
+## Espíritus de Mundo 03
+Añadir a la lista de archivos de producción: `mundo-03/espiritus.html`, `css/espiritus.css`, `css/pin-espiritus.css`, `js/espiritus.js`, `js/fortnite-espiritus.js`, `data/espiritus.json`, `assets/espiritus/*` (y `js/m3f-ui.js`, `css/mi-carrera.css` si no están). El 7.º pin requiere parchear `mundo-03/index.html` (enlace a `pin-espiritus.css` + el pin). **Bloqueante:** las imágenes actuales son recortes de una captura, de propiedad de Epic Games y sin permiso verificado; no pasar a producción sin arte autorizado (ver `docs/ESPIRITUS-CATALOGO.md`). El progreso usa `localStorage` local (clave `m3f:espiritus:progress`); si en producción debe ser por cuenta, requiere backend (no definido).

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "updated": "2026-12-04",
+  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md.",
+
+  "legal": {
+    "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic."
+  },
+
+  "variants": [
+    { "id": "base",    "label": "Base",    "prefix": "",         "color": "#3d8bff" },
+    { "id": "fortune", "label": "Fortune", "prefix": "Fortune ", "color": "#ff6b5e" },
+    { "id": "cursed",  "label": "Cursed",  "prefix": "Cursed ",  "color": "#7fd36b" },
+    { "id": "gold",    "label": "Gold",    "prefix": "Gold ",    "color": "#ffc83d" }
+  ],
+
+  "seasons": [
+    {
+      "id": "one-piece",
+      "label": "One Piece",
+      "status": "available",
+      "imageCredit": {
+        "owner": "Epic Games, Inc.",
+        "source": "Recortes de la captura de referencia del catálogo de espíritus de Fortnite aportada por el propietario del sitio (183×164 px por imagen).",
+        "permission": "No verificado. Uso solo en el entorno de pruebas (TEST), como contenido de aficionado sin fin comercial, conforme a la Política de contenido de aficionados de Epic. Antes de producción: sustituir por arte autorizado o confirmar el permiso.",
+        "checked": "2026-12-04"
+      },
+      "spirits": [
+        {
+          "id": "halfpeeld",
+          "name": "Halfpeel'd",
+          "variants": [
+            { "variant": "base",    "image": "assets/espiritus/halfpeeld-base.webp" },
+            { "variant": "fortune", "image": "assets/espiritus/halfpeeld-fortune.webp" },
+            { "variant": "cursed",  "image": "assets/espiritus/halfpeeld-cursed.webp" },
+            { "variant": "gold",    "image": "assets/espiritus/halfpeeld-gold.webp" }
+          ]
+        },
+        {
+          "id": "repete",
+          "name": "Re-Pete",
+          "variants": [
+            { "variant": "base",    "image": "assets/espiritus/repete-base.webp" },
+            { "variant": "fortune", "image": "assets/espiritus/repete-fortune.webp" },
+            { "variant": "cursed",  "image": "assets/espiritus/repete-cursed.webp" },
+            { "variant": "gold",    "image": "assets/espiritus/repete-gold.webp" }
+          ]
+        },
+        {
+          "id": "barryofish",
+          "name": "Barry O'Fish",
+          "variants": [
+            { "variant": "base",    "image": "assets/espiritus/barryofish-base.webp" },
+            { "variant": "fortune", "image": "assets/espiritus/barryofish-fortune.webp" },
+            { "variant": "cursed",  "image": "assets/espiritus/barryofish-cursed.webp" },
+            { "variant": "gold",    "image": "assets/espiritus/barryofish-gold.webp" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infinite-s1",
+      "label": "Infinite S1",
+      "status": "coming_soon",
+      "message": "Próxima actualización. Los espíritus de Infinite S1 aún no se han publicado: aparecerán aquí en cuanto se conozcan.",
+      "spirits": []
+    }
+  ]
+}

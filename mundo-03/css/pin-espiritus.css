@@ -1,0 +1,23 @@
+/* Mundo 03 — Fortnite · Pin «Espíritus» (séptimo pin, turquesa #17e0c4) · prefijo m3f-
+   Archivo APARTE: css/pines.css y los seis pines existentes no se modifican (mismo color, icono, tamaño, enlace y posición en horizontal).
+   - Horizontal (≥ 7:5): el nuevo pin va sobre la imagen en un hueco libre del paisaje (X/Y = % de la imagen, igual que los demás).
+   - Vertical (móvil/tablet): con siete pines el zigzag 2-1-2-1 ya no cabe, así que la cuadrícula pasa a 2-2-2-1 (solo cambian las
+     coordenadas --mx/--my; el aspecto de cada pin es el mismo). Se carga después de pines.css y por eso prevalece sobre sus reglas de posición.
+   Para mover el pin: editar --x/--y (horizontal) o --mx/--my (vertical) aquí. */
+.m3f-pin--espiritus{--c:#17e0c4;--c-rgb:23,224,196;--dly:3.9s;--mx:50%;--my:87%}  /* turquesa */
+
+/* Vertical: cuadrícula 2-2-2-1 (cuatro filas) para los siete pines */
+.m3f-pin--carrera{--mx:27%;--my:9%}
+.m3f-pin--ranking{--mx:73%;--my:9%}
+.m3f-pin--historial{--mx:27%;--my:35%}
+.m3f-pin--misiones{--mx:73%;--my:35%}
+.m3f-pin--competencias{--mx:27%;--my:61%}
+.m3f-pin--colecciones{--mx:73%;--my:61%}
+
+/* Vertical en pantallas bajas: cuatro filas necesitan ≥ 480 px de alto; si no caben, la página crece un poco y se desplaza (la imagen de fondo la cubre) */
+@media not all and (min-aspect-ratio:7/5){.m3f-pins{min-height:480px}}
+
+/* Horizontal: las posiciones sobre la imagen de los seis pines no cambian (las define pines.css); solo se añade la del nuevo */
+@media (min-aspect-ratio:7/5){
+  .m3f-pin--espiritus{--x:39%;--y:55%}
+}

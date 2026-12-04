@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- GAF-TEST:BEGIN -->
+<script src="../js/fortnite-test/env.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<!-- La pastilla TEST de esta página va en el flujo (al final), nunca fija sobre el contenido -->
+<style>#gafTestBadge{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;display:block!important;width:max-content;max-width:calc(100% - 24px);margin:0 auto 16px!important;opacity:1!important}</style>
+<!-- GAF-TEST:END -->
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Espíritus — Mundo 03 Fortnite · GeoArmy</title>
+<meta name="theme-color" content="#0b1020"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css"/>
+<!-- Mismo orden que el resto del sitio: supabase-js -> geoarmy-config.js -> v3-theme -> geoarmy-account.js -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../js/geoarmy-config.js"></script>
+<link rel="stylesheet" href="../css/v3-theme.css"/>
+<link rel="stylesheet" href="css/mundo-03.css"/>
+<link rel="stylesheet" href="css/seccion.css"/>
+<!-- Componentes compartidos (cabecera, chips, avisos, botones) de Mi carrera + acento turquesa de Espíritus -->
+<link rel="stylesheet" href="css/mi-carrera.css"/>
+<link rel="stylesheet" href="css/espiritus.css"/>
+</head>
+<body class="m3f-page">
+
+  <div class="v3-page m3f-world m3f-seccion m3f-seccion--espiritus">
+    <div class="v3-stars"></div>
+
+    <!-- Barra superior original de GEO ARMY (misma que la portada; enlaces ajustados a ../) -->
+    <nav class="v3-nav">
+      <div class="v3-nav-inner">
+        <a href="../index.html#inicio" class="v3-logo">
+          <span class="v3-logo-mark"><img src="../logo.png" alt="GeoArmy"/></span>
+          <span class="v3-wordmark">GEO ARMY</span>
+        </a>
+        <div class="v3-auth">
+          <div id="geoAccountWidget"></div>
+          <a href="../guia.html" class="v3-join-btn" style="white-space:nowrap;color:#ffdc92" aria-label="Guía del aventurero: empieza aquí">📖 Guía</a>
+          <a href="https://twitch.tv/geovannyrk" target="_blank" rel="noopener" class="v3-join-btn">Únete a Geo Army</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="m3f-stage m3f-carrera m3f-espiritus" aria-labelledby="m3fTitulo">
+      <div class="m3f-toprow">
+        <a class="m3f-back" href="index.html">← Volver al Mundo 03</a>
+      </div>
+
+      <header class="m3f-hero" id="m3fHero">
+        <div class="m3f-hero-id">
+          <div class="m3f-avatar m3f-avatar-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 20.5V10.5a6 6 0 0 1 12 0v10l-2-1.8-2 1.8-2-1.8-2 1.8-2-1.8z"/><circle cx="9.9" cy="10.6" r=".9"/><circle cx="14.1" cy="10.6" r=".9"/></svg></div>
+          <div class="m3f-hero-text">
+            <p class="m3f-eyebrow">Mundo 03 · Fortnite</p>
+            <h1 class="m3f-hero-title" id="m3fTitulo">Espíritus</h1>
+            <p class="m3f-account">Tu colección de espíritus: consíguelos y domínalos</p>
+          </div>
+        </div>
+        <div class="m3f-chips" id="m3fChips"></div>
+      </header>
+
+      <div id="m3fBanner" class="m3f-banner-slot"></div>
+
+      <!-- Temporadas (se construyen desde data/espiritus.json) -->
+      <div class="m3f-es-seasonbar">
+        <span class="m3f-label" id="m3fEsSeasonLbl">Temporada</span>
+        <div class="m3f-tabs m3f-es-seasons" id="m3fEsSeasons" role="tablist" aria-labelledby="m3fEsSeasonLbl"></div>
+      </div>
+
+      <div id="m3fEsMain" class="m3f-es-main" aria-busy="true">
+        <!-- Resumen de colección -->
+        <section id="m3fEsStats" class="m3f-es-stats" aria-label="Resumen de la colección" hidden></section>
+
+        <!-- Guardado manual del progreso -->
+        <section id="m3fEsSave" class="m3f-es-save" aria-label="Guardar progreso" hidden></section>
+
+        <!-- Buscador y filtros -->
+        <section id="m3fEsTools" class="m3f-card m3f-es-tools" aria-label="Buscar y filtrar espíritus" hidden>
+          <div class="m3f-es-tools-row">
+            <label class="m3f-rk-field m3f-es-search" for="m3fEsSearch"><span class="m3f-label">Buscar</span>
+              <input id="m3fEsSearch" class="m3f-input" type="search" placeholder="Buscar espíritu…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></label>
+            <label class="m3f-rk-field" for="m3fEsVariant"><span class="m3f-label">Variante</span>
+              <select id="m3fEsVariant" class="m3f-input m3f-select"></select></label>
+            <label class="m3f-rk-field" for="m3fEsSpirit"><span class="m3f-label">Espíritu</span>
+              <select id="m3fEsSpirit" class="m3f-input m3f-select"></select></label>
+            <label class="m3f-rk-field" for="m3fEsStatus"><span class="m3f-label">Estado</span>
+              <select id="m3fEsStatus" class="m3f-input m3f-select"></select></label>
+            <label class="m3f-rk-field" for="m3fEsSort"><span class="m3f-label">Ordenar por</span>
+              <select id="m3fEsSort" class="m3f-input m3f-select"></select></label>
+            <div class="m3f-es-viewwrap">
+              <span class="m3f-label" id="m3fEsViewLbl">Vista</span>
+              <div class="m3f-tabs m3f-es-view" role="group" aria-labelledby="m3fEsViewLbl">
+                <button type="button" class="m3f-tab is-on" id="m3fEsViewGrid" aria-pressed="true" aria-label="Vista de cuadrícula">Cuadrícula</button>
+                <button type="button" class="m3f-tab" id="m3fEsViewList" aria-pressed="false" aria-label="Vista de lista">Lista</button>
+              </div>
+            </div>
+          </div>
+          <p class="m3f-es-count" id="m3fEsCount" aria-live="polite"></p>
+        </section>
+
+        <!-- Tarjetas -->
+        <section id="m3fEsGrid" class="m3f-es-grid" aria-label="Espíritus" hidden></section>
+
+        <!-- Estados: cargando, error, próxima actualización, sin resultados -->
+        <div id="m3fEsState" class="m3f-es-state is-loading"></div>
+      </div>
+
+      <section class="m3f-rk-rules" aria-label="Reglas de la colección">
+        <details><summary>Cómo funciona la colección</summary><ul id="m3fEsRules"></ul></details>
+        <p class="m3f-fineprint" id="m3fEsCredit"></p>
+        <p class="m3f-fineprint" id="m3fEsLegal">Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic.</p>
+      </section>
+
+      <div id="m3fLive" class="m3f-sr" aria-live="polite" role="status"></div>
+      <noscript><p class="m3f-fineprint">Esta página necesita JavaScript para mostrar la colección.</p></noscript>
+    </main>
+  </div>
+
+  <script src="../js/geoarmy-ranks.js"></script>
+  <script src="../js/geoarmy-account.js"></script>
+  <script src="js/mundo-03.js"></script>
+  <script src="js/m3f-ui.js"></script>
+  <!-- Catálogo (data/espiritus.json) + progreso: esta página no usa estadísticas de Fortnite ni adaptadores -->
+  <script src="js/fortnite-espiritus.js"></script>
+  <script src="js/espiritus.js"></script>
+</body>
+</html>
