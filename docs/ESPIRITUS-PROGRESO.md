@@ -78,3 +78,6 @@ Abrir `espiritus.html` (con un catálogo con espíritus) y usar «Simulador TEST
 4. Retención del histórico (propuesta: 180 días) y limitación de frecuencia.
 5. Realtime opcional (sección comentada al final de la migración).
 6. Permiso/fuente de las imágenes de Infinite (ver `ESPIRITUS-CATALOGO.md`).
+
+## Relación con Espíritus V2
+La ficha individual y «Compartir colección» (`ESPIRITUS-V2.md`) **leen** el progreso guardado a través de `window.GeoArmyEspiritusUI`; **no modifican** el adaptador, las RPC ni la migración SQL. El contrato de ids del catálogo (`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`) es el mismo que valida el SQL; `mundo-03/data/espiritus.schema.json` + `validateCatalog` son la base común para la validación del servidor.

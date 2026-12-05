@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- @gaf-test-only · Administrador de Espíritus: herramienta LOCAL de catálogo. No va a producción, no se enlaza desde ninguna página, no publica nada ni guarda credenciales. -->
+<!-- GAF-TEST:BEGIN -->
+<script src="../js/fortnite-test/env.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<!-- GAF-TEST:END -->
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Administrador de Espíritus · GeoArmy (herramienta local)</title>
+<meta name="theme-color" content="#0b1020"/>
+<link rel="stylesheet" href="css/mundo-03.css"/>
+<link rel="stylesheet" href="css/seccion.css"/>
+<link rel="stylesheet" href="css/mi-carrera.css"/>
+<link rel="stylesheet" href="css/espiritus.css"/>
+<link rel="stylesheet" href="css/admin-espiritus.css"/>
+</head>
+<body class="m3f-page">
+<main class="m3f-carrera m3f-espiritus m3f-admin" id="adm">
+  <header class="adm-top">
+    <div>
+      <p class="adm-kicker">GEO ARMY · Mundo 03 · Infinite S1</p>
+      <h1>Administrador de Espíritus</h1>
+      <p class="m3f-dim adm-lead">Herramienta <strong>local</strong> y privada para preparar el catálogo. <strong>No publica nada</strong>, no usa Supabase ni guarda credenciales: exporta un paquete (catálogo + imágenes) para revisión. El JSON es la fuente oficial.</p>
+    </div>
+    <div class="adm-actions" role="toolbar" aria-label="Catálogo">
+      <button type="button" class="m3f-btn m3f-btn-ghost" id="admLoadPub">Cargar catálogo publicado</button>
+      <label class="m3f-btn m3f-btn-ghost adm-file" for="admImport">Importar JSON<input type="file" id="admImport" accept="application/json,.json"></label>
+      <button type="button" class="m3f-btn m3f-btn-ghost" id="admExportJson">Exportar JSON</button>
+      <button type="button" class="m3f-btn m3f-btn-primary" id="admExportZip">Exportar paquete para revisión</button>
+    </div>
+  </header>
+  <div id="admBanners" role="status"></div>
+  <div class="adm-grid">
+    <aside class="adm-side m3f-card" aria-label="Espíritus">
+      <div class="adm-side-head"><h2>Espíritus</h2><span id="admCount" class="m3f-dim"></span></div>
+      <input type="search" id="admSearch" class="m3f-input" placeholder="Buscar espíritu…" aria-label="Buscar espíritu">
+      <ul id="admList" class="adm-list"></ul>
+      <button type="button" class="m3f-btn m3f-btn-primary" id="admAddSpirit">+ Añadir espíritu</button>
+      <div class="adm-tabs-side">
+        <button type="button" class="m3f-btn m3f-btn-ghost" id="admOpenCatalog">Variantes, rarezas y temporada</button>
+      </div>
+    </aside>
+    <section class="adm-main" aria-label="Editor">
+      <div id="admEditor" class="m3f-card"></div>
+      <div id="admValidation" class="m3f-card"></div>
+      <div id="admPreview" class="m3f-card"></div>
+    </section>
+  </div>
+  <div id="m3fLive" class="m3f-sr" aria-live="polite" role="status"></div>
+</main>
+<script src="js/m3f-ui.js"></script>
+<script src="js/fortnite-espiritus.js"></script>
+<script src="js/espiritus-ficha.js"></script>
+<script src="js/admin-zip.js"></script>
+<script src="js/admin-espiritus.js"></script>
+</body>
+</html>

@@ -185,6 +185,8 @@
       el('div', { class: 'm3f-actions m3f-es-saveactions' },
         el('button', { type: 'button', id: 'm3fEsSaveBtn', class: 'm3f-btn m3f-btn-primary', disabled: !d || !ready ? true : false, onclick: doSave }, icon('save'), el('span', { text: S.saving ? 'Guardando…' : (S.saveError && d ? 'Reintentar guardado' : 'Guardar progreso') })),
         el('button', { type: 'button', id: 'm3fEsDiscard', class: 'm3f-btn m3f-btn-ghost', disabled: !d || S.saving, onclick: doDiscard }, icon('undo'), el('span', { text: 'Descartar cambios' })),
+        el('button', { type: 'button', id: 'm3fEsShareBtn', class: 'm3f-btn m3f-btn-ghost', disabled: !ready ? true : false, title: ready ? 'Crea una imagen con tu progreso guardado' : 'Inicia sesión y espera a que cargue tu colección',
+          onclick: function (e) { if (window.GeoArmyEspiritusShare) window.GeoArmyEspiritusShare.open(e.currentTarget); } }, icon('spark'), el('span', { text: 'Compartir colección' })),
         el('button', { type: 'button', id: 'm3fEsResetAsk', class: 'm3f-btn m3f-btn-ghost m3f-es-resetbtn', disabled: !ready ? true : false, onclick: function () { S.confirmReset = true; renderSave(); focusId('m3fEsResetOk'); }, text: 'Reiniciar progreso' })),
       reset));
     host.hidden = false;
@@ -360,22 +362,38 @@
     var o = E.isOwned(S.draft, S.seasonId, item.id), m = E.isMastered(S.draft, S.seasonId, item.id);
     var vcolor = (S.catalog.variants.filter(function (v) { return v.id === item.variant; })[0] || {}).color;
     var c = el('article', { class: 'm3f-es-card' + (o ? ' is-owned' : '') + (m ? ' is-mastered' : ''), 'data-item': item.id },
-      el('div', { class: 'm3f-es-art' }, art(item), el('span', { class: 'm3f-es-vtag', text: item.variantLabel }),
+      el('div', { class: 'm3f-es-art', 'data-open': item.id }, art(item), el('span', { class: 'm3f-es-vtag', text: item.variantLabel }),
         m ? el('span', { class: 'm3f-es-star' }, icon('star'), el('span', { text: 'Dominado' })) : null),
       el('div', { class: 'm3f-es-body' },
-        el('h3', { class: 'm3f-es-name', text: item.name }),
+        el('h3', { class: 'm3f-es-name' }, el('button', { type: 'button', class: 'm3f-es-open', 'data-open': item.id, 'aria-haspopup': 'dialog', 'aria-label': 'Ver ficha de ' + item.name, text: item.name })),
         el('p', { class: 'm3f-es-sub', text: item.spiritName + ' · ' + spiritStat.owned + '/' + spiritStat.total }),
         el('div', { class: 'm3f-es-checks' }, check(item, 'owned', o), check(item, 'mastered', m))));
     setVar(c, '--vc', vcolor); return c;
   }
-  function onToggle(e) {
-    if (!canEdit()) { e.target.checked = !e.target.checked; return; }
-    var id = e.target.getAttribute('data-id'), kind = e.target.getAttribute('data-kind'), on = e.target.checked;
+  /* Marcar/desmarcar (tarjetas y ficha comparten esta ruta): solo cambia el borrador; se guarda con «Guardar progreso». */
+  function applyToggle(id, kind, on) {
+    if (!canEdit()) return false;
     if (kind === 'owned') E.setOwned(S.draft, S.seasonId, id, on); else E.setMastered(S.draft, S.seasonId, id, on);
     S.savedNote = ''; S.confirmReset = false; S.saveError = null; S.notice = null;
-    var keep = e.target.id;
     renderChips(); renderBanner(); renderStats(); renderSave(); renderGrid();
+    return true;
+  }
+  function onToggle(e) {
+    var keep = e.target.id;
+    if (!applyToggle(e.target.getAttribute('data-id'), e.target.getAttribute('data-kind'), e.target.checked)) { e.target.checked = !e.target.checked; return; }
     focusId(keep);
+  }
+  function editHint() {
+    if (!S.adapter) return 'El guardado no está disponible ahora: puedes ver la ficha, pero no marcar.';
+    if (!S.session) return 'Comprobando tu sesión…';
+    if (!signedIn()) return 'Inicia sesión para marcar y guardar tu colección.';
+    if (S.saving) return 'Guardando tu progreso…';
+    if (!S.loaded) return S.loadError ? 'No se pudo cargar tu colección.' : 'Cargando tu colección…';
+    return '';
+  }
+  function openFromGrid(e) {
+    var t = e.target.closest ? e.target.closest('[data-open]') : null; if (!t || !window.GeoArmyEspiritusFicha) return;
+    window.GeoArmyEspiritusFicha.open(t.getAttribute('data-open'), t.matches('button') ? t : (t.closest('.m3f-es-card') || t).querySelector('.m3f-es-open'));
   }
   function renderGrid() {
     var s = season(), host = $('m3fEsGrid'), state = $('m3fEsState'), count = $('m3fEsCount');
@@ -393,6 +411,7 @@
     }
     fill(state); state.className = 'm3f-es-state';
     fill(host, items.map(function (i) { return card(i, bySp[i.spiritId]); })); host.hidden = false;
+    S.visible = items; if (window.GeoArmyEspiritusFicha) window.GeoArmyEspiritusFicha.refresh();
   }
 
   /* ---------- estados ---------- */
@@ -469,10 +488,19 @@
       if (S.catalog && want !== S.seasonId && S.catalog.seasons.some(function (x) { return x.id === want; })) selectSeason(want, false);
     });
     window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+    $('m3fEsGrid').addEventListener('click', openFromGrid);
     S.adapter = P && P.pick ? P.pick() : null;
     startSession();
     renderChips(); load();
   }
-  window.GeoArmyEspiritusUI = { reload: load, state: S };
+  /* API para los módulos de ficha y de compartir (solo lectura de estado + el mismo toggle que usan las tarjetas). */
+  window.GeoArmyEspiritusUI = {
+    reload: load, state: S, canEdit: canEdit, editHint: editHint, toggle: applyToggle,
+    visibleItems: function () { return S.visible || []; },
+    isOwned: function (id) { return E.isOwned(S.draft, S.seasonId, id); },
+    isMastered: function (id) { return E.isMastered(S.draft, S.seasonId, id); },
+    /* Solo lo GUARDADO (nunca el borrador) y sin datos de cuenta: lo usa «Compartir colección». */
+    savedSnapshot: function () { return { catalog: S.catalog, seasonId: S.seasonId, saved: S.saved, dirty: dirty(), ready: signedIn() && S.loaded }; }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

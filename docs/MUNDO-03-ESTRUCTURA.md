@@ -41,7 +41,7 @@ Siete pines HTML/CSS/SVG (seis originales + Espíritus) independientes (sin imá
 | Misiones | Próximamente | verde esmeralda `#2ee59d` | 18% / 69% |
 | Competencias | Próximamente | rojo coral `#ff6b5e` | 49% / 76% |
 | Colecciones | Próximamente | rosa magenta `#ff4fd8` | 82% / 69% |
-| Espíritus | `espiritus.html` (Infinite: próximamente) | turquesa `#17e0c4` | 39% / 55% (7.º pin, `css/pin-espiritus.css`) |
+| Espíritus | `espiritus.html` (Infinite: próximamente; ficha y compartir V2, ver `ESPIRITUS-V2.md`) | turquesa `#17e0c4` | 39% / 55% (7.º pin, `css/pin-espiritus.css`) |
 - **Horizontal (aspecto ≥ 7:5):** la capa de pines replica exactamente la caja del fondo (`object-fit: cover` + `--m3f-px`), así X/Y son % de la esquina superior izquierda de la imagen aunque se recorte. Cambiar una posición = editar `--x/--y` de ese pin en `pines.css`.
 - **Vertical (móvil/tablet):** el fondo se recorta demasiado para fiarse de la imagen; cada pin tiene posición propia (`--mx/--my`, % del área libre bajo cabecera y botón): con siete pines: cuadrícula 2-2-2-1 (`pin-espiritus.css`), o cuadrícula 2×3 (+1) si la pantalla es muy baja (≤600 px). Verificado sin solapes ni recortes de 320×568 a 1920×1080.
 - «Próximamente» = `<button aria-disabled="true">` sin enlace. Mi carrera, Ranking, Historial y Espíritus son páginas implementadas (cabecera original y «← Volver al Mundo 03»); `css/seccion.css` solo queda como base de las secciones aún no desarrolladas.

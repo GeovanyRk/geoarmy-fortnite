@@ -11,12 +11,15 @@ Sección **Espíritus** de Mundo 03 — hoy muestra «Próximamente — Nueva co
 | `mundo-03/js/espiritus.js` | Controlador (render, filtros, guardado manual con indicadores) |
 | `mundo-03/js/espiritus-progress.js` | Adaptador de progreso en la cuenta (Supabase, desactivado por defecto) |
 | `mundo-03/js/espiritus-progress-mock.js`, `espiritus-sim.js` | Solo TEST (`@gaf-test-only`): cuenta sintética y simulador |
+| `mundo-03/js/espiritus-ficha.js`, `espiritus-share.js` | Ficha individual y «Compartir colección» (PNG) — ver `ESPIRITUS-V2.md` |
+| `mundo-03/admin-espiritus.html` (+ css/js) | Administrador local del catálogo (`@gaf-test-only`, sin enlaces; no se publica) — ver `ESPIRITUS-V2.md` |
+| `mundo-03/data/espiritus.schema.json`, `tools/validate-espiritus-catalog.js` | Contrato JSON Schema + CLI de validación |
 | `mundo-03/js/fortnite-espiritus.js` | Lógica pura (normaliza catálogo, progreso, %, filas/diff/rebase), con pruebas |
 | `mundo-03/data/espiritus.json` | **Catálogo independiente** (el único archivo que se edita para añadir contenido) |
 | `mundo-03/assets/espiritus/` | Imágenes de las tarjetas (hoy vacía: solo `.gitkeep`) |
 
 ## Añadir contenido sin tocar HTML/CSS/JS
-Todo se hace en `data/espiritus.json` (esquema `schema: 1`):
+Todo se hace en `data/espiritus.json` (`schema: 1` o `2`; el schema 2 añade campos opcionales —rareza, habilidad, obtención, ubicación, fecha, disponibilidad— descritos en `ESPIRITUS-V2.md`). Se puede editar a mano o con el **Administrador de Espíritus** (`admin-espiritus.html`, local):
 - **Variantes** → declararlas en `variants` (`{ "id": "…", "label": "…", "prefix": "…", "color": "#rrggbb" }`). **No hay lista por defecto**: un espíritu solo puede usar variantes declaradas ahí (si no, se descarta). Aparecen solas en filtros y resumen.
 - **Espíritu nuevo** → en `seasons[].spirits`: `{ "id": "slug", "name": "Nombre", "variants": [ { "variant": "base", "image": "assets/espiritus/slug-base.webp" }, … ] }`. Solo se muestran las variantes que declare cada espíritu.
 - **Temporada nueva** → añadir a `seasons` con `status: "available"` y `spirits`. Con `status: "coming_soon"` o sin espíritus se muestra «Próxima actualización».
