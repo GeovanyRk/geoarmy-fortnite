@@ -21,16 +21,17 @@ test('built pages: no TEST code, no live account/backend, all local paths exist'
   assert.equal(c.seasons[0].id,'infinite-s1');assert.equal(c.seasons[0].status,'coming_soon');assert.equal(c.seasons[0].spirits.length,0);
 });
 test('protected HTTP routes, owner role, session expiry, exit, asset access',async(t)=>{
-  let time=Date.now(),enabled=true;
+  let time=Date.now(),enabled=true,ready=false;
   const payload=Buffer.from(JSON.stringify({exp:Math.floor(time/1000)+3600})).toString('base64url');
   const good='owner.'+payload+'.test',bad='member.'+payload+'.test';
-  const server=createPreview({root,authorize:async token=>enabled&&token===good,now:()=>time,secure:true});
+  const server=createPreview({root,authorize:async token=>enabled&&token===good,now:()=>time,secure:true,ready:()=>ready});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
   const base='http://127.0.0.1:'+server.address().port+'/fortnite-preview/';
   async function enter(token,origin='https://geoarmy.tv'){
     return fetch(base+'enter',{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({access_token:token}),redirect:'manual'});
   }
-  let r=await fetch(base+'health',{headers:{Origin:'https://geoarmy.tv'}});assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),'https://geoarmy.tv');assert.equal((await r.json()).ready,true);
+  let r=await fetch(base+'health',{headers:{Origin:'https://geoarmy.tv'}});assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),'https://geoarmy.tv');assert.equal((await r.json()).ready,false);ready=true;
+  r=await fetch(base+'health',{headers:{Origin:'https://geoarmy.tv'}});assert.equal((await r.json()).ready,true);
   for(const rel of ['mundo-03/index.html','mundo-03/ranking.html','mundo-03/assets/escenario-interior.png','mundo-03/data/espiritus.json']){r=await fetch(base+rel);assert.equal(r.status,403);}
   assert.equal((await enter(bad)).status,403);assert.equal((await enter(good,'https://example.com')).status,403);
   r=await enter(good);assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/fortnite-preview/mundo-03/index.html');

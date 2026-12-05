@@ -7,7 +7,7 @@ const HOST_ORIGIN='https://geoarmy.duckdns.org';
 const COOKIE='ga_fortnite_preview';
 const TTL=5*60*1000;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp'};
-function createPreview({root,authorize,now=Date.now,secure=true}){
+function createPreview({root,authorize,now=Date.now,secure=true,ready=()=>true}){
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
   if(manifest.schema!==1||!manifest.files||typeof manifest.files!=='object')throw Error('Invalid manifest');
   const allowed=new Map();
@@ -51,7 +51,7 @@ function createPreview({root,authorize,now=Date.now,secure=true}){
       const rel=pathname.slice(PREFIX.length);
       if(rel==='health'&&req.method==='GET'){
         if(req.headers.origin===ORIGIN)res.setHeader('Access-Control-Allow-Origin',ORIGIN);
-        res.setHeader('Vary','Origin');res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({service:'geoarmy-fortnite-owner-preview',ready:true}));
+        res.setHeader('Vary','Origin');res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({service:'geoarmy-fortnite-owner-preview',ready:ready()===true}));
       }
       if(rel==='enter'&&req.method==='POST'){
         if(req.headers.origin!==ORIGIN||!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type']||''))return send(res,403,'Acceso no autorizado.');
@@ -93,6 +93,6 @@ function supabaseAuthorizer(url,key){
 if(require.main===module){
   const root=process.env.GA_PREVIEW_ROOT,port=Number(process.env.GA_PREVIEW_PORT||3402);
   if(!root||!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid preview config');
-  createPreview({root,authorize:supabaseAuthorizer(process.env.GA_SUPABASE_URL,process.env.GA_SUPABASE_PUBLIC_KEY)}).listen(port,'127.0.0.1',()=>console.log('OWNER preview ready on loopback'));
+  createPreview({root,authorize:supabaseAuthorizer(process.env.GA_SUPABASE_URL,process.env.GA_SUPABASE_PUBLIC_KEY),ready:()=>Boolean(process.env.GA_PREVIEW_READY_FILE&&fs.existsSync(process.env.GA_PREVIEW_READY_FILE))}).listen(port,'127.0.0.1',()=>console.log('OWNER preview ready on loopback'));
 }
 module.exports={createPreview,supabaseAuthorizer};
