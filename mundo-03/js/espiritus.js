@@ -319,7 +319,7 @@
     loadProgress();
   }
   function startSession() {
-    if (!S.adapter) { refreshAll(); return; }
+    if (!S.adapter) { if (S.catalog) refreshAll(); return; }   // sin adaptador (guardado no habilitado): solo lectura
     S.adapter.session().then(applySession, function (e) { S.session = { state: 'signed-out' }; S.loadError = { code: (e && e.code) || 'server' }; if (S.catalog) refreshAll(); });
     S.adapter.onSession(applySession);
     if (typeof S.adapter.onRemote === 'function') S.adapter.onRemote(function () { softRefresh(true); });
@@ -369,7 +369,7 @@
   }
   function art(item) {
     if (!item.image) return placeholderArt();
-    var img = el('img', { src: item.image, alt: '', width: '183', height: '164', loading: 'lazy', decoding: 'async' });
+    var img = el('img', { src: E.assetUrl(item.image), alt: '', width: '183', height: '164', loading: 'lazy', decoding: 'async' });
     img.addEventListener('error', function () { if (img.parentNode) img.parentNode.replaceChild(placeholderArt(), img); });
     return img;
   }
@@ -572,7 +572,10 @@
   /* ---------- carga ---------- */
   function load() {
     showLoading(); $('m3fEsMain').setAttribute('aria-busy', 'true');
-    fetch(CATALOG_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    /* Vista protegida OWNER: el catálogo viaja dentro de la página (el iframe aislado no puede hacer peticiones). */
+    var embedded = document.getElementById('gafCatalog');
+    (embedded ? new Promise(function (res, rej) { try { res(JSON.parse(embedded.textContent)); } catch (e) { rej(e); } })
+      : fetch(CATALOG_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }))
       .then(function (raw) {
         S.catalog = E.normalizeCatalog(raw);
         resetProgress();

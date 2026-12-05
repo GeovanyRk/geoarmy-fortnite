@@ -10,7 +10,7 @@
   var UI = window.GeoArmyUI, E = window.GeoArmyEspiritus;
   if (!UI || !E) return;
   var el = UI.el, icon = UI.icon;
-  var W = 1200, PAD = 48, MAX_ITEMS = 300, MAX_H = 9000, LOGO = '../logo.png';
+  var W = 1200, PAD = 48, MAX_ITEMS = 300, MAX_H = 9000, LOGO = (window.GAF_SHARE_LOGO || '../logo.png');
   var st = { root: null, opener: null, mode: 'all', onKey: null, token: 0, blob: null, canvas: null };
 
   function api() { return window.GeoArmyEspiritusUI; }
@@ -99,7 +99,7 @@
     return cv;
   }
 
-  function loadImg(src) { return new Promise(function (res) { if (!src) return res(null); var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
+  function loadImg(src) { return new Promise(function (res) { if (!src) return res(null); var i = new Image(); if (/^https:\/\//.test(src)) i.crossOrigin = 'anonymous'; i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
   function fontsReady() { return document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 20px Inter'), document.fonts.load('700 20px Orbitron')]).catch(function () {}) : Promise.resolve(); }
 
   /* ---------- panel ---------- */
@@ -118,7 +118,7 @@
     var body = st.root.querySelector('.m3f-sh-preview'), status = st.root.querySelector('.m3f-sh-status'), mode = st.mode;
     var items = E.shareList(season, sn.saved, mode), sum = E.shareSummary(season, sn.saved);
     status.textContent = 'Generando imagen…'; setActions(false);
-    Promise.all([fontsReady(), loadImg(LOGO), Promise.all(items.slice(0, MAX_ITEMS).map(function (i) { return loadImg(i.image).then(function (im) { return [i.id, im]; }); }))]).then(function (r) {
+    Promise.all([fontsReady(), loadImg(LOGO), Promise.all(items.slice(0, MAX_ITEMS).map(function (i) { return loadImg(E.assetUrl(i.image)).then(function (im) { return [i.id, im]; }); }))]).then(function (r) {
       if (my !== st.token || !st.root) return;
       var imgs = {}; r[2].forEach(function (p) { imgs[p[0]] = p[1]; });
       var cv = draw({ season: season, mode: mode, modeLabel: modeInfo(mode).label, items: items, summary: sum, imgs: imgs, logo: r[1], saved: sn.saved, disclaimer: sn.catalog.disclaimer });

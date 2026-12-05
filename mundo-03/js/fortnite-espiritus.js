@@ -39,6 +39,8 @@
   var IMG_RE = /^[A-Za-z0-9_\-][A-Za-z0-9_\-./]*\.(webp|png|jpg|jpeg|avif)$/i;   // solo rutas relativas a mundo-03/, sin «..» ni esquemas
 
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max || 200) : ''; }
+  /* Ruta pública de una imagen del catálogo. En el sitio normal las rutas son relativas; en la vista protegida OWNER (iframe aislado) se define window.GAF_ASSET_BASE con la URL absoluta. */
+  E.assetUrl = function (path) { return path ? String((typeof window !== 'undefined' && window.GAF_ASSET_BASE) || '') + path : path; };
   E.normText = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
 
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

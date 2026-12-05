@@ -16,7 +16,7 @@
   function noImage() { return el('span', { class: 'm3f-es-noimg', role: 'img', 'aria-label': 'Imagen pendiente' }, icon('ghost'), el('span', { text: 'Imagen pendiente' })); }
   function bigArt(item) {
     if (!item.image) return noImage();
-    var img = el('img', { src: item.image, alt: item.name, width: '183', height: '164', decoding: 'async' });
+    var img = el('img', { src: E.assetUrl(item.image), alt: item.name, width: '183', height: '164', decoding: 'async' });
     img.addEventListener('error', function () { if (img.parentNode) img.parentNode.replaceChild(noImage(), img); });
     return img;
   }
