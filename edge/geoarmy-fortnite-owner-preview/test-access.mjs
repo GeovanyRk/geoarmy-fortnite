@@ -20,7 +20,8 @@ for(const mode of ['owner','public']){set({owner:true,mode});
 // MIEMBRO en PUBLIC: solo access y espiritus
 set({mode:'public'});let r=await call('access');ok(r.s===200&&r.b.role==='member'&&r.b.allowed===true,'member access');
 r=await call('espiritus');ok(r.s===200&&r.b.html==='<!DOCTYPE html>E'&&r.b.role==='member','member espiritus');
-for(const v of ['index','mi-carrera','ranking','historial','admin-espiritus','__proto__','constructor',undefined,5]){r=await call(v);ok(r.s===403&&!r.b.html,'member bloqueado en '+String(v))}
+for(const v of ['index','mi-carrera','ranking','historial']){r=await call(v);ok(r.s===200&&r.b.html&&r.b.role==='member','member entra a '+v)}
+for(const v of ['admin-espiritus','__proto__','constructor','toString',undefined,5,null]){r=await call(v);ok(r.s===403&&!r.b.html,'member bloqueado en '+String(v))}
 // MIEMBRO en modo owner: nada
 set({mode:'owner'});for(const v of ['access',...views]){r=await call(v);ok(r.s===403&&!r.b.html&&!('allowed' in r.b),'modo owner bloquea '+v)}
 // miembro sin perfil
