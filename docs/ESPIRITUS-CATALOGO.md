@@ -18,6 +18,8 @@ Sección **Espíritus** de Mundo 03 — hoy muestra «Próximamente — Nueva co
 | `mundo-03/data/espiritus.json` | **Catálogo independiente** (el único archivo que se edita para añadir contenido) |
 | `mundo-03/assets/espiritus/` | Imágenes de las tarjetas (hoy vacía: solo `.gitkeep`) |
 
+> **Schema 3** (generaciones, calendario, disponibilidad y deseos): ver [ESPIRITUS-INFINITE.md](ESPIRITUS-INFINITE.md).
+
 ## Añadir contenido sin tocar HTML/CSS/JS
 Todo se hace en `data/espiritus.json` (`schema: 1` o `2`; el schema 2 añade campos opcionales —rareza, habilidad, obtención, ubicación, fecha, disponibilidad— descritos en `ESPIRITUS-V2.md`). Se puede editar a mano o con el **Administrador de Espíritus** (`admin-espiritus.html`, local):
 - **Variantes** → declararlas en `variants` (`{ "id": "…", "label": "…", "prefix": "…", "color": "#rrggbb" }`). **No hay lista por defecto**: un espíritu solo puede usar variantes declaradas ahí (si no, se descarta). Aparecen solas en filtros y resumen.

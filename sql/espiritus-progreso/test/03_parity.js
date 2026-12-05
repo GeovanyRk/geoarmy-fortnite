@@ -5,12 +5,12 @@
    Contrasta las reglas comunes del simulador; la suite HTTP cubre sesión y cuota del servidor. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
-const SEED = Number(process.argv[2] || 12345), OPS = Number(process.argv[3] || 400);
+const SEED = Number(process.argv[2] || 12345), OPS = Number(process.argv[3] || 400), WISH = process.argv[4] === 'wishlist';   // 'wishlist' aplica también 004 y compara los deseos
 const DB = 'espiritus_parity_' + process.pid, root = path.join(__dirname, '..');
 const sh = (cmd, input) => cp.execSync(cmd, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 sh(`createdb ${DB}`);
 process.on('exit', () => { try { sh(`dropdb --if-exists ${DB}`); } catch (e) { /* limpio */ } });
-for (const f of ['test/00_supabase_stub.sql', '001_espiritus_progreso.sql']) sh(`psql -v ON_ERROR_STOP=1 -q -d ${DB} -f ${path.join(root, f)}`);
+for (const f of ['test/00_supabase_stub.sql', '001_espiritus_progreso.sql'].concat(WISH ? ['004_espiritus_deseos.sql'] : [])) sh(`psql -v ON_ERROR_STOP=1 -q -d ${DB} -f ${path.join(root, f)}`);
 
 // --- lado navegador: el archivo real, con un window/localStorage mínimos
 const store = {}, listeners = {};
@@ -33,7 +33,7 @@ function pg(uid, fn, args) {
   try { const out = sh(`psql -v ON_ERROR_STOP=1 -q -t -A -d ${DB}`, sql).trim().split('\n').filter(l => l.startsWith('{')).pop(); const data = JSON.parse(out); return data.code ? { err: data.message } : { ok: data }; }
   catch (e) { const m = /ERROR:\s+([a-z_]+)/.exec(String(e.stderr)); return { err: m ? m[1] : String(e.stderr).slice(0, 200) }; }
 }
-function norm(rows) { return rows.map(r => `${r.season}|${r.spirit}|${r.variant}|${r.owned}|${r.mastered}|${r.rev}`).sort(); }
+function norm(rows) { return rows.map(r => `${r.season}|${r.spirit}|${r.variant}|${r.owned}|${r.mastered}|${WISH ? r.wished + '|' : ''}${r.rev}`).sort(); }
 
 // --- operaciones aleatorias con semilla
 let s = SEED >>> 0; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const pick = a => a[Math.floor(rnd() * a.length)];
@@ -45,6 +45,7 @@ function change(uid) {
   const c = { season: pick(SEASONS), spirit: pick(SPIRITS), variant: pick(VARS), owned: rnd() < .6, mastered: rnd() < .3, base_rev: 0 };
   const k = `${c.season}|${c.spirit}|${c.variant}`, rev = known[uid][k] || 0, r = rnd();
   c.base_rev = r < .7 ? rev : r < .85 ? Math.max(0, rev - 1) : rev + 1;
+  if (WISH) { const w = rnd(); if (w < .45) c.wished = rnd() < .5; else if (w < .5) c.wished = true; /* resto: cliente anterior, sin «wished» */ }
   return c;
 }
 function bad() {
@@ -53,7 +54,7 @@ function bad() {
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false, base_rev: -1 }),
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false, base_rev: 1.5 }),
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false }),
-    () => ({ season: 's1', spirit: '', variant: 'base', owned: true, mastered: false, base_rev: 0 })])();
+    () => ({ season: 's1', spirit: '', variant: 'base', owned: true, mastered: false, base_rev: 0 })].concat(WISH ? [() => ({ season: 's1', spirit: 'a', variant: 'base', owned: false, mastered: false, wished: 'si', base_rev: 0 }), () => ({ season: 's1', spirit: 'a', variant: 'base', owned: false, mastered: false, wished: null, base_rev: 0 })] : []))();
 }
 let fails = 0, checked = 0, conflicts = 0, applied = 0, errors = 0;
 (async () => {

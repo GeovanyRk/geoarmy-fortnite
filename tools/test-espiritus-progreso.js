@@ -26,8 +26,8 @@ const saved = r.progress, draft = E.cloneProgress(saved);
 assert.deepEqual(E.diffRows(saved, draft, C, r.revs), []); ok('diffRows: sin cambios ⇒ nada que guardar');
 E.setOwned(draft, S, id('b', 'base'), true); E.setMastered(draft, S, id('a', 'base'), true); E.setOwned(draft, S, id('a', 'gold'), false);
 const d = E.diffRows(saved, draft, C, r.revs).sort((x, y) => (x.spirit + x.variant).localeCompare(y.spirit + y.variant));
-assert.deepEqual(d, [{ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: true, base_rev: 2 },
-  { season: 's1', spirit: 'a', variant: 'gold', owned: false, mastered: false, base_rev: 1 }, { season: 's1', spirit: 'b', variant: 'base', owned: true, mastered: false, base_rev: 0 }]); ok('diffRows: solo lo cambiado, con base_rev (0 si la fila es nueva)');
+assert.deepEqual(d, [{ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: true, wished: false, base_rev: 2 },
+  { season: 's1', spirit: 'a', variant: 'gold', owned: false, mastered: false, wished: false, base_rev: 1 }, { season: 's1', spirit: 'b', variant: 'base', owned: true, mastered: false, wished: false, base_rev: 0 }]); ok('diffRows: solo lo cambiado, con base_rev (0 si la fila es nueva)');
 assert(d.every(c => !(c.spirit === 'zz'))); ok('diffRows: nunca incluye filas huérfanas (un guardado no las toca)');
 
 // applyRows

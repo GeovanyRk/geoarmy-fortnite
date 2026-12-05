@@ -1,21 +1,148 @@
 {
-  "schema": 1,
-  "updated": "2026-12-04",
-  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Hoy solo existe Infinite S1, sin espíritus publicados: no se inventan personajes, cantidades ni variantes. Al conocerse: declarar las variantes reales en «variants», añadir los espíritus en «spirits» y poner «status» en «available». El selector de temporadas solo aparece si hay 2 o más temporadas.",
-
+  "schema": 3,
+  "updated": "2026-12-05",
+  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo (o se usa el Administrador local) y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Infinite S1 (2026-12-05): los 10 nombres y sus habilidades coinciden con las notas del parche v44.00 recopiladas en la fuente «nerfradar-fn-v44-00» (secundaria; el propietario las verificó) y las dos variantes (Infinito y De vuelta) con su efecto. NO CONFIRMADO, por eso no se inventa: qué variantes tiene cada espíritu (sin combinación confirmada no hay tarjeta y NO se puede guardar progreso: la lista de combinaciones permitidas en el servidor se genera de aquí y queda vacía), rareza, sello, imagen, ubicación, forma de obtención, disponibilidad y fechas. Cuando el propietario confirme las combinaciones reales, se añaden en «variants» de cada espíritu y se regenera la migración 002. Un espíritu que regresa conserva su id original (así conserva su progreso); no se añade de nuevo. Grafía «Durrry» (tres erres) tal como la indicó el propietario.",
   "legal": {
     "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic."
   },
-
-  "variants": [],
-
+  "variants": [
+    {
+      "id": "infinito",
+      "label": "Infinito",
+      "effect": "Genera polvo de espíritu periódicamente en POI de Infinito.",
+      "source": "nerfradar-fn-v44-00"
+    },
+    {
+      "id": "de-vuelta",
+      "label": "De vuelta",
+      "effect": "Aumenta ligeramente la obtención de PE de espíritu mientras se lleva equipado un espíritu que regresa.",
+      "source": "nerfradar-fn-v44-00"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nerfradar-fn-v44-00",
+      "label": "Nerf Radar · Notas del parche v44.00 de Fortnite Infinite",
+      "url": "https://nerfradar.com/patch/fn-v44-00",
+      "date": "2026-12-05",
+      "note": "Recopilación de las notas oficiales de Epic del 2026-12-05 (fuente secundaria, no es una página de Epic). Aporta nombres, habilidades y efecto de las dos variantes. NO da rareza, fechas ni qué variantes tiene cada espíritu. En la fuente la segunda variante se llama «Unvaulted»; «De vuelta» es el nombre en español que usa el propietario. Los textos están resumidos en español y la fuente puede incluir más detalle."
+    }
+  ],
+  "generations": [
+    {
+      "id": "infinite",
+      "label": "Infinite",
+      "current": true
+    }
+  ],
   "seasons": [
     {
       "id": "infinite-s1",
       "label": "Infinite S1",
-      "status": "coming_soon",
+      "status": "available",
       "message": "Próximamente — Nueva colección de Infinite",
-      "spirits": []
+      "spirits": [
+        {
+          "id": "fin",
+          "name": "Fin",
+          "ability": {
+            "text": "Permite equipar dos objetos de rareza infinita al nivel máximo. Progresa eliminando otros Infinites y permite autoextraer."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "nox",
+          "name": "Nox",
+          "ability": {
+            "text": "Reduce los tiempos de enfriamiento y recarga."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "stitchup",
+          "name": "Stitchup",
+          "ability": {
+            "text": "Aumenta la curación de los consumibles."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "fixem",
+          "name": "Fixem",
+          "ability": {
+            "text": "Mejora la salud y la autonomía de los vehículos."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "dirk",
+          "name": "Dirk",
+          "ability": {
+            "text": "Proporciona camuflaje temporal al permanecer agachado."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "maddival",
+          "name": "Maddival",
+          "ability": {
+            "text": "Genera un miniescudo burbuja al romperse el escudo."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "specks",
+          "name": "Specks",
+          "ability": {
+            "text": "Comparte PE con los espíritus del inventario."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "burdie",
+          "name": "Burdie",
+          "ability": {
+            "text": "Comparte parte de la curación con compañeros cercanos."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "durrry",
+          "name": "Durrry",
+          "ability": {
+            "text": "Permite encontrar comida en contenedores y aumenta su curación."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        },
+        {
+          "id": "cammo",
+          "name": "Cammo",
+          "ability": {
+            "text": "Proporciona munición al subir de nivel y, al máximo, con cada eliminación."
+          },
+          "generation": "infinite",
+          "source": "nerfradar-fn-v44-00",
+          "variants": []
+        }
+      ]
     }
   ]
 }
