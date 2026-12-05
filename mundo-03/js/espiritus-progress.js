@@ -3,9 +3,10 @@
 
      adapter.session()            -> Promise<{state:'signed-in'|'signed-out', userId?, label?}>
      adapter.onSession(cb)        -> unsubscribe()   cb(session) cuando se inicia/cierra sesión (también desde otra pestaña)
-     adapter.load()               -> Promise<{rows:[{season,spirit,variant,owned,mastered,rev,updated_at}], serverTime}>
+     adapter.features             -> { wishlist: boolean }   (lista de deseos: solo si el servidor tiene aplicada la migración 004)
+     adapter.load()               -> Promise<{rows:[{season,spirit,variant,owned,mastered,wished,rev,updated_at}], serverTime}>
      adapter.save(changes, device, expectedUser)-> Promise<{applied:[row], conflicts:[row], serverTime}>
-                                     changes = [{season,spirit,variant,owned,mastered,base_rev}]
+                                     changes = [{season,spirit,variant,owned,mastered,wished?,base_rev}]
      adapter.onRemote(cb)         -> unsubscribe()   (opcional) cb() cuando OTRO dispositivo/pestaña guardó
    Los errores son Error con `code`: 'auth' (sin sesión / sesión caducada) · 'network' · 'rate' · 'limit' · 'invalid' · 'server'.
    `save` puede lanzar un error con `partial = {applied, conflicts}` si ya se aplicó una parte (guardado en lotes).
@@ -13,7 +14,7 @@
    Este archivo implementa el adaptador SUPABASE (RPC spirit_collection_get / spirit_collection_save, ver
    sql/espiritus-progreso/001_espiritus_progreso.sql). Está DESACTIVADO por defecto: se activa solo con
      window.GEOARMY_ESPIRITUS_PROGRESS = { enabled: true }
-   en js/geoarmy-config.js, y SOLO después de que el propietario apruebe y aplique la migración. El cliente de Supabase y la sesión son los
+   en js/geoarmy-config.js (y, SOLO si además se aplicó la migración 004: { enabled: true, wishlist: true }), y SOLO después de que el propietario apruebe y aplique la migración. El cliente de Supabase y la sesión son los
    de la cuenta de GEO ARMY (window.GeoArmyAccount.client): este módulo no crea clientes ni guarda credenciales. El usuario y la sesión esperados solo actúan como precondiciones. El servidor usa la identidad del JWT. */
 (function () {
   'use strict';
@@ -49,7 +50,7 @@
 
   function cleanRow(r) {
     if (!r || typeof r.season !== 'string' || typeof r.spirit !== 'string' || typeof r.variant !== 'string') return null;
-    return { season: r.season, spirit: r.spirit, variant: r.variant, owned: r.owned === true, mastered: r.mastered === true, rev: Number(r.rev) || 0, updated_at: typeof r.updated_at === 'string' ? r.updated_at : null };
+    return { season: r.season, spirit: r.spirit, variant: r.variant, owned: r.owned === true, mastered: r.mastered === true, wished: r.wished === true, rev: Number(r.rev) || 0, updated_at: typeof r.updated_at === 'string' ? r.updated_at : null };
   }
   function cleanRows(list) { return (Array.isArray(list) ? list : []).map(cleanRow).filter(Boolean); }
   function toSession(s) {
@@ -74,6 +75,7 @@
 
   var supabase = {
     name: 'supabase', synthetic: false,
+    get features() { return { wishlist: cfg.wishlist === true }; },   // sin migración 004 el servidor no conoce «wished»: la interfaz oculta la lista de deseos
     get enabled() { return cfg.enabled === true && !!client(); },
     session: function () {
       var c = client(); if (!c) return Promise.reject(fail('server', 'sin cliente de cuenta'));
@@ -96,6 +98,8 @@
     },
     save: function (changes, device, expectedUser) {
       var c = client(); if (!c) return Promise.reject(fail('server', 'sin cliente de cuenta'));
+      var wl = cfg.wishlist === true;
+      changes = changes.map(function (c) { if (wl) return c; var o = Object.assign({}, c); delete o.wished; return o; });   // servidor anterior a 004: no se envía «wished»
       var batches = [], i; for (i = 0; i < changes.length; i += BATCH) batches.push(changes.slice(i, i + BATCH));
       var applied = [], conflicts = [], serverTime = null, expectedSession;
       var initial = saveSession(c, expectedUser).then(function (id) { expectedSession = id; });

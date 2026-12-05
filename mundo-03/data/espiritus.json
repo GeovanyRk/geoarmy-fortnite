@@ -1,14 +1,11 @@
 {
-  "schema": 1,
+  "schema": 3,
   "updated": "2026-12-04",
-  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Hoy solo existe Infinite S1, sin espíritus publicados: no se inventan personajes, cantidades ni variantes. Al conocerse: declarar las variantes reales en «variants», añadir los espíritus en «spirits» y poner «status» en «available». El selector de temporadas solo aparece si hay 2 o más temporadas.",
-
+  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Hoy solo existe Infinite S1, sin espíritus publicados: no se inventan personajes, cantidades ni variantes. Al conocerse: declarar las variantes reales en «variants», añadir los espíritus en «spirits» y poner «status» en «available». El selector de temporadas solo aparece si hay 2 o más temporadas. Schema 3 añade, de forma opcional, «generations» (raíz), «generation» por espíritu/variante y «calendar» por temporada (lanzamientos y regresos con fecha y fuente oficial). Epic no ha publicado aún los espíritus de Infinite, sus fechas ni ubicaciones: no se declara nada hasta confirmarlo.",
   "legal": {
     "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic."
   },
-
   "variants": [],
-
   "seasons": [
     {
       "id": "infinite-s1",

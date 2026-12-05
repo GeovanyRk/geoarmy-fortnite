@@ -3,7 +3,7 @@
    los nombres y el porcentaje de progreso. Reglas:
    · Usa ÚNICAMENTE el progreso GUARDADO (nunca el borrador con cambios sin guardar).
    · No incluye identificadores privados: ni id de cuenta, ni nombre de usuario, ni correo, ni dispositivo. Solo datos del catálogo y los conteos.
-   · Tres listas: colección completa · los que faltan por conseguir · los que ya tengo pero falta dominar.
+   · Cuatro listas: colección completa · los que faltan por conseguir · los que ya tengo pero falta dominar · mi LISTA DE DESEOS (solo si el guardado de deseos está activo).
    Todo texto de la interfaz se inserta con textContent (DOM seguro). */
 (function () {
   'use strict';
@@ -49,17 +49,20 @@
     // cabecera: logo + títulos
     if (d.logo) { c.save(); rr(c, PAD, 44, 96, 96, 20); c.clip(); c.drawImage(d.logo, PAD, 44, 96, 96); c.restore(); }
     c.textBaseline = 'alphabetic'; c.fillStyle = '#17e0c4'; c.font = '700 22px Orbitron, Inter, sans-serif'; c.fillText('GEO ARMY', PAD + 120, 76);
-    c.fillStyle = '#fff'; c.font = '800 44px Inter, system-ui, sans-serif'; c.fillText('Colección de Espíritus', PAD + 120, 124);
+    c.fillStyle = '#fff'; c.font = '800 44px Inter, system-ui, sans-serif'; c.fillText(d.mode === 'wished' ? 'Lista de deseos de Espíritus' : 'Colección de Espíritus', PAD + 120, 124);
     c.fillStyle = '#a8f5ea'; c.font = '600 24px Inter, system-ui, sans-serif'; c.fillText(d.season.label + ' · ' + d.modeLabel, PAD + 120, 160);
     // progreso
     var s = d.summary, bx = PAD, by = 188, bw = W - 2 * PAD;
-    c.fillStyle = '#fff'; c.font = '800 30px Inter, system-ui, sans-serif'; c.fillText(s.owned + ' / ' + s.total + ' conseguidos · ' + s.ownedPct, bx, by + 30);
-    c.fillStyle = '#ffc83d'; c.font = '700 22px Inter, system-ui, sans-serif'; var t2 = s.mastered + ' / ' + s.total + ' dominados · ' + s.masteredPct; c.textAlign = 'right'; c.fillText(t2, W - PAD, by + 30); c.textAlign = 'left';
+    var wishMode = d.mode === 'wished';
+    c.fillStyle = '#fff'; c.font = '800 30px Inter, system-ui, sans-serif';
+    c.fillText(wishMode ? s.wished + (s.wished === 1 ? ' espíritu que quiero conseguir' : ' espíritus que quiero conseguir') : s.owned + ' / ' + s.total + ' conseguidos · ' + s.ownedPct, bx, by + 30);
+    c.fillStyle = wishMode ? '#a8f5ea' : '#ffc83d'; c.font = '700 22px Inter, system-ui, sans-serif';
+    var t2 = wishMode ? 'Colección: ' + s.owned + ' / ' + s.total + ' · ' + s.ownedPct : s.mastered + ' / ' + s.total + ' dominados · ' + s.masteredPct; c.textAlign = 'right'; c.fillText(t2, W - PAD, by + 30); c.textAlign = 'left';
     rr(c, bx, by + 42, bw, 12, 6); c.fillStyle = 'rgba(147,166,198,.25)'; c.fill();
     if (s.total && s.owned) { var f = c.createLinearGradient(bx, 0, bx + bw, 0); f.addColorStop(0, '#12c8ae'); f.addColorStop(1, '#5cf2dd'); rr(c, bx, by + 42, Math.max(12, bw * s.owned / s.total), 12, 6); c.fillStyle = f; c.fill(); }
     // cuadrícula
     var y0 = headH;
-    if (!n) { c.fillStyle = '#93a6c6'; c.font = '600 26px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('No hay espíritus en esta lista.', W / 2, y0 + 70); c.textAlign = 'left'; }
+    if (!n) { c.fillStyle = '#93a6c6'; c.font = '600 26px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(d.mode === 'wished' ? 'Tu lista de deseos está vacía.' : 'No hay espíritus en esta lista.', W / 2, y0 + 70); c.textAlign = 'left'; }
     items.forEach(function (it, k) {
       var col = k % cols, row = Math.floor(k / cols), x = gx + col * (cw + gap), y = y0 + row * (ch + gap);
       if (y + ch > H - footH + 10) return;
@@ -72,6 +75,15 @@
       else { c.fillStyle = '#0b1226'; c.fillRect(x, y, cw, artH); c.fillStyle = '#4b5d82'; c.font = '700 ' + Math.round(cw * .28) + 'px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('?', x + cw / 2, y + artH * .62); c.textAlign = 'left'; }
       c.restore();
       if (!small && it.variantLabel) { c.font = '700 13px Inter, sans-serif'; var tw = c.measureText(it.variantLabel.toUpperCase()).width + 18; rr(c, x + 8, y + 8, tw, 24, 12); c.fillStyle = 'rgba(2,6,16,.78)'; c.fill(); c.fillStyle = '#fff'; c.fillText(it.variantLabel.toUpperCase(), x + 17, y + 25); }
+      if (!small && (it.availability === 'upcoming' || it.availability === 'retired')) {     // solo los indicadores oficiales que importan al compartir
+        var al = E.availabilityLabel(it.availability); c.font = '700 13px Inter, sans-serif'; var aw = c.measureText(al).width + 18;
+        rr(c, x + 8, y + artH - 30, aw, 24, 12); c.fillStyle = it.availability === 'upcoming' ? 'rgba(23,224,196,.92)' : 'rgba(255,200,61,.92)'; c.fill(); c.fillStyle = '#04100e'; c.fillText(al, x + 17, y + artH - 13);
+      }
+      if (d.mode === 'wished' && E.isWished(d.saved, d.season.id, it.id)) {
+        var ws = small ? 22 : 30, wx = x + cw - ws - 8, wy = y + 8; c.beginPath(); c.arc(wx + ws / 2, wy + ws / 2, ws / 2, 0, 6.2832); c.fillStyle = '#ff7ac8'; c.fill();
+        c.strokeStyle = '#2a0a1d'; c.lineWidth = small ? 2 : 2.6; c.lineJoin = 'round'; c.beginPath();
+        var sx = wx + ws / 2, sy = wy + ws / 2, SR = ws * .3, sr = SR * .45; for (var q = 0; q < 10; q++) { var rd = q % 2 ? sr : SR, an = -Math.PI / 2 + q * Math.PI / 5; c[q ? 'lineTo' : 'moveTo'](sx + Math.cos(an) * rd, sy + Math.sin(an) * rd); } c.closePath(); c.stroke();
+      } else
       if (m || o) { var bs = small ? 22 : 30, bxx = x + cw - bs - 8, byy = y + 8; c.beginPath(); c.arc(bxx + bs / 2, byy + bs / 2, bs / 2, 0, 6.2832); c.fillStyle = m ? '#ffc83d' : '#17e0c4'; c.fill();
         c.strokeStyle = '#04100e'; c.lineWidth = small ? 2.4 : 3.2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
         if (m) { var cx = bxx + bs / 2, cy = byy + bs / 2, R = bs * .3, r2 = R * .45; for (var i = 0; i < 10; i++) { var rad = i % 2 ? r2 : R, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } c.closePath(); c.fillStyle = '#04100e'; c.fill(); }
@@ -93,6 +105,7 @@
   /* ---------- panel ---------- */
   function modeInfo(id) { return E.SHARE_MODES.filter(function (m) { return m.id === id; })[0]; }
   function caption(season, mode, sum, n) {
+    if (mode === 'wished') return 'Mi lista de deseos de Espíritus de ' + season.label + ' en GEO ARMY: ' + n + (n === 1 ? ' espíritu' : ' espíritus') + ' por conseguir.';
     if (mode === 'missing') return 'Me faltan ' + n + ' espíritus de ' + season.label + ' en GEO ARMY. Llevo ' + sum.owned + '/' + sum.total + ' (' + sum.ownedPct + ').';
     if (mode === 'unmastered') return 'Me faltan por dominar ' + n + ' espíritus de ' + season.label + ' en GEO ARMY. Dominados: ' + sum.mastered + '/' + sum.total + ' (' + sum.masteredPct + ').';
     return 'Mi colección de Espíritus de ' + season.label + ' en GEO ARMY: ' + sum.owned + '/' + sum.total + ' (' + sum.ownedPct + '), ' + sum.mastered + ' dominados.';
@@ -139,7 +152,7 @@
 
   function build(sn) {
     var season = sn.catalog.seasons.filter(function (s) { return s.id === sn.seasonId; })[0];
-    var radios = E.SHARE_MODES.map(function (m) {
+    var radios = E.SHARE_MODES.filter(function (m) { return m.id !== 'wished' || api().wishlistEnabled(); }).map(function (m) {
       var id = 'm3fShMode-' + m.id, input = el('input', { type: 'radio', name: 'm3fShMode', id: id, value: m.id, checked: m.id === st.mode ? true : false });
       input.addEventListener('change', function () { st.mode = m.id; generate(); });
       return el('label', { class: 'm3f-sh-opt', for: id }, input, el('span', { class: 'm3f-sh-optbody' }, el('strong', { text: m.label }), el('span', { class: 'm3f-dim', text: m.hint })));
@@ -150,7 +163,7 @@
       el('button', { type: 'button', class: 'm3f-fx-close', 'aria-label': 'Cerrar', onclick: function () { close(); } }, icon('x')),
       el('div', { class: 'm3f-sh-side' },
         el('p', { class: 'm3f-fx-kicker', text: season.label }),
-        el('h2', { class: 'm3f-fx-title', id: 'm3fShTitle', text: 'Compartir colección' }),
+        el('h2', { class: 'm3f-fx-title', id: 'm3fShTitle', text: st.mode === 'wished' ? 'Compartir lista de deseos' : 'Compartir colección' }),
         el('p', { class: 'm3f-dim m3f-sh-note', text: 'La imagen se crea en tu navegador con tu progreso GUARDADO' + (sn.dirty ? ' (tus cambios sin guardar no aparecen)' : '') + '. No incluye tu nombre, tu cuenta ni ningún identificador.' }),
         el('fieldset', { class: 'm3f-sh-modes' }, el('legend', { class: 'm3f-sr', text: 'Qué compartir' }), radios),
         el('div', { class: 'm3f-sh-actions' },
@@ -166,8 +179,10 @@
       el('div', { class: 'm3f-sh-preview', 'aria-live': 'off' }));
   }
 
-  function open(opener) {
+  /** open(opener, mode?) — `mode` ('all'|'missing'|'unmastered'|'wished') preselecciona la lista; 'wished' solo si el guardado de deseos está activo. */
+  function open(opener, mode) {
     var sn = snap(), A = api(); if (!sn || !sn.ready || st.root) return false;
+    st.mode = modeInfo(mode) && (mode !== 'wished' || A.wishlistEnabled()) ? mode : (st.mode === 'wished' && !A.wishlistEnabled() ? 'all' : st.mode);
     st.opener = opener || document.activeElement;
     var root = el('div', { class: 'm3f-fx', id: 'm3fEsShare' }, el('div', { class: 'm3f-fx-back', onclick: function () { close(); } }), build(sn));
     document.body.appendChild(root); st.root = root; document.documentElement.classList.add('m3f-fx-lock');

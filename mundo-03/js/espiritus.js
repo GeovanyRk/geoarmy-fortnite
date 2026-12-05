@@ -19,7 +19,7 @@
   UI.ICONS.undo = '<path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h8.5a5.5 5.5 0 0 1 0 11"/>';
 
   var $ = function (id) { return document.getElementById(id); };
-  var S = { catalog: null, saved: null, draft: null, seasonId: null, q: '', variant: 'all', spirit: 'all', status: 'all', sort: 'catalog', view: 'grid',
+  var S = { catalog: null, saved: null, draft: null, seasonId: null, q: '', variant: 'all', spirit: 'all', status: 'all', generation: 'all', availability: 'all', sort: 'catalog', view: 'grid',
     confirmReset: false, savedNote: '',
     adapter: null, session: null, owner: null, revs: {}, orphans: 0,
     loaded: false, loading: false, loadError: null, saving: false, saveError: null, keptDraft: false, lastRefresh: 0 };
@@ -38,6 +38,8 @@
   function signedIn() { return !!S.session && S.session.state === 'signed-in'; }
   function hasItems() { return !!S.catalog && S.catalog.seasons.some(function (x) { return x.items.length > 0; }); }
   function canEdit() { return signedIn() && S.loaded && !S.saving; }
+  /* La lista de deseos solo existe si el servidor la soporta (migración 004 aplicada): sin ella no hay botones, filtro ni modo de compartir. */
+  function wishlistEnabled() { return !!(S.adapter && S.adapter.features && S.adapter.features.wishlist); }
   var ERR_TEXT = {
     network: 'No se pudo conectar con tu cuenta. Tus marcas siguen aquí, sin guardar: comprueba tu conexión y vuelve a pulsar «Guardar progreso».',
     auth: 'Tu sesión terminó. Inicia sesión de nuevo para guardar: tus marcas pendientes se conservan en esta página.',
@@ -124,7 +126,7 @@
   }
   function selectSeason(id, fromUser) {
     if (!S.catalog.seasons.some(function (s) { return s.id === id; })) id = S.catalog.seasons[0].id;
-    S.seasonId = id; S.q = ''; S.variant = 'all'; S.spirit = 'all'; S.status = 'all'; S.sort = 'catalog'; S.confirmReset = false;
+    S.seasonId = id; S.q = ''; S.variant = 'all'; S.spirit = 'all'; S.status = 'all'; S.generation = 'all'; S.availability = 'all'; S.sort = 'catalog'; S.confirmReset = false;
     try { if (fromUser && window.history && history.replaceState) history.replaceState(null, '', '#' + id); } catch (e) { /* sin historial: no pasa nada */ }
     renderSeasons(); setupTools(); render();
     if (fromUser) announce(season().label + (season().status === 'coming_soon' ? ': próximamente.' : ': ' + season().items.length + ' espíritus.'));
@@ -153,7 +155,8 @@
     fill(host, el('div', { class: 'm3f-kpis m3f-es-kpis' },
       statCard('Colección', E.formatPct(st.owned, st.total), st.owned + ' de ' + st.total + ' conseguidos', pctO, true),
       statCard('Conseguidos', st.owned + ' / ' + st.total, st.total - st.owned + ' por conseguir', pctO),
-      statCard('Dominados', st.mastered + ' / ' + st.total, E.formatPct(st.mastered, st.total) + ' de la colección', pctM)),
+      statCard('Dominados', st.mastered + ' / ' + st.total, E.formatPct(st.mastered, st.total) + ' de la colección', pctM),
+      wishlistEnabled() ? statCard('Lista de deseos', String(st.wished), st.wished === 1 ? 'espíritu por conseguir' : 'espíritus por conseguir', st.total ? st.wished / st.total * 100 : 0) : null),
       el('h2', { class: 'm3f-hs-sub', text: 'Por variante' }), variants);
     host.hidden = false;
   }
@@ -187,7 +190,9 @@
         el('button', { type: 'button', id: 'm3fEsSaveBtn', class: 'm3f-btn m3f-btn-primary', disabled: !d || !ready ? true : false, onclick: doSave }, icon('save'), el('span', { text: S.saving ? 'Guardando…' : (S.saveError && d ? 'Reintentar guardado' : 'Guardar progreso') })),
         el('button', { type: 'button', id: 'm3fEsDiscard', class: 'm3f-btn m3f-btn-ghost', disabled: !d || S.saving, onclick: doDiscard }, icon('undo'), el('span', { text: 'Descartar cambios' })),
         el('button', { type: 'button', id: 'm3fEsShareBtn', class: 'm3f-btn m3f-btn-ghost', disabled: !ready ? true : false, title: ready ? 'Crea una imagen con tu progreso guardado' : 'Inicia sesión y espera a que cargue tu colección',
-          onclick: function (e) { if (window.GeoArmyEspiritusShare) window.GeoArmyEspiritusShare.open(e.currentTarget); } }, icon('spark'), el('span', { text: 'Compartir colección' })),
+          onclick: function (e) { if (window.GeoArmyEspiritusShare) window.GeoArmyEspiritusShare.open(e.currentTarget, 'all'); } }, icon('spark'), el('span', { text: 'Compartir colección' })),
+        wishlistEnabled() ? el('button', { type: 'button', id: 'm3fEsShareWishBtn', class: 'm3f-btn m3f-btn-ghost', disabled: !ready ? true : false, title: ready ? 'Crea una imagen con tu lista de deseos guardada' : 'Inicia sesión y espera a que cargue tu colección',
+          onclick: function (e) { if (window.GeoArmyEspiritusShare) window.GeoArmyEspiritusShare.open(e.currentTarget, 'wished'); } }, icon('star'), el('span', { text: 'Compartir lista de deseos' })) : null,
         el('button', { type: 'button', id: 'm3fEsResetAsk', class: 'm3f-btn m3f-btn-ghost m3f-es-resetbtn', disabled: !ready ? true : false, onclick: function () { S.confirmReset = true; renderSave(); focusId('m3fEsResetOk'); }, text: 'Reiniciar progreso' })),
       reset));
     host.hidden = false;
@@ -213,7 +218,8 @@
       if (S.saving !== operation) return;
       S.saving = false; finish(res);
       var conflicts = (res.conflicts || []).filter(function (r) {   // un «conflicto» cuyo valor del servidor ya coincide con lo marcado no lo es
-        return E.isOwned(S.draft, r.season && seasonOf(r), itemOf(r)) !== r.owned || E.isMastered(S.draft, seasonOf(r), itemOf(r)) !== r.mastered;
+        var wishDiff = wishlistEnabled() && E.isWished(S.draft, seasonOf(r), itemOf(r)) !== (r.wished === true);
+        return E.isOwned(S.draft, r.season && seasonOf(r), itemOf(r)) !== r.owned || E.isMastered(S.draft, seasonOf(r), itemOf(r)) !== r.mastered || wishDiff;
       });
       if (conflicts.length) {
         S.notice = { tone: 'warn', title: 'Otro dispositivo cambió ' + conflicts.length + (conflicts.length === 1 ? ' espíritu' : ' espíritus'),
@@ -325,14 +331,18 @@
     var s = season(); if (s.status === 'coming_soon') return;
     fillSelect('m3fEsVariant', [{ id: 'all', label: 'Todas' }].concat(S.catalog.variants.filter(function (v) { return s.items.some(function (i) { return i.variant === v.id; }); }).map(function (v) { return { id: v.id, label: v.label }; })), 'all');
     fillSelect('m3fEsSpirit', [{ id: 'all', label: 'Todos' }].concat(s.spirits.map(function (sp) { return { id: sp.id, label: sp.name }; })), 'all');
-    fillSelect('m3fEsStatus', E.STATUSES, 'all');
+    var gens = E.generationsIn(S.catalog, s), av = E.availabilityIn(s);
+    $('m3fEsGenWrap').hidden = !gens.length; $('m3fEsAvailWrap').hidden = !av.length;     // sin datos no se ofrecen filtros vacíos
+    fillSelect('m3fEsGen', [{ id: 'all', label: 'Todas' }].concat(gens.map(function (g) { return { id: g.id, label: g.label }; }), s.items.some(function (i) { return !i.generation; }) && gens.length ? [{ id: 'none', label: 'Sin indicar' }] : []), 'all');
+    fillSelect('m3fEsAvail', [{ id: 'all', label: 'Todas' }].concat(av), 'all');
+    fillSelect('m3fEsStatus', E.STATUSES.filter(function (x) { return x.id !== 'wished' || wishlistEnabled(); }), 'all');
     fillSelect('m3fEsSort', E.SORTS, 'catalog');
     $('m3fEsSearch').value = '';
   }
   function bindTools() {
     var timer;
     $('m3fEsSearch').addEventListener('input', function (e) { S.q = e.target.value; clearTimeout(timer); timer = setTimeout(renderGrid, 90); });
-    [['m3fEsVariant', 'variant'], ['m3fEsSpirit', 'spirit'], ['m3fEsStatus', 'status'], ['m3fEsSort', 'sort']].forEach(function (p) {
+    [['m3fEsVariant', 'variant'], ['m3fEsSpirit', 'spirit'], ['m3fEsGen', 'generation'], ['m3fEsAvail', 'availability'], ['m3fEsStatus', 'status'], ['m3fEsSort', 'sort']].forEach(function (p) {
       $(p[0]).addEventListener('change', function (e) { S[p[1]] = e.target.value; render(); });
     });
     ['Grid', 'List'].forEach(function (k) {
@@ -345,8 +355,8 @@
     });
   }
   function clearFilters() {
-    S.q = ''; S.variant = 'all'; S.spirit = 'all'; S.status = 'all'; $('m3fEsSearch').value = '';
-    $('m3fEsVariant').value = 'all'; $('m3fEsSpirit').value = 'all'; $('m3fEsStatus').value = 'all'; render();
+    S.q = ''; S.variant = 'all'; S.spirit = 'all'; S.status = 'all'; S.generation = 'all'; S.availability = 'all'; $('m3fEsSearch').value = '';
+    $('m3fEsVariant').value = 'all'; $('m3fEsSpirit').value = 'all'; $('m3fEsStatus').value = 'all'; $('m3fEsGen').value = 'all'; $('m3fEsAvail').value = 'all'; render();
   }
 
   /* ---------- tarjetas ---------- */
@@ -365,22 +375,32 @@
     input.addEventListener('change', onToggle);
     return el('label', { class: 'm3f-es-check m3f-es-check--' + kind, for: id }, input, el('span', { class: 'm3f-es-box', 'aria-hidden': 'true' }, icon('check')), el('span', { text: label }));
   }
+  function wishCheck(item, owned, on) {
+    var id = 'es-wished-' + item.id;
+    var input = el('input', { type: 'checkbox', id: id, 'data-id': item.id, 'data-kind': 'wished', checked: on ? true : false, disabled: canEdit() && !owned ? false : true, 'aria-label': 'Deseado: ' + item.name });
+    input.addEventListener('change', onToggle);
+    return el('label', { class: 'm3f-es-check m3f-es-check--wished', for: id, title: owned ? 'Ya lo tienes: no hace falta desearlo' : null }, input, el('span', { class: 'm3f-es-box', 'aria-hidden': 'true' }, icon('star')), el('span', { text: 'Deseado' }));
+  }
   function card(item, spiritStat) {
     var o = E.isOwned(S.draft, S.seasonId, item.id), m = E.isMastered(S.draft, S.seasonId, item.id);
     var vcolor = (S.catalog.variants.filter(function (v) { return v.id === item.variant; })[0] || {}).color;
-    var c = el('article', { class: 'm3f-es-card' + (o ? ' is-owned' : '') + (m ? ' is-mastered' : ''), 'data-item': item.id },
+    var wish = wishlistEnabled() ? E.isWished(S.draft, S.seasonId, item.id) : false;
+    var c = el('article', { class: 'm3f-es-card' + (o ? ' is-owned' : '') + (m ? ' is-mastered' : '') + (wish ? ' is-wished' : ''), 'data-item': item.id },
       el('div', { class: 'm3f-es-art', 'data-open': item.id }, art(item), el('span', { class: 'm3f-es-vtag', text: item.variantLabel }),
-        m ? el('span', { class: 'm3f-es-star' }, icon('star'), el('span', { text: 'Dominado' })) : null),
+        m ? el('span', { class: 'm3f-es-star' }, icon('star'), el('span', { text: 'Dominado' })) : null,
+        item.availability && item.availability !== 'available' ? el('span', { class: 'm3f-es-av m3f-fx-av--' + item.availability, text: E.availabilityLabel(item.availability) }) : null),
       el('div', { class: 'm3f-es-body' },
         el('h3', { class: 'm3f-es-name' }, el('button', { type: 'button', class: 'm3f-es-open', 'data-open': item.id, 'aria-haspopup': 'dialog', 'aria-label': 'Ver ficha de ' + item.name, text: item.name })),
         el('p', { class: 'm3f-es-sub', text: item.spiritName + ' · ' + spiritStat.owned + '/' + spiritStat.total }),
-        el('div', { class: 'm3f-es-checks' }, check(item, 'owned', o), check(item, 'mastered', m))));
+        item.generation ? el('p', { class: 'm3f-es-gen', text: item.info.generationLabel }) : null,
+        el('div', { class: 'm3f-es-checks' }, check(item, 'owned', o), check(item, 'mastered', m), wishlistEnabled() ? wishCheck(item, o, wish) : null)));
     setVar(c, '--vc', vcolor); return c;
   }
   /* Marcar/desmarcar (tarjetas y ficha comparten esta ruta): solo cambia el borrador; se guarda con «Guardar progreso». */
   function applyToggle(id, kind, on) {
     if (!canEdit()) return false;
-    if (kind === 'owned') E.setOwned(S.draft, S.seasonId, id, on); else E.setMastered(S.draft, S.seasonId, id, on);
+    if (kind === 'wished') { if (!wishlistEnabled() || !E.setWished(S.draft, S.seasonId, id, on)) return false; }
+    else if (kind === 'owned') E.setOwned(S.draft, S.seasonId, id, on); else E.setMastered(S.draft, S.seasonId, id, on);
     S.savedNote = ''; S.confirmReset = false; S.saveError = null; S.notice = null;
     renderChips(); renderBanner(); renderStats(); renderSave(); renderGrid();
     return true;
@@ -405,7 +425,7 @@
   function renderGrid() {
     var s = season(), host = $('m3fEsGrid'), state = $('m3fEsState'), count = $('m3fEsCount');
     if (s.status === 'coming_soon') return;
-    var items = E.filterItems(s, S.draft, { q: S.q, variant: S.variant, spirit: S.spirit, status: S.status, sort: S.sort });
+    var items = E.filterItems(s, S.draft, { q: S.q, variant: S.variant, spirit: S.spirit, status: S.status, generation: S.generation, availability: S.availability, sort: S.sort });
     var stats = E.seasonStats(s, S.draft, S.catalog), bySp = {}; stats.bySpirit.forEach(function (x) { bySp[x.id] = x; });
     count.textContent = 'Mostrando ' + items.length + ' de ' + s.items.length + ' espíritus';
     host.className = 'm3f-es-grid' + (S.view === 'list' ? ' is-list' : '');
@@ -423,7 +443,7 @@
 
   /* ---------- estados ---------- */
   function showComing(s) {
-    ['m3fEsStats', 'm3fEsSave', 'm3fEsTools', 'm3fEsGrid'].forEach(function (id) { $(id).hidden = true; });
+    ['m3fEsStats', 'm3fEsSave', 'm3fEsTools', 'm3fEsGrid', 'm3fEsCal'].forEach(function (id) { $(id).hidden = true; });
     fill($('m3fEsGrid'));
     var msg = s.message || ('Próximamente — Nueva colección de ' + s.label);
     fill($('m3fEsState'), el('div', { class: 'm3f-empty m3f-es-coming' }, icon('clock'), el('strong', { text: msg }),
@@ -450,7 +470,26 @@
     renderChips(); renderBanner(); renderCredit();
     if (s.status === 'coming_soon') { showComing(s); return; }
     $('m3fEsTools').hidden = false; fill($('m3fEsState')); $('m3fEsState').className = 'm3f-es-state';
-    renderView(); renderStats(); renderSave(); renderGrid();
+    renderView(); renderStats(); renderSave(); renderCalendar(); renderGrid();
+  }
+  /* ---------- calendario de lanzamientos y regresos (solo con fechas del catálogo; nunca inventadas) ---------- */
+  function renderCalendar() {
+    var host = $('m3fEsCal'), s = season();
+    if (!host) return;
+    if (!s || s.status === 'coming_soon' || !(s.calendar || []).length) { host.hidden = true; fill(host); return; }
+    var view = E.calendarView(s, E.isoToday()), byItem = {}; s.items.forEach(function (i) { byItem[i.id] = i; });
+    function row(c) {
+      var sp = byItem[c.itemIds[0]], label = sp ? sp.spiritName + (c.variant && sp.variantLabel ? ' · ' + sp.variantLabel : '') : c.spiritId;
+      return el('li', { class: 'm3f-cal-row' }, el('time', { class: 'm3f-cal-date', datetime: c.date, text: E.formatDate(c.date) }),
+        el('span', { class: 'm3f-cal-type m3f-cal-type--' + c.type, text: c.typeLabel }),
+        el('button', { type: 'button', class: 'm3f-cal-name m3f-es-open', 'data-open': c.itemIds[0], 'aria-haspopup': 'dialog', text: label }),
+        c.note ? el('span', { class: 'm3f-dim m3f-cal-note', text: c.note }) : null,
+        c.source ? el('a', { class: 'm3f-cal-src', href: c.source, target: '_blank', rel: 'noopener noreferrer', text: 'Fuente oficial' }) : null);
+    }
+    var kids = [el('h2', { class: 'm3f-hs-sub', id: 'm3fEsCalTitle', text: 'Calendario de lanzamientos y regresos' })];
+    kids.push(view.upcoming.length ? el('ul', { class: 'm3f-cal-list' }, view.upcoming.map(row)) : el('p', { class: 'm3f-dim', text: 'No hay próximas fechas confirmadas.' }));
+    if (view.past.length) kids.push(el('details', { class: 'm3f-cal-past' }, el('summary', { text: 'Fechas pasadas (' + view.past.length + ')' }), el('ul', { class: 'm3f-cal-list' }, view.past.map(row))));
+    fill(host, kids); host.hidden = false;
   }
   function renderCredit() {
     var s = season(), c = s && s.imageCredit;
@@ -465,7 +504,9 @@
       'El porcentaje de colección es conseguidos ÷ total de espíritus de la colección.',
       'Tus marcas NO se guardan solas: pulsa «Guardar progreso». Se guardan en tu cuenta de GEO ARMY (hace falta iniciar sesión), aparecen en todos tus dispositivos y se conservan al cerrar sesión. Nadie más puede ver ni cambiar tu colección. No dan recompensas.' + (IS_TEST ? ' En TEST se usa una cuenta sintética y un servidor simulado en este navegador.' : ''),
       'Si guardas desde dos dispositivos a la vez, nada se sobrescribe en silencio: la página te avisa de lo que cambió en el otro y conserva tus marcas pendientes para que las revises.',
-      'Mientras no haya espíritus publicados (hoy, la colección de Infinite S1) se muestra «Próximamente»: no se inventan espíritus, cantidades ni variantes.',
+      'Mientras no haya espíritus publicados (hoy, la colección de Infinite S1) se muestra «Próximamente»: no se inventan espíritus, cantidades, variantes, fechas ni ubicaciones. Todo dato (generación, disponibilidad, habilidad, ubicación, calendario) sale del catálogo y solo aparece si está confirmado.',
+      'Disponibilidad: «Disponible», «Próximamente» o «Retirado temporalmente». El calendario muestra cuándo llega, regresa o se retira un espíritu, siempre con fecha y fuente oficial.',
+      'Lista de deseos: marca «Deseado» en los espíritus que aún no tienes (lo que ya tienes no se puede desear, y al conseguirlo sale de la lista). Se guarda con «Guardar progreso» y puedes compartirla como imagen.',
       'Los espíritus nuevos se añaden desde el catálogo (data/espiritus.json) sin tocar la página. Cuando el catálogo cambia, tu progreso se conserva: las marcas de elementos retirados se guardan igualmente por si vuelven.'
     ];
     fill($('m3fEsRules'), r.map(function (t) { return el('li', { text: t }); }));
@@ -496,6 +537,7 @@
     });
     window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
     $('m3fEsGrid').addEventListener('click', openFromGrid);
+    $('m3fEsCal').addEventListener('click', openFromGrid);
     S.adapter = P && P.pick ? P.pick() : null;
     startSession();
     renderChips(); load();
@@ -503,6 +545,8 @@
   /* API para los módulos de ficha y de compartir (solo lectura de estado + el mismo toggle que usan las tarjetas). */
   window.GeoArmyEspiritusUI = {
     reload: load, state: S, canEdit: canEdit, editHint: editHint, toggle: applyToggle,
+    wishlistEnabled: wishlistEnabled, isWished: function (id) { return wishlistEnabled() && E.isWished(S.draft, S.seasonId, id); },
+    toggleWish: function (id, on) { return applyToggle(id, 'wished', on); },
     visibleItems: function () { return S.visible || []; },
     isOwned: function (id) { return E.isOwned(S.draft, S.seasonId, id); },
     isMastered: function (id) { return E.isMastered(S.draft, S.seasonId, id); },

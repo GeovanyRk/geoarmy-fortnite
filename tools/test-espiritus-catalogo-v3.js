@@ -1,0 +1,107 @@
+'use strict';
+/* Pruebas de la librería del catálogo (schema 3): generaciones, disponibilidad, calendario, lista de deseos, filtros y compatibilidad.
+   Datos 100 % sintéticos de prueba (no son espíritus reales). Uso: node tools/test-espiritus-catalogo-v3.js */
+const assert = require('assert'), path = require('path');
+const E = require(path.join(__dirname, '../mundo-03/js/fortnite-espiritus.js'));
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log('OK  ' + name); };
+const base = () => ({ schema: 3, variants: [{ id: 'base', label: 'Base' }, { id: 'gold', label: 'Gold', prefix: 'Gold ' }],
+  generations: [{ id: 'g1', label: 'Gen 1', current: true }, { id: 'g0', label: 'Gen 0' }],
+  seasons: [{ id: 'infinite-s1', label: 'Infinite S1', status: 'available', imageCredit: { owner: 'x', permission: 'y' },
+    calendar: [{ id: 'c2', type: 'return', date: '2099-02-01', spirit: 'b', source: 'https://example.com/a' }, { id: 'c1', type: 'release', date: '2099-01-01', spirit: 'a', variant: 'gold' }],
+    spirits: [{ id: 'a', name: 'A', generation: 'g1', availability: 'available', variants: [{ variant: 'base', image: 'assets/espiritus/a-base.webp' }, { variant: 'gold', image: 'assets/espiritus/a-gold.webp', availability: 'upcoming' }] },
+      { id: 'b', name: 'B', generation: 'g0', availability: 'retired', variants: [{ variant: 'base', image: 'assets/espiritus/b-base.webp' }] }] }] });
+const v = (c, o) => E.validateCatalog(c, Object.assign({ onlySeasons: ['infinite-s1'], imageExists: () => true }, o));
+
+ok('catálogo schema 3 válido', () => assert.deepStrictEqual(v(base()).errors, []));
+ok('normaliza generaciones, disponibilidad y calendario ordenado', () => {
+  const c = E.normalizeCatalog(base()), s = c.seasons[0];
+  assert.strictEqual(c.schema, 3); assert.deepStrictEqual(c.generations.map(g => g.id), ['g1', 'g0']);
+  assert.strictEqual(s.items[1].availability, 'upcoming');                     // la variante prevalece sobre el espíritu
+  assert.strictEqual(s.items[0].generation, 'g1'); assert.strictEqual(s.items[0].info.generationLabel, 'Gen 1');
+  assert.deepStrictEqual(s.calendar.map(x => x.id), ['c1', 'c2']);
+  assert.deepStrictEqual(s.calendar[0].itemIds, ['a-gold']);                   // con variante: solo esa tarjeta
+  assert.deepStrictEqual(E.itemCalendar(s, s.items[2]).map(x => x.id), ['c2']);
+});
+ok('etiquetas oficiales de disponibilidad', () => assert.deepStrictEqual(E.AVAILABILITY_MAIN.map(E.availabilityLabel), ['Disponible', 'Próximamente', 'Retirado temporalmente']));
+ok('generación no declarada: error en el validador y se omite al normalizar', () => {
+  const c = base(); c.seasons[0].spirits[0].generation = 'nope'; assert.ok(v(c).errors.some(e => /generación/.test(e.msg)));
+  assert.strictEqual(E.normalizeCatalog(c).seasons[0].items[0].generation, null);
+});
+ok('calendario: fecha, espíritu, tipo y fuente obligatorios/válidos', () => {
+  const c = base(); c.seasons[0].calendar.push({ id: 'x', type: 'raro', date: '2099-13-01', spirit: 'zz', source: 'http://mal' });
+  const m = v(c).errors.map(e => e.msg).join('|'); assert.ok(/tipo/.test(m) && /fecha/.test(m) && /espíritu no existe/.test(m) && /https/.test(m));
+  const n2 = E.normalizeCatalog(c); assert.strictEqual(n2.seasons[0].calendar.length, 2);            // las entradas inválidas no se muestran
+});
+ok('calendario sin fuente: aviso (no error); variante inexistente: error', () => {
+  const c = base(); assert.ok(v(c).warnings.some(w => /fuente/.test(w.msg)));
+  c.seasons[0].calendar[0].variant = 'gold'; assert.ok(v(c).errors.some(e => /variante/.test(e.msg)));
+});
+ok('calendarView separa próximas y pasadas', () => {
+  const s = E.normalizeCatalog(base()).seasons[0], w = E.calendarView(s, '2099-01-15');
+  assert.deepStrictEqual([w.upcoming.map(x => x.id), w.past.map(x => x.id)], [['c2'], ['c1']]);
+});
+ok('schema 1 y 2 siguen funcionando', () => {
+  const c = { schema: 1, variants: [{ id: 'base', label: 'Base' }], seasons: [{ id: 'infinite-s1', status: 'available', spirits: [{ id: 'a', name: 'A', variants: [{ variant: 'base' }] }] }] };
+  assert.strictEqual(E.normalizeCatalog(c).schema, 1); assert.deepStrictEqual(v(c, { imageExists: undefined }).errors, []);
+  c.schema = 2; assert.strictEqual(E.normalizeCatalog(c).schema, 2);
+});
+ok('forma canónica: schema 3, idempotente y conserva generaciones/calendario', () => {
+  const k = JSON.stringify(E.canonicalCatalog(base())), o = JSON.parse(k);
+  assert.strictEqual(o.schema, 3); assert.strictEqual(o.generations.length, 2); assert.strictEqual(o.seasons[0].calendar.length, 2);
+  assert.strictEqual(JSON.stringify(E.canonicalCatalog(o)), k);
+});
+ok('ids estables: el calendario y las generaciones no cambian las claves de persistencia', () => {
+  const a = E.catalogKeys(base()), c = base(); c.seasons[0].calendar = []; c.generations = [];
+  assert.deepStrictEqual(Object.keys(E.catalogKeys(c)), Object.keys(a));
+});
+
+/* lista de deseos */
+const cat = E.normalizeCatalog(base()), s = cat.seasons[0], id = (k) => s.items[k].id;
+ok('deseo: solo lo que aún no se tiene', () => {
+  const p = E.emptyProgress(); assert.strictEqual(E.setWished(p, s.id, id(0), true), true); assert.ok(E.isWished(p, s.id, id(0)));
+  E.setOwned(p, s.id, id(1), true); assert.strictEqual(E.setWished(p, s.id, id(1), true), false); assert.ok(!E.isWished(p, s.id, id(1)));
+});
+ok('conseguir o dominar quita el deseo; quitar «conseguido» no lo devuelve', () => {
+  const p = E.emptyProgress(); E.setWished(p, s.id, id(0), true); E.setOwned(p, s.id, id(0), true); assert.ok(!E.isWished(p, s.id, id(0)));
+  E.setOwned(p, s.id, id(0), false); assert.ok(!E.isWished(p, s.id, id(0)));
+  E.setWished(p, s.id, id(2), true); E.setMastered(p, s.id, id(2), true); assert.ok(!E.isWished(p, s.id, id(2)) && E.isOwned(p, s.id, id(2)));
+});
+ok('diffRows incluye wished y base_rev; rowsToProgress lo lee; fila con owned+wished ⇒ gana owned', () => {
+  const saved = E.emptyProgress(), d = E.cloneProgress(saved); E.setWished(d, s.id, id(0), true);
+  const ch = E.diffRows(saved, d, cat, {}); assert.deepStrictEqual(ch, [{ season: s.id, spirit: 'a', variant: 'base', owned: false, mastered: false, wished: true, base_rev: 0 }]);
+  const r = E.rowsToProgress([{ season: s.id, spirit: 'a', variant: 'base', owned: true, mastered: false, wished: true, rev: 1 }, { season: s.id, spirit: 'b', variant: 'base', owned: false, mastered: false, wished: true, rev: 1 }], cat).progress;
+  assert.ok(E.isOwned(r, s.id, id(0)) && !E.isWished(r, s.id, id(0)) && E.isWished(r, s.id, id(2)));
+});
+ok('rebase conserva deseos pendientes y detecta conflicto de deseo', () => {
+  const old = E.emptyProgress(), draft = E.cloneProgress(old), server = E.cloneProgress(old);
+  E.setWished(draft, s.id, id(0), true); E.setOwned(server, s.id, id(0), true);
+  const r = E.rebase(old, draft, server, cat); assert.strictEqual(r.conflicts, 1); assert.ok(E.isWished(r.draft, s.id, id(0)));
+});
+ok('serializeProgress/parseProgress guardan los deseos y descartan ids desconocidos', () => {
+  const p = E.emptyProgress(); E.setWished(p, s.id, id(0), true);
+  const t = E.serializeProgress(p, cat, 'x'), back = E.parseProgress(t, cat).progress; assert.ok(E.isWished(back, s.id, id(0)));
+  assert.ok(!E.isWished(E.parseProgress(JSON.stringify({ schema: 1, seasons: { [s.id]: { wished: ['nope'] } } }), cat).progress, s.id, 'nope'));
+});
+ok('filtros: generación, disponibilidad, deseado y combinados', () => {
+  const p = E.emptyProgress(); E.setWished(p, s.id, id(2), true);
+  const f = o => E.filterItems(s, p, o).map(i => i.id);
+  assert.deepStrictEqual(f({ generation: 'g1' }), ['a-base', 'a-gold']); assert.deepStrictEqual(f({ generation: 'none' }), []);
+  assert.deepStrictEqual(f({ availability: 'upcoming' }), ['a-gold']); assert.deepStrictEqual(f({ availability: 'retired' }), ['b-base']);
+  assert.deepStrictEqual(f({ status: 'wished' }), ['b-base']); assert.deepStrictEqual(f({ status: 'wished', generation: 'g1' }), []);
+  assert.deepStrictEqual(E.generationsIn(cat, s).map(g => g.id), ['g1', 'g0']); assert.deepStrictEqual(E.availabilityIn(s).map(a => a.id), ['available', 'upcoming', 'retired']);
+});
+ok('compartir lista de deseos: solo deseados guardados; resumen con conteo', () => {
+  const p = E.emptyProgress(); E.setWished(p, s.id, id(0), true); E.setWished(p, s.id, id(2), true);
+  assert.deepStrictEqual(E.shareList(s, p, 'wished').map(i => i.id), ['a-base', 'b-base']); assert.strictEqual(E.shareSummary(s, p).wished, 2);
+  assert.ok(E.SHARE_MODES.some(m => m.id === 'wished'));
+});
+ok('ficha: generación, ubicación, habilidad y obtención solo si existen', () => {
+  const c = base(); Object.assign(c.seasons[0].spirits[0], { location: 'Lugar de prueba', ability: { name: 'H', text: 'T' }, obtain: 'O' });
+  const f = E.itemFacts(E.normalizeCatalog(c).seasons[0].items[0]).map(x => x.key); assert.deepStrictEqual(f, ['variant', 'generation', 'ability', 'obtain', 'location', 'availability']);
+  assert.deepStrictEqual(E.itemFacts(E.normalizeCatalog(base()).seasons[0].items[2]).map(x => x.key), ['variant', 'generation', 'availability']);
+});
+ok('catálogo real: sin espíritus, sin generaciones ni calendario inventados', () => {
+  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real);
+  assert.strictEqual(c.generations.length, 0); assert.strictEqual(c.seasons[0].items.length, 0); assert.strictEqual(c.seasons[0].calendar.length, 0); assert.strictEqual(c.seasons[0].status, 'coming_soon');
+});
+console.log('\nTOTAL ' + n);

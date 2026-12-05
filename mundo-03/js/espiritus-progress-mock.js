@@ -23,7 +23,7 @@
   function fault() { try { return JSON.parse(ls('get', FAULT_KEY)) || { mode: 'none' }; } catch (e) { return { mode: 'none' }; } }
   function later(fn) { return new Promise(function (res, rej) { setTimeout(function () { try { res(fn()); } catch (e) { rej(e); } }, fault().mode === 'slow' ? 1800 : LATENCY); }); }
   function key(r) { return r.season + '|' + r.spirit + '|' + r.variant; }
-  function pub(r) { return { season: r.season, spirit: r.spirit, variant: r.variant, owned: r.owned, mastered: r.mastered, rev: r.rev, updated_at: r.updated_at }; }
+  function pub(r) { return { season: r.season, spirit: r.spirit, variant: r.variant, owned: r.owned, mastered: r.mastered, wished: r.wished === true, rev: r.rev, updated_at: r.updated_at }; }
   function guard() {                                   // fallos inyectados desde el simulador + sesión obligatoria
     var f = fault().mode;
     if (f === 'offline') throw fail('network', 'sin conexión (simulada)');
@@ -41,7 +41,7 @@
   });
 
   var mock = {
-    name: 'mock', synthetic: true, users: USERS,
+    name: 'mock', synthetic: true, features: { wishlist: true }, users: USERS,
     session: function () { return later(function () { var f = fault().mode; if (f === 'offline') throw fail('network', 'sin conexión (simulada)'); return sessionNow(); }); },
     onSession: function (cb) { listeners.session.push(cb); return function () { listeners.session = listeners.session.filter(function (x) { return x !== cb; }); }; },
     onRemote: function (cb) { listeners.remote.push(cb); return function () { listeners.remote = listeners.remote.filter(function (x) { return x !== cb; }); }; },
@@ -66,22 +66,23 @@
         var list = changes.slice().sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
         list.forEach(function (c) {
           if (!c || typeof c !== 'object' || typeof c.season !== 'string' || typeof c.spirit !== 'string' || typeof c.variant !== 'string' ||
-              typeof c.owned !== 'boolean' || typeof c.mastered !== 'boolean' || typeof c.base_rev !== 'number' || !isFinite(c.base_rev) || Math.floor(c.base_rev) !== c.base_rev || c.base_rev < 0) throw fail('invalid', 'invalid_change');
+              typeof c.owned !== 'boolean' || typeof c.mastered !== 'boolean' || (('wished' in c) && typeof c.wished !== 'boolean') || typeof c.base_rev !== 'number' || !isFinite(c.base_rev) || Math.floor(c.base_rev) !== c.base_rev || c.base_rev < 0) throw fail('invalid', 'invalid_change');
           if (!ID_RE.test(c.season) || !ID_RE.test(c.spirit) || !ID_RE.test(c.variant)) throw fail('invalid', 'invalid_id');
         });
         var existing = Object.keys(rows).length;
         list.forEach(function (c) {
           var k = key(c), r = rows[k], owned = c.owned || c.mastered, mastered = c.mastered;
+          var wish = function (base) { return (('wished' in c) ? c.wished : base) && !owned; };   // lo conseguido nunca está en deseos; sin «wished» se conserva el del servidor
           if (!r) {
-            if (c.base_rev !== 0) { conflicts.push({ season: c.season, spirit: c.spirit, variant: c.variant, owned: false, mastered: false, rev: 0, updated_at: null }); return; }
+            if (c.base_rev !== 0) { conflicts.push({ season: c.season, spirit: c.spirit, variant: c.variant, owned: false, mastered: false, wished: false, rev: 0, updated_at: null }); return; }
             if (existing + newRows >= MAX_ROWS) throw fail('limit', 'collection_limit');
-            rows[k] = { season: c.season, spirit: c.spirit, variant: c.variant, owned: owned, mastered: mastered, rev: 1, updated_at: now, device: device || null };
-            newRows++; d.log.push({ u: s.userId, k: k, o: null, n: [owned, mastered], at: now, dev: device || null }); applied.push(pub(rows[k]));
-          } else if (r.owned === owned && r.mastered === mastered) {
+            rows[k] = { season: c.season, spirit: c.spirit, variant: c.variant, owned: owned, mastered: mastered, wished: wish(false), rev: 1, updated_at: now, device: device || null };
+            newRows++; d.log.push({ u: s.userId, k: k, o: null, n: [owned, mastered, wish(false)], at: now, dev: device || null }); applied.push(pub(rows[k]));
+          } else if (r.owned === owned && r.mastered === mastered && (r.wished === true) === wish(r.wished === true)) {
             applied.push(pub(r));                               // reintento idempotente / mismo cambio desde otro dispositivo
           } else if (r.rev === c.base_rev) {
-            d.log.push({ u: s.userId, k: k, o: [r.owned, r.mastered], n: [owned, mastered], at: now, dev: device || null });
-            r.owned = owned; r.mastered = mastered; r.rev += 1; r.updated_at = now; r.device = device || null; applied.push(pub(r));
+            d.log.push({ u: s.userId, k: k, o: [r.owned, r.mastered, r.wished === true], n: [owned, mastered, wish(r.wished === true)], at: now, dev: device || null });
+            r.wished = wish(r.wished === true); r.owned = owned; r.mastered = mastered; r.rev += 1; r.updated_at = now; r.device = device || null; applied.push(pub(r));
           } else conflicts.push(pub(r));
         });
         writeServer(d); emitRemote();

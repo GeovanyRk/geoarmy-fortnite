@@ -34,6 +34,24 @@
     input.addEventListener('change', function () { api().toggle(item.id, kind, input.checked); render(); var n = document.getElementById(id); if (n) n.focus(); });
     return el('label', { class: 'm3f-es-check m3f-es-check--' + kind, for: id }, input, el('span', { class: 'm3f-es-box', 'aria-hidden': 'true' }, icon('check')), el('span', { text: label }));
   }
+  function wishBtn(item, o) {
+    var A = api(), on = A.isWished(item.id);
+    var b = el('button', { type: 'button', id: 'fx-wish-' + item.id, class: 'm3f-btn m3f-btn-ghost m3f-es-wish m3f-fx-wish' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false',
+      disabled: !A.canEdit() || o ? true : false,
+      title: o ? 'Ya lo tienes: no hace falta desearlo' : (on ? 'Quitar de mi lista de deseos' : 'Añadir a mi lista de deseos') }, icon('star'),
+      el('span', { text: on ? 'En mi lista de deseos' : 'Añadir a deseos' }));
+    b.addEventListener('click', function () { A.toggleWish(item.id, !on); render(); var n = document.getElementById('fx-wish-' + item.id); if (n) n.focus(); });
+    return b;
+  }
+  function calendarBlock(item, s) {
+    var list = E.itemCalendar(s, item); if (!list.length) return null;
+    return el('div', { class: 'm3f-fx-cal' }, el('h3', { class: 'm3f-hs-sub', text: 'Calendario' }),
+      el('ul', { class: 'm3f-fx-callist' }, list.map(function (c) {
+        return el('li', {}, el('span', { class: 'm3f-cal-type m3f-cal-type--' + c.type, text: c.typeLabel }), el('time', { datetime: c.date, text: E.formatDate(c.date) }),
+          c.note ? el('span', { class: 'm3f-dim', text: c.note }) : null,
+          c.source ? el('a', { href: c.source, target: '_blank', rel: 'noopener noreferrer', class: 'm3f-cal-src', text: 'Fuente' }) : null);
+      })));
+  }
   function neighbours(item) {
     var list = api().visibleItems(), n = list.map(function (i) { return i.id; }), k = n.indexOf(item.id);
     return { prev: k > 0 ? list[k - 1] : null, next: k >= 0 && k < list.length - 1 ? list[k + 1] : null, pos: k >= 0 ? (k + 1) + ' de ' + list.length : '' };
@@ -56,7 +74,8 @@
       el('h2', { class: 'm3f-fx-title', id: 'm3fFxTitle', text: item.name }),
       dl,
       facts.length <= 1 ? el('p', { class: 'm3f-dim m3f-fx-empty', text: 'El catálogo aún no trae más datos de este espíritu.' }) : null,
-      el('div', { class: 'm3f-es-checks m3f-fx-checks' }, check(item, 'owned', o, can), check(item, 'mastered', m, can)),
+      calendarBlock(item, s),
+      el('div', { class: 'm3f-es-checks m3f-fx-checks' }, check(item, 'owned', o, can), check(item, 'mastered', m, can), A.wishlistEnabled() ? wishBtn(item, o) : null),
       can ? null : el('p', { class: 'm3f-dim m3f-fx-hint', text: A.editHint() }),
       el('div', { class: 'm3f-fx-nav' },
         el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', disabled: nb.prev ? false : true, onclick: function () { go(nb.prev); } }, icon('up'), el('span', { text: 'Anterior' })),

@@ -12,6 +12,19 @@ psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB" -f test/01_tests.sql
 bash test/02_concurrency.sh "$DB"
 # Paridad del adaptador simulado del navegador con el SQL real (semilla fija, base desechable propia)
 node test/03_parity.js 7 150
+node test/03_parity.js 11 250 wishlist
+# Lista de deseos (004): base propia con 001 + 004; las pruebas reutilizan los asistentes de 01_tests.sql
+DB4="${DB}_w"
+createdb "$DB4"
+trap 'dropdb --if-exists "$DB"; dropdb --if-exists "$DB4"' EXIT
+psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f test/00_supabase_stub.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 001_espiritus_progreso.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 003_espiritus_retencion.sql 2>/dev/null || true
+psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 004_espiritus_deseos.sql
+(sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/05_wishlist.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB4"
+# Reversión de 004 y de 001
+psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 004_espiritus_deseos.rollback.sql
+psql -q -t -A -d "$DB4" -c "select case when not exists (select 1 from information_schema.columns where table_name='spirit_collection_items' and column_name='wished') and to_regprocedure('public.spirit_collection_get()') is not null then 'reversión 004 OK' else 'REVERSIÓN 004 INCOMPLETA' end"
 # Reversión limpia
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f 001_espiritus_progreso.rollback.sql
 psql -q -t -A -d "$DB" -c "select case when to_regclass('public.spirit_collection_items') is null and to_regclass('public.spirit_collection_log') is null and not exists (select 1 from pg_proc where proname like 'spirit_collection%') then 'reversión OK' else 'REVERSIÓN INCOMPLETA' end"

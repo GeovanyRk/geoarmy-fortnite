@@ -76,6 +76,9 @@
         <!-- Guardado manual del progreso -->
         <section id="m3fEsSave" class="m3f-es-save" aria-label="Guardar progreso" hidden></section>
 
+        <!-- Calendario de lanzamientos y regresos (solo si el catálogo trae fechas confirmadas) -->
+        <section id="m3fEsCal" class="m3f-card m3f-es-cal" aria-labelledby="m3fEsCalTitle" hidden></section>
+
         <!-- Buscador y filtros -->
         <section id="m3fEsTools" class="m3f-card m3f-es-tools" aria-label="Buscar y filtrar espíritus" hidden>
           <div class="m3f-es-tools-row">
@@ -85,6 +88,10 @@
               <select id="m3fEsVariant" class="m3f-input m3f-select"></select></label>
             <label class="m3f-rk-field" for="m3fEsSpirit"><span class="m3f-label">Espíritu</span>
               <select id="m3fEsSpirit" class="m3f-input m3f-select"></select></label>
+            <label class="m3f-rk-field" for="m3fEsGen" id="m3fEsGenWrap" hidden><span class="m3f-label">Generación</span>
+              <select id="m3fEsGen" class="m3f-input m3f-select"></select></label>
+            <label class="m3f-rk-field" for="m3fEsAvail" id="m3fEsAvailWrap" hidden><span class="m3f-label">Disponibilidad</span>
+              <select id="m3fEsAvail" class="m3f-input m3f-select"></select></label>
             <label class="m3f-rk-field" for="m3fEsStatus"><span class="m3f-label">Estado</span>
               <select id="m3fEsStatus" class="m3f-input m3f-select"></select></label>
             <label class="m3f-rk-field" for="m3fEsSort"><span class="m3f-label">Ordenar por</span>

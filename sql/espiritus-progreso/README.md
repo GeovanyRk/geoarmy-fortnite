@@ -7,6 +7,9 @@ Validada en un Supabase TEST local independiente. Para producción se requiere a
 | `001_espiritus_progreso.sql` | Tablas, RLS, RPC y función de purga |
 | `002_espiritus_catalogo.sql` | Lista de escritura generada desde el catálogo de la página |
 | `003_espiritus_retencion.sql` | Tarea de `pg_cron` diaria a las 04:25 según `cron.timezone`, UTC por defecto |
+| `004_espiritus_deseos.sql` | **Lista de deseos** (aditiva sobre 001): columna `wished`, regla «conseguido ⇒ no deseado», historial `old/new_wished`; reemplaza `spirit_collection_get` y `apply_changes` con las mismas firmas. Un cliente que no envía `wished` conserva el valor guardado |
+| `004_espiritus_deseos.rollback.sql` | Restaura las funciones de 001 y elimina las columnas de deseos (se pierden las marcas de deseo: exportarlas antes) |
+| `test/05_wishlist.sql` | 19 pruebas de 004 (se ejecutan en `run-tests.sh` sobre una base con 001+004; incluye 30 guardados/minuto, aislamiento y reversión) |
 | `001_espiritus_progreso.rollback.sql` | Retira la tarea y borra tablas, marcas e historial de Espíritus. Exportar los datos antes de revertir |
 | `test/04_http.mjs` | Supabase Auth real, PostgREST y pruebas de concurrencia, RLS y sesiones |
 | `run-tests.sh` | Pruebas auxiliares en PostgreSQL local desechable con un sustituto mínimo de Auth |

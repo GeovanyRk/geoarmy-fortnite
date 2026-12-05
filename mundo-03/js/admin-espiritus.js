@@ -18,7 +18,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function today() { return new Date().toISOString().slice(0, 10); }
   function blankSeason() { return { id: SEASON_ID, label: 'Infinite S1', status: 'coming_soon', message: 'Próximamente — Nueva colección de Infinite', spirits: [] }; }
-  function blankCatalog() { return { schema: 2, updated: today(), legal: { disclaimer: DEFAULT_DISCLAIMER }, variants: [], seasons: [blankSeason()] }; }
+  function blankCatalog() { return { schema: 3, updated: today(), legal: { disclaimer: DEFAULT_DISCLAIMER }, variants: [], seasons: [blankSeason()] }; }
   function season() {
     var s = (S.raw.seasons || []).filter(function (x) { return x && x.id === SEASON_ID; })[0];
     if (!s) { s = blankSeason(); S.raw.seasons = (S.raw.seasons || []).concat([s]); }
@@ -27,10 +27,11 @@
   }
   function spiritById(id) { return season().spirits.filter(function (x) { return x.id === id; })[0]; }
   function locks() {
-    var L = { items: E.catalogKeys(S.baseline || {}), sp: {}, v: {}, r: {} };
+    var L = { items: E.catalogKeys(S.baseline || {}), sp: {}, v: {}, r: {}, g: {} };
     Object.keys(L.items).forEach(function (k) { L.sp[k.split('|')[1]] = true; });
     ((S.baseline && S.baseline.variants) || []).forEach(function (v) { L.v[v.id] = true; });
     ((S.baseline && S.baseline.rarities) || []).forEach(function (r) { L.r[r.id] = true; });
+    ((S.baseline && S.baseline.generations) || []).forEach(function (g) { L.g[g.id] = true; });
     return L;
   }
   function canon() { return E.canonicalCatalog(S.raw); }
@@ -99,14 +100,18 @@
     var rarityCtl;
     if (rar.length) rarityCtl = selectIn(obj, 'rarity', [{ id: '', label: scope === 'item' ? '(la del espíritu / sin dato)' : '(sin dato)' }].concat(rar));
     else rarityCtl = textIn(obj, 'rarity', { max: 40, ph: 'Sin dato' });
+    var gens = (S.raw.generations || []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: g.id, label: g.label || g.id }; }), genCtl;
+    if (gens.length) genCtl = selectIn(obj, 'generation', [{ id: '', label: scope === 'item' ? '(la del espíritu / sin dato)' : '(sin dato)' }].concat(gens));
+    var avail = E.AVAILABILITY.filter(function (a) { return !a.legacy || obj.availability === a.id; });
     return [
+      gens.length ? field('Generación', genCtl) : field('Generación', el('span', { class: 'm3f-dim', text: 'Aún no hay generaciones.' }), 'Decláralas en «Generaciones y calendario» (solo las que Epic publique).'),
       field('Rareza', rarityCtl, rar.length ? null : 'Declara rarezas en «Variantes, rarezas y temporada» para elegirlas de una lista.'),
       field('Habilidad (nombre)', textIn(ab, 'name', { max: 60, set: setAb('name'), get: function () { return ab.name || ''; } })),
       field('Habilidad (descripción)', textIn(ab, 'text', { max: 500, multi: true, set: setAb('text'), get: function () { return ab.text || ''; } })),
       field('Método de obtención', textIn(obj, 'obtain', { max: 500, multi: true })),
       field('Ubicación (si corresponde)', textIn(obj, 'location', { max: 200 })),
       field('Fecha de incorporación', textIn(obj, 'added', { type: 'date' })),
-      field('Disponibilidad', selectIn(obj, 'availability', [{ id: '', label: '(sin dato)' }].concat(E.AVAILABILITY))),
+      field('Disponibilidad', selectIn(obj, 'availability', [{ id: '', label: '(sin dato)' }].concat(avail))),
       field('Nota de disponibilidad', textIn(obj, 'availabilityNote', { max: 200 }))
     ];
   }
@@ -141,6 +146,7 @@
   }
   function renderEditor() {
     if (S.view === 'catalog') return renderCatalogPanel();
+    if (S.view === 'schedule') return renderSchedulePanel();
     var host = $('admEditor'), sp = S.sel && spiritById(S.sel), L = locks();
     if (!sp) { fill(host, el('div', { class: 'adm-placeholder' }, icon('ghost'), el('strong', { text: 'Selecciona un espíritu o añade uno nuevo' }),
       el('span', { class: 'm3f-dim', text: 'Solo Infinite S1. No se inventan espíritus, cantidades ni variantes: añade únicamente los datos reales.' }))); return; }
@@ -173,12 +179,13 @@
     var old = sp.id; if (old === id) return;
     Object.keys(S.images).forEach(function (p) { /* las imágenes nuevas siguen el id mientras el espíritu no está publicado */
       (sp.variants || []).forEach(function (v) { if (v.image === p && S.images[p] && p.indexOf(IMG_DIR + old + '-') === 0) { var np = IMG_DIR + id + '-' + v.variant + '.' + p.split('.').pop(); S.images[np] = S.images[p]; delete S.images[p]; v.image = np; } }); });
+    (season().calendar || []).forEach(function (c) { if (c.spirit === old) c.spirit = id; });
     sp.id = id; S.sel = id;
   }
   function deleteSpirit(sp, locked) {
     var msg = locked ? '«' + sp.name + '» ya está PUBLICADO. Si lo retiras, los usuarios dejan de verlo (su progreso se conserva en el servidor). ¿Retirarlo del catálogo?' : '¿Eliminar «' + (sp.name || 'este espíritu') + '»?';
     if (!window.confirm(msg)) return;
-    var s = season(); s.spirits = s.spirits.filter(function (x) { return x !== sp; }); S.sel = null; touch(true); renderEditor(); renderList();
+    var s = season(); s.spirits = s.spirits.filter(function (x) { return x !== sp; }); s.calendar = (s.calendar || []).filter(function (c) { return c.spirit !== sp.id; }); S.sel = null; touch(true); renderEditor(); renderList();
   }
   function variantCard(sp, v, k, L) {
     var locked = !!L.items[SEASON_ID + '|' + sp.id + '|' + v.variant], st = imageStatus(v), decl = S.raw.variants || [];
@@ -194,7 +201,7 @@
         el('div', { class: 'adm-var-head' }, field('Variante', sel, locked ? 'Publicada: bloqueada.' : null, 'adm-grow'),
           el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost adm-danger', onclick: function () {
             if (!window.confirm(locked ? 'Esta variante ya está PUBLICADA: al retirarla los usuarios dejan de verla (su progreso se conserva). ¿Retirarla?' : '¿Quitar esta variante?')) return;
-            sp.variants.splice(k, 1); touch(true); renderEditor(); }, text: locked ? 'Retirar…' : 'Quitar' })),
+            var gone = v.variant; sp.variants.splice(k, 1); (season().calendar || []).forEach(function (c) { if (c.spirit === sp.id && c.variant === gone) delete c.variant; }); touch(true); renderEditor(); }, text: locked ? 'Retirar…' : 'Quitar' })),
         el('div', { class: 'adm-imgrow' },
           el('span', { class: 'adm-pill adm-pill--' + st.c, text: st.t }),
           el('label', { class: 'm3f-btn m3f-btn-ghost adm-file', for: (file.id = 'img' + sp.id + k + Math.random().toString(36).slice(2, 6)), text: v.image ? 'Reemplazar imagen' : 'Cargar imagen' }), file,
@@ -267,6 +274,68 @@
     return el('section', { class: 'adm-sec' }, el('h3', { class: 'm3f-hs-sub', text: title }), rows,
       el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', onclick: function () { arr.push({ id: '', label: '' }); touch(true); renderEditor(); }, text: '+ Añadir ' + (key === 'variants' ? 'variante' : 'rareza') }));
   }
+  /* ---------- generaciones y calendario ---------- */
+  var CAL_FIELDS_HELP = 'Solo fechas CONFIRMADAS por Epic, con el enlace oficial. Sin fecha o sin espíritu la entrada no se publica.';
+  function generationsEditor(L) {
+    var arr = S.raw.generations = S.raw.generations || [];
+    var inUse = function (id) { return season().spirits.some(function (sp) { return sp.generation === id || (sp.variants || []).some(function (v) { return v.generation === id; }); }); };
+    var rows = arr.map(function (g, i) {
+      var locked = !!L.g[g.id], used = inUse(g.id);
+      var idIn = el('input', { class: 'm3f-input adm-in', type: 'text', maxlength: '64', readonly: locked ? true : null, 'aria-label': 'id de la generación' }); idIn.value = g.id || '';
+      var err = el('span', { class: 'adm-err', role: 'alert' });
+      idIn.addEventListener('input', function () {
+        var v = idIn.value.trim(), dup = arr.some(function (o, j) { return j !== i && o.id === v; });
+        err.textContent = !E.isValidId(v) ? 'id no válido' : dup ? 'id duplicado' : '';
+        if (err.textContent) return;
+        season().spirits.forEach(function (sp) { if (sp.generation === g.id) sp.generation = v; (sp.variants || []).forEach(function (vv) { if (vv.generation === g.id) vv.generation = v; }); });
+        g.id = v; touch(true);
+      });
+      var cur = el('input', { type: 'checkbox', checked: g.current ? true : null, 'aria-label': 'Generación vigente' });
+      cur.addEventListener('change', function () { if (cur.checked) g.current = true; else delete g.current; touch(); });
+      return el('div', { class: 'adm-listrow' },
+        el('div', { class: 'adm-two adm-grow' }, field('id', idIn, locked ? 'Publicada: bloqueada' : 'Se fija al publicar'), field('Nombre', textIn(g, 'label', { max: 40 }))),
+        field('Nota (opcional)', textIn(g, 'note', { max: 200 })),
+        el('label', { class: 'adm-check' }, cur, el('span', { text: 'Vigente' })), err,
+        el('div', { class: 'adm-actions' },
+          el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', disabled: i === 0 ? true : null, 'aria-label': 'Subir', onclick: function () { arr.splice(i - 1, 0, arr.splice(i, 1)[0]); touch(true); renderEditor(); }, text: '↑' }),
+          el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', disabled: i === arr.length - 1 ? true : null, 'aria-label': 'Bajar', onclick: function () { arr.splice(i + 1, 0, arr.splice(i, 1)[0]); touch(true); renderEditor(); }, text: '↓' }),
+          el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost adm-danger', disabled: used || locked ? true : null, title: used ? 'En uso por algún espíritu' : locked ? 'Publicada: no se puede quitar' : '', onclick: function () { arr.splice(i, 1); touch(true); renderEditor(); }, text: 'Quitar' })));
+    });
+    return el('section', { class: 'adm-sec', id: 'admGenerations' }, el('h3', { class: 'm3f-hs-sub', text: 'Generaciones' }),
+      el('p', { class: 'm3f-dim', text: 'El orden de esta lista es el de la interfaz. No hay generaciones por defecto: declara solo las que Epic publique y asígnalas a cada espíritu o variante.' }), rows,
+      el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', id: 'admAddGen', onclick: function () { arr.push({ id: '', label: '' }); touch(true); renderEditor(); }, text: '+ Añadir generación' }));
+  }
+  function calendarEditor() {
+    var s = season(), arr = s.calendar = s.calendar || [];
+    var rows = arr.map(function (c, i) {
+      var sp = spiritById(c.spirit), vars = sp ? (sp.variants || []).map(function (v) { var d = (S.raw.variants || []).filter(function (x) { return x.id === v.variant; })[0]; return { id: v.variant, label: d ? d.label || d.id : v.variant }; }) : [];
+      var spSel = selectIn(c, 'spirit', [{ id: '', label: '(elige un espíritu)' }].concat(s.spirits.map(function (x) { return { id: x.id, label: x.name || x.id }; })), { onchange: function () { delete c.variant; renderEditor(); } });
+      var idIn = el('input', { class: 'm3f-input adm-in', type: 'text', maxlength: '64', 'aria-label': 'id de la entrada' }); idIn.value = c.id || '';
+      var err = el('span', { class: 'adm-err', role: 'alert' });
+      idIn.addEventListener('input', function () { var v = idIn.value.trim(), dup = arr.some(function (o, j) { return j !== i && o.id === v; }); err.textContent = !E.isValidId(v) ? 'id no válido' : dup ? 'id duplicado' : ''; if (!err.textContent) { c.id = v; touch(); } });
+      return el('div', { class: 'adm-listrow adm-calrow' },
+        el('div', { class: 'adm-two adm-grow' },
+          field('Tipo', selectIn(c, 'type', E.CALENDAR_TYPES.map(function (t) { return { id: t.id, label: t.label }; }))),
+          field('Fecha confirmada', textIn(c, 'date', { type: 'date' })),
+          field('Espíritu', spSel),
+          field('Variante (opcional: todas si se deja vacía)', selectIn(c, 'variant', [{ id: '', label: '(todas las variantes)' }].concat(vars))),
+          field('Nota (opcional)', textIn(c, 'note', { max: 200 })),
+          field('Fuente oficial (https)', textIn(c, 'source', { max: 300, ph: 'https://…' })),
+          field('id', idIn, 'Se genera solo si lo dejas en blanco')), err,
+        el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost adm-danger', onclick: function () { arr.splice(i, 1); touch(true); renderEditor(); }, text: 'Quitar' }));
+    });
+    return el('section', { class: 'adm-sec', id: 'admCalendar' }, el('h3', { class: 'm3f-hs-sub', text: 'Calendario de lanzamientos y regresos' }),
+      el('p', { class: 'm3f-dim', text: CAL_FIELDS_HELP }), rows,
+      el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', id: 'admAddCal', disabled: s.spirits.length ? null : true, title: s.spirits.length ? '' : 'Añade primero algún espíritu', onclick: function () {
+        var taken = {}; arr.forEach(function (c) { taken[c.id] = true; });
+        arr.push({ id: uniqueId('entrada', taken), type: 'release', date: '', spirit: '' }); touch(true); renderEditor(); }, text: '+ Añadir fecha' }));
+  }
+  function renderSchedulePanel() {
+    fill($('admEditor'),
+      el('div', { class: 'adm-ed-head' }, el('h2', { text: 'Generaciones y calendario' })),
+      el('p', { class: 'm3f-dim', text: 'Estos datos salen en la página de Espíritus (filtro por generación, calendario y fichas). Nada se inventa: lo que no declares no aparece.' }),
+      generationsEditor(locks()), calendarEditor());
+  }
   function renderCatalogPanel() {
     var L = locks(), s = season(); s.imageCredit = s.imageCredit || {}; S.raw.legal = S.raw.legal || { disclaimer: DEFAULT_DISCLAIMER };
     fill($('admEditor'),
@@ -290,7 +359,7 @@
   }
 
   /* ---------- validación ---------- */
-  function jump(path) { var m = /spirits\[(\d+)\]/.exec(path); if (m) { var sp = season().spirits[Number(m[1])]; if (sp) { S.sel = sp.id; S.view = 'spirit'; renderList(); renderEditor(); $('admEditor').scrollIntoView({ block: 'start' }); } } else { S.view = 'catalog'; renderEditor(); } }
+  function jump(path) { var m = /spirits\[(\d+)\]/.exec(path); if (m) { var sp = season().spirits[Number(m[1])]; if (sp) { S.sel = sp.id; S.view = 'spirit'; renderList(); renderEditor(); $('admEditor').scrollIntoView({ block: 'start' }); } } else { S.view = /calendar|generations/.test(path) ? 'schedule' : 'catalog'; renderEditor(); } }
   function renderValidation() {
     var res = validate(), df = diff(), items = [];
     res.errors.forEach(function (x) { items.push(['err', x]); }); res.warnings.forEach(function (x) { items.push(['warn', x]); });
@@ -324,7 +393,7 @@
       if (it.image) art.addEventListener('error', function () { if (art.parentNode) art.parentNode.replaceChild(el('span', { class: 'm3f-es-noimg' }, icon('alert'), el('span', { text: 'No se encuentra el archivo' })), art); });
       var c = el('article', { class: 'm3f-es-card' + (o ? ' is-owned' : '') + (m ? ' is-mastered' : ''), 'data-item': it.id },
         el('div', { class: 'm3f-es-art', 'data-open': it.id }, art, el('span', { class: 'm3f-es-vtag', text: it.variantLabel }), m ? el('span', { class: 'm3f-es-star' }, icon('star'), el('span', { text: 'Dominado' })) : null),
-        el('div', { class: 'm3f-es-body' }, el('h3', { class: 'm3f-es-name' }, el('button', { type: 'button', class: 'm3f-es-open', 'data-open': it.id, 'aria-haspopup': 'dialog', 'aria-label': 'Ver ficha de ' + it.name, text: it.name })), el('p', { class: 'm3f-es-sub', text: it.spiritName })));
+        el('div', { class: 'm3f-es-body' }, el('h3', { class: 'm3f-es-name' }, el('button', { type: 'button', class: 'm3f-es-open', 'data-open': it.id, 'aria-haspopup': 'dialog', 'aria-label': 'Ver ficha de ' + it.name, text: it.name })), el('p', { class: 'm3f-es-sub', text: it.spiritName }), it.generation ? el('p', { class: 'm3f-es-gen', text: it.info.generationLabel }) : null, it.availability && it.availability !== 'available' ? el('p', { class: 'm3f-es-gen', text: E.availabilityLabel(it.availability) }) : null));
       if (vc) c.style.setProperty('--vc', vc); grid.appendChild(c);
     });
     fill(host, el('div', { class: 'adm-ed-head' }, el('h2', { text: 'Vista previa de tarjetas' }), el('div', { class: 'm3f-tabs adm-seg', role: 'group', 'aria-label': 'Estado de la vista previa' }, seg)),
@@ -335,12 +404,13 @@
   /* La ficha reutiliza el módulo de la página; aquí recibe una API de SOLO LECTURA (vista previa). */
   function stubUI(cat, s) {
     window.GeoArmyEspiritusUI = { state: { catalog: cat, seasonId: SEASON_ID }, canEdit: function () { return false; }, editHint: function () { return 'Vista previa del administrador: no se puede marcar.'; }, toggle: function () { return false; },
-      visibleItems: function () { return s.items; }, isOwned: function () { return S.pmode !== 'none'; }, isMastered: function () { return S.pmode === 'mastered'; } };
+      visibleItems: function () { return s.items; }, isOwned: function () { return S.pmode !== 'none'; }, isMastered: function () { return S.pmode === 'mastered'; },
+      wishlistEnabled: function () { return false; }, isWished: function () { return false; }, toggleWish: function () { return false; } };
   }
 
   /* ---------- exportar ---------- */
   function download(blob, name) { var u = URL.createObjectURL(blob), a = el('a', { href: u, download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
-  function catalogText() { S.raw.schema = 2; S.raw.updated = today(); return JSON.stringify(E.canonicalCatalog(S.raw), null, 2) + '\n'; }
+  function catalogText() { S.raw.schema = 3; (season().calendar || []).forEach(function (c) { if (!c.id) c.id = uniqueId(E.slugId(c.type + '-' + c.spirit + '-' + c.date) || 'entrada', {}); }); S.raw.updated = today(); return JSON.stringify(E.canonicalCatalog(S.raw), null, 2) + '\n'; }
   function exportJson() {
     var res = validate(); if (res.errors.length && !window.confirm('Hay ' + res.errors.length + ' error(es): se exportará como BORRADOR (espiritus.draft.json), no apto para publicar. ¿Continuar?')) return;
     download(new Blob([catalogText()], { type: 'application/json' }), res.errors.length ? 'espiritus.draft.json' : 'espiritus.json'); announce('Catálogo exportado.');
@@ -350,6 +420,7 @@
     L.push('# Paquete de revisión · Catálogo de Espíritus (Infinite S1)', '', 'Generado: ' + new Date().toISOString() + ' por el Administrador de Espíritus (herramienta local).', '',
       '**Este paquete NO se publica solo.** No contiene credenciales ni datos de usuarios. Es el material para revisar y, si se aprueba, subir al repositorio por el proceso normal (PR).', '',
       '## Resumen', '- Espíritus: ' + res.stats.spirits + ' · Tarjetas: ' + res.stats.items + ' · Imágenes incluidas: ' + n(used) + ' · Imágenes faltantes: ' + res.warnings.filter(function (w) { return /imagen faltante|no existe/.test(w.msg); }).length,
+      '- Generaciones: ' + ((S.raw.generations || []).length) + ' · Fechas del calendario: ' + ((s.calendar || []).length) + (((s.calendar || []).some(function (c) { return !c.source; })) ? ' (⚠ hay fechas sin fuente oficial)' : ''),
       '- Estado de la temporada: `' + (s.status || 'available') + '`', '- Validación: ' + (res.errors.length ? res.errors.length + ' ERROR(ES)' : 'sin errores') + ' · ' + res.warnings.length + ' aviso(s)', '',
       '## Cambios de identificadores frente al catálogo publicado', S.baseline ? ('- Nuevos: ' + (df.added.length ? df.added.map(function (k) { return '`' + k + '`'; }).join(', ') : 'ninguno') + '\n- Retirados: ' + (df.removed.length ? df.removed.map(function (k) { return '**`' + k + '`**'; }).join(', ') + ' (⚠ confirmado en el administrador)' : 'ninguno')) : '- Sin referencia publicada: NO se pudo comprobar la estabilidad de ids.', '',
       '## Imágenes y permisos');
@@ -397,6 +468,7 @@
       var s = season(), sp = { id: uniqueId('nuevo-espiritu', usedIds('sp')), name: '', variants: [] }; s.spirits.push(sp); S.sel = sp.id; S.view = 'spirit'; touch(true); renderEditor(); renderList(); var n = $('admEditor').querySelector('input'); if (n) n.focus();
     });
     $('admOpenCatalog').addEventListener('click', function () { S.view = 'catalog'; renderList(); renderEditor(); });
+    $('admOpenSchedule').addEventListener('click', function () { S.view = 'schedule'; renderList(); renderEditor(); });
     $('admSearch').addEventListener('input', function (e) { S.q = e.target.value; renderList(); });
     window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
     S.raw = blankCatalog(); boot2();
