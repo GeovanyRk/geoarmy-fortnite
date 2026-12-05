@@ -5,7 +5,7 @@
 
    CATÁLOGO (schema 1) = {
      schema: 1, updated?: 'YYYY-MM-DD', legal?: { disclaimer },
-     variants?: [{ id, label, prefix?, color? }],                      // si falta, se usa la lista por defecto (Base/Fortune/Cursed/Gold)
+     variants?: [{ id, label, prefix?, color? }],                      // variantes que existen; NO hay lista por defecto: un espíritu solo puede usar variantes declaradas aquí
      seasons: [{
        id, label, status?: 'available' | 'coming_soon', message?,      // sin espíritus ⇒ «próxima actualización» (nunca se inventan)
        imageCredit?: { owner, source, permission, checked },
@@ -20,12 +20,6 @@
 (function (root) {
   'use strict';
   var E = {};
-  var DEFAULT_VARIANTS = [
-    { id: 'base', label: 'Base', prefix: '', color: '#3d8bff' },
-    { id: 'fortune', label: 'Fortune', prefix: 'Fortune ', color: '#ff6b5e' },
-    { id: 'cursed', label: 'Cursed', prefix: 'Cursed ', color: '#7fd36b' },
-    { id: 'gold', label: 'Gold', prefix: 'Gold ', color: '#ffc83d' }
-  ];
   var ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
   var COLOR_RE = /^#[0-9a-f]{6}$/i;
   var IMG_RE = /^[A-Za-z0-9_\-][A-Za-z0-9_\-./]*\.(webp|png|jpg|jpeg|avif)$/i;   // solo rutas relativas a mundo-03/, sin «..» ni esquemas
@@ -42,12 +36,11 @@
   E.normalizeCatalog = function (raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.seasons)) throw new Error('catálogo inválido: falta «seasons»');
     var seenV = {}, variants = [];
-    (Array.isArray(raw.variants) && raw.variants.length ? raw.variants : DEFAULT_VARIANTS).forEach(function (v) {
+    (Array.isArray(raw.variants) ? raw.variants : []).forEach(function (v) {
       if (!v || typeof v !== 'object' || !ID_RE.test(String(v.id || '')) || seenV[v.id]) return;
       seenV[v.id] = true;
       variants.push({ id: v.id, label: str(v.label, 30) || v.id, prefix: typeof v.prefix === 'string' ? v.prefix.slice(0, 20) : '', color: COLOR_RE.test(v.color || '') ? v.color : null, order: variants.length });
     });
-    if (!variants.length) variants = DEFAULT_VARIANTS.map(function (v, i) { var c = {}; for (var k in v) c[k] = v[k]; c.order = i; return c; });
     var vById = {}; variants.forEach(function (v) { vById[v.id] = v; });
 
     var seenS = {}, seasons = [];

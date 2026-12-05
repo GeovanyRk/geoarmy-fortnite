@@ -62,6 +62,7 @@
   /* ---------- temporadas ---------- */
   function renderSeasons() {
     var host = $('m3fEsSeasons');
+    $('m3fEsSeasonBar').hidden = S.catalog.seasons.length < 2;   // con una sola temporada no hay selector visible
     fill(host, S.catalog.seasons.map(function (s) {
       var on = s.id === S.seasonId;
       return el('button', { type: 'button', role: 'tab', id: 'm3fEsTab-' + s.id, class: 'm3f-tab' + (on ? ' is-on' : ''), 'aria-selected': on ? 'true' : 'false',
@@ -81,7 +82,7 @@
     S.seasonId = id; S.q = ''; S.variant = 'all'; S.spirit = 'all'; S.status = 'all'; S.sort = 'catalog'; S.confirmReset = false;
     try { if (fromUser && window.history && history.replaceState) history.replaceState(null, '', '#' + id); } catch (e) { /* sin historial: no pasa nada */ }
     renderSeasons(); setupTools(); render();
-    if (fromUser) announce(season().label + (season().status === 'coming_soon' ? ': próxima actualización.' : ': ' + season().items.length + ' espíritus.'));
+    if (fromUser) announce(season().label + (season().status === 'coming_soon' ? ': próximamente.' : ': ' + season().items.length + ' espíritus.'));
   }
 
   /* ---------- resumen ---------- */
@@ -244,9 +245,9 @@
   function showComing(s) {
     ['m3fEsStats', 'm3fEsSave', 'm3fEsTools', 'm3fEsGrid'].forEach(function (id) { $(id).hidden = true; });
     fill($('m3fEsGrid'));
-    var msg = s.message || 'Próxima actualización. Los espíritus de esta temporada aún no se han publicado.';
-    fill($('m3fEsState'), el('div', { class: 'm3f-empty m3f-es-coming' }, icon('clock'), el('strong', { text: s.label + ' · Próxima actualización' }),
-      el('span', { class: 'm3f-dim', text: msg })));
+    var msg = s.message || ('Próximamente — Nueva colección de ' + s.label);
+    fill($('m3fEsState'), el('div', { class: 'm3f-empty m3f-es-coming' }, icon('clock'), el('strong', { text: msg }),
+      el('span', { class: 'm3f-dim', text: 'Los espíritus aparecerán aquí en cuanto se publiquen.' })));
     $('m3fEsState').className = 'm3f-es-state';
   }
   function showError() {
@@ -279,11 +280,11 @@
   }
   function rules() {
     var r = [
-      'Cada tarjeta es un espíritu en una variante (Base, Fortune, Cursed, Gold…). «Conseguido» y «Dominado» se marcan por separado en cada una.',
+      'Cada tarjeta es un espíritu en una variante (las variantes las define el catálogo). «Conseguido» y «Dominado» se marcan por separado en cada una.',
       'Dominar un espíritu implica tenerlo: al marcar «Dominado» se marca también «Conseguido», y al quitar «Conseguido» se quita «Dominado».',
-      'El porcentaje de colección es conseguidos ÷ total de espíritus de la temporada elegida. Cada temporada se calcula por separado.',
+      'El porcentaje de colección es conseguidos ÷ total de espíritus de la colección.',
       'Tus marcas NO se guardan solas: pulsa «Guardar progreso». ' + (IS_TEST ? 'En TEST se guardan solo en este navegador, en un almacenamiento aislado de pruebas.' : 'Se guardan solo en este navegador.') + ' No se envían a ningún servidor ni dan recompensas.',
-      'Las temporadas sin espíritus publicados (como Infinite S1) muestran «Próxima actualización»: no se inventan espíritus ni variantes.',
+      'Mientras no haya espíritus publicados (hoy, la colección de Infinite S1) se muestra «Próximamente»: no se inventan espíritus, cantidades ni variantes.',
       'Los espíritus nuevos se añaden desde el catálogo (data/espiritus.json) sin tocar la página: tu progreso guardado se conserva.'
     ];
     fill($('m3fEsRules'), r.map(function (t) { return el('li', { text: t }); }));

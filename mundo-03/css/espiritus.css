@@ -16,6 +16,7 @@
 .m3f-hs-sub{margin:22px 0 10px;font:700 11px Orbitron,'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 
 /* temporadas */
+.m3f-es-seasonbar[hidden]{display:none}
 .m3f-es-seasonbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:100%;margin-top:18px}
 .m3f-es-seasons{flex-wrap:wrap;max-width:100%}
 .m3f-es-seasons .m3f-tab{display:inline-flex;align-items:center;gap:8px}
