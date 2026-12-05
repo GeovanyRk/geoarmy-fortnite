@@ -1,23 +1,26 @@
--- =====================================================================================================================
--- GEO ARMY · Mundo 03 · Espíritus — guardado permanente de la colección por usuario
--- PROPUESTA PARA REVISIÓN. NO APLICADA en ningún Supabase (ni producción ni pruebas). Archivo de repositorio, no de despliegue web.
---
--- Qué guarda: las marcas «Conseguido» y «Dominado» de cada miembro, por (usuario, temporada, espíritu, variante).
--- Qué NO guarda: el catálogo. El catálogo (temporadas, espíritus, variantes, imágenes) vive en mundo-03/data/espiritus.json,
---   lo administra GEO ARMY y NO tiene claves foráneas desde aquí: añadir, renombrar el texto o retirar contenido del catálogo
---   nunca borra ni invalida el progreso de nadie (las marcas de elementos que ya no existen se CONSERVAN como «huérfanas»).
---
--- Identidad: auth.uid() (Supabase Auth con Twitch; es el mismo id de public.profiles.id). El navegador NUNCA envía el id de
---   usuario: el servidor usa auth.uid(). No hay lectura ni escritura entre usuarios.
--- Escritura: solo mediante la RPC spirit_collection_save (sin INSERT/UPDATE/DELETE directos para anon ni authenticated).
--- Concurrencia / varios dispositivos: control optimista por fila (columna rev). Una fila cambiada desde otro dispositivo
---   NO se sobrescribe en silencio: la RPC la devuelve como conflicto.
--- Sin pagos, sin XP, sin G-Coins, sin V-Bucks, sin relación alguna con la economía, el Tracker ni el Ranking.
---
--- Reversión: 001_espiritus_progreso.rollback.sql (ATENCIÓN: borra los datos de usuarios; ver ese archivo).
--- =====================================================================================================================
+-- GEO ARMY · Mundo 03 · Espíritus. Candidata para autorización.
+-- Ejecutar en conjunto con el catálogo generado. El historial se purga mediante el trabajo separado de Supabase Cron.
 
 begin;
+
+create schema spirit_collection_private;
+revoke all on schema spirit_collection_private from public, anon, authenticated, service_role;
+
+-- El catálogo es una lista de escritura. No tiene ninguna relación que elimine marcas al retirar una entrada.
+create table spirit_collection_private.catalog (
+  season_id text not null,
+  spirit_id text not null,
+  variant_id text not null,
+  primary key (season_id, spirit_id, variant_id)
+);
+alter table spirit_collection_private.catalog enable row level security;
+
+-- Una fila por cuenta serializa sus guardados y conserva hasta 30 intentos de la ventana móvil.
+create table spirit_collection_private.save_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  attempts timestamptz[] not null default '{}' check (cardinality(attempts) <= 30)
+);
+alter table spirit_collection_private.save_limits enable row level security;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 1. Tabla principal: una fila por (usuario, temporada, espíritu, variante)
@@ -44,7 +47,7 @@ create table public.spirit_collection_items (
   constraint spirit_items_device_chk check (device_id is null or device_id ~ '^[A-Za-z0-9_-]{1,64}$')
 );
 comment on table public.spirit_collection_items is
-  'Colección de Espíritus por usuario. Sin FK al catálogo (que es un JSON): el progreso sobrevive a cualquier cambio de catálogo.';
+  'Colección de Espíritus por usuario. Las marcas se conservan al retirar entradas del catálogo.';
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 2. Registro de cambios (solo anexar): permite auditar y RECUPERAR progreso ante un error. Nadie lo lee desde el cliente.
@@ -63,8 +66,9 @@ create table public.spirit_collection_log (
   at           timestamptz not null default now()
 );
 create index spirit_collection_log_user_at_idx on public.spirit_collection_log (user_id, at desc);
+create index spirit_collection_log_at_idx on public.spirit_collection_log (at);
 comment on table public.spirit_collection_log is
-  'Historial de cambios de la colección (solo anexar, solo servidor). Retención propuesta: 180 días (tarea de limpieza pendiente de decidir).';
+  'Historial de cambios de la colección (solo anexar, solo servidor). Retención: 180 días, con purga diaria.';
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 3. RLS y privilegios
@@ -73,8 +77,8 @@ comment on table public.spirit_collection_log is
 alter table public.spirit_collection_items enable row level security;
 alter table public.spirit_collection_log   enable row level security;
 
-revoke all on public.spirit_collection_items from public, anon, authenticated;
-revoke all on public.spirit_collection_log   from public, anon, authenticated;
+revoke all on public.spirit_collection_items from public, anon, authenticated, service_role;
+revoke all on public.spirit_collection_log   from public, anon, authenticated, service_role;
 
 -- Un miembro solo puede LEER sus propias filas. No hay políticas de INSERT/UPDATE/DELETE: la escritura es solo por RPC.
 grant select on public.spirit_collection_items to authenticated;
@@ -91,7 +95,7 @@ create or replace function public.spirit_collection_get()
 returns jsonb
 language plpgsql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -124,16 +128,15 @@ $$;
 --      · cambió desde otro dispositivo (rev distinta) → «conflicts» con los valores del servidor; NO se sobrescribe.
 --    Nunca borra filas. Una marca desactivada se guarda como owned=false, mastered=false (conserva su revisión).
 -- ---------------------------------------------------------------------------------------------------------------------
-create or replace function public.spirit_collection_save(p_changes jsonb, p_device text default null)
+create function spirit_collection_private.apply_changes(v_uid uuid, p_changes jsonb, p_device text)
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
   c_max_changes constant int := 500;      -- máximo de filas por llamada
   c_max_rows    constant int := 5000;     -- máximo de filas por usuario (cota de abuso; un catálogo real es mucho menor)
-  v_uid     uuid := auth.uid();
   v_id_re   constant text := '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$';
   v_applied   jsonb := '[]'::jsonb;
   v_conflicts jsonb := '[]'::jsonb;
@@ -142,9 +145,6 @@ declare
   v_season text; v_spirit text; v_variant text; v_owned boolean; v_mastered boolean; v_base int;
   v_new_rows int := 0;
 begin
-  if v_uid is null then
-    raise exception 'not_authenticated' using errcode = '28000';
-  end if;
   if p_device is not null and p_device !~ '^[A-Za-z0-9_-]{1,64}$' then
     raise exception 'invalid_device' using errcode = '22023';
   end if;
@@ -154,6 +154,14 @@ begin
   v_n := jsonb_array_length(p_changes);
   if v_n > c_max_changes then
     raise exception 'too_many_changes' using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1 from jsonb_array_elements(p_changes) as x(value)
+    group by x.value ->> 'season', x.value ->> 'spirit', x.value ->> 'variant'
+    having count(*) > 1
+  ) then
+    raise exception 'invalid_duplicate' using errcode = '22023';
   end if;
 
   select count(*) into v_existing from public.spirit_collection_items where user_id = v_uid;
@@ -175,6 +183,12 @@ begin
     v_season := e ->> 'season'; v_spirit := e ->> 'spirit'; v_variant := e ->> 'variant';
     if v_season !~ v_id_re or v_spirit !~ v_id_re or v_variant !~ v_id_re then
       raise exception 'invalid_id' using errcode = '22023';
+    end if;
+    if not exists (
+      select 1 from spirit_collection_private.catalog c
+      where (c.season_id, c.spirit_id, c.variant_id) = (v_season, v_spirit, v_variant)
+    ) then
+      raise exception 'invalid_catalog_item' using errcode = '22023';
     end if;
     if (e ->> 'base_rev') !~ '^[0-9]{1,9}$' then
       raise exception 'invalid_change' using errcode = '22023';
@@ -231,19 +245,89 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------------------------------------------------------------
--- 6. Permisos de ejecución: solo usuarios autenticados. anon y público no pueden llamar a las RPC.
--- ---------------------------------------------------------------------------------------------------------------------
-revoke all on function public.spirit_collection_get()                 from public, anon;
-revoke all on function public.spirit_collection_save(jsonb, text)     from public, anon;
-grant execute on function public.spirit_collection_get()              to authenticated;
-grant execute on function public.spirit_collection_save(jsonb, text)  to authenticated;
 
--- ---------------------------------------------------------------------------------------------------------------------
--- 7. OPCIONAL (no activado): sincronización en vivo entre dispositivos por Supabase Realtime.
---    El diseño base NO lo necesita: la interfaz recarga al volver a la pestaña, al recuperar la conexión y con «Actualizar».
---    Si se activa, Realtime respeta la política de lectura propia (solo llegan filas del propio usuario).
--- ---------------------------------------------------------------------------------------------------------------------
--- alter publication supabase_realtime add table public.spirit_collection_items;
+-- La lógica privilegiada vive en un esquema excluido de la Data API. La envoltura pública no eleva permisos.
+create function spirit_collection_private.save(
+  p_changes jsonb, p_expected_user uuid, p_expected_session uuid, p_device text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_attempts timestamptz[];
+  v_now timestamptz;
+  v_retry int;
+  v_message text;
+begin
+  if v_uid is null or v_uid is distinct from p_expected_user or p_expected_session is null
+    or (auth.jwt() ->> 'session_id') is distinct from p_expected_session::text
+    or not exists (select 1 from auth.sessions s where s.id = p_expected_session and s.user_id = v_uid)
+  then
+    raise exception 'session_changed' using errcode = '28000';
+  end if;
+
+  insert into spirit_collection_private.save_limits (user_id) values (v_uid)
+    on conflict (user_id) do nothing;
+  select attempts into v_attempts from spirit_collection_private.save_limits
+    where user_id = v_uid for update;
+
+  v_now := clock_timestamp();
+  select coalesce(array_agg(t order by t), '{}'::timestamptz[]) into v_attempts
+    from unnest(v_attempts) as t where t > v_now - interval '1 minute';
+  if cardinality(v_attempts) >= 30 then
+    v_retry := greatest(1, ceil(extract(epoch from (v_attempts[1] + interval '1 minute' - v_now)))::int);
+    perform set_config('response.status', '429', true);
+    perform set_config('response.headers', jsonb_build_array(jsonb_build_object('Retry-After', v_retry::text))::text, true);
+    return jsonb_build_object('code', 'rate_limited', 'message', 'rate_limited', 'retry_after', v_retry);
+  end if;
+  update spirit_collection_private.save_limits
+    set attempts = array_append(v_attempts, v_now) where user_id = v_uid;
+
+  -- Un lote inválido revierte sus cambios y conserva el intento en la cuota.
+  begin
+    return spirit_collection_private.apply_changes(v_uid, p_changes, p_device);
+  exception when sqlstate '22023' or sqlstate '54000' then
+    get stacked diagnostics v_message = MESSAGE_TEXT;
+    perform set_config('response.status', case when sqlstate = '54000' then '409' else '400' end, true);
+    return jsonb_build_object('code', sqlstate, 'message', v_message);
+  end;
+end;
+$$;
+
+create function public.spirit_collection_save(
+  p_changes jsonb, p_expected_user uuid, p_expected_session uuid, p_device text default null
+)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+begin atomic
+  select spirit_collection_private.save(p_changes, p_expected_user, p_expected_session, p_device);
+end;
+
+create function spirit_collection_private.purge_log()
+returns bigint
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_deleted bigint;
+begin
+  delete from public.spirit_collection_log where at < statement_timestamp() - interval '180 days';
+  get diagnostics v_deleted = ROW_COUNT;
+  return v_deleted;
+end;
+$$;
+
+revoke all on all functions in schema spirit_collection_private from public, anon, authenticated, service_role;
+grant usage on schema spirit_collection_private to authenticated;
+grant execute on function spirit_collection_private.save(jsonb, uuid, uuid, text) to authenticated;
+revoke all on function public.spirit_collection_get() from public, anon, authenticated, service_role;
+revoke all on function public.spirit_collection_save(jsonb, uuid, uuid, text) from public, anon, authenticated, service_role;
+grant execute on function public.spirit_collection_get() to authenticated;
+grant execute on function public.spirit_collection_save(jsonb, uuid, uuid, text) to authenticated;
 
 commit;

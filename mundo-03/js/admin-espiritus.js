@@ -357,8 +357,8 @@
     used.forEach(function (p) { var i = S.images[p]; L.push('- `' + p + '` · ' + i.w + '×' + i.h + ' · ' + Math.round(i.bytes / 1024) + ' KB' + (i.orig ? ' · origen: ' + i.orig : '')); });
     if (res.errors.length || res.warnings.length) { L.push('', '## Validación'); res.errors.forEach(function (x) { L.push('- ✖ `' + x.path + '`: ' + x.msg); }); res.warnings.forEach(function (x) { L.push('- ! `' + x.path + '`: ' + x.msg); }); }
     L.push('', '## Cómo revisarlo', '1. Descomprimir en la raíz de `geoarmy-fortnite` (las rutas del ZIP ya son `mundo-03/...`).', '2. `node tools/validate-espiritus-catalog.js --strict`  (validador estricto; el mismo que el administrador)',
-      '3. `python3 tools/verify-espiritus-catalog.py`  (guarda de ids publicados; `--allow-retire` solo si hay retiradas aprobadas)', '4. Comprobar crédito/permiso de las imágenes y abrir `mundo-03/espiritus.html` para ver las tarjetas y fichas.',
-      '5. Formato: `mundo-03/data/espiritus.schema.json` (estructura) + `validateCatalog` (unicidad, referencias, fechas). Los ids cumplen la regla del servidor: `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.', '');
+      '3. `python3 tools/verify-espiritus-catalog.py`  (guarda de ids publicados; `--allow-retire` solo si hay retiradas aprobadas)', '4. `node tools/generate-espiritus-catalog-sql.cjs`  (regenera `sql/espiritus-progreso/002_espiritus_catalogo.sql`, la lista de escritura del servidor; se aplica en Supabase solo con autorización del propietario)', '5. Comprobar crédito/permiso de las imágenes y abrir `mundo-03/espiritus.html` para ver las tarjetas y fichas.',
+      '6. Formato: `mundo-03/data/espiritus.schema.json` (estructura) + `validateCatalog` (unicidad, referencias, fechas). Los ids cumplen la regla del servidor: `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.', '');
     return L.join('\n');
   }
   function exportZip() {

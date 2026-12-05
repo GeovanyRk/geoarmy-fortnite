@@ -4,18 +4,17 @@
      adapter.session()            -> Promise<{state:'signed-in'|'signed-out', userId?, label?}>
      adapter.onSession(cb)        -> unsubscribe()   cb(session) cuando se inicia/cierra sesión (también desde otra pestaña)
      adapter.load()               -> Promise<{rows:[{season,spirit,variant,owned,mastered,rev,updated_at}], serverTime}>
-     adapter.save(changes, device)-> Promise<{applied:[row], conflicts:[row], serverTime}>
+     adapter.save(changes, device, expectedUser)-> Promise<{applied:[row], conflicts:[row], serverTime}>
                                      changes = [{season,spirit,variant,owned,mastered,base_rev}]
      adapter.onRemote(cb)         -> unsubscribe()   (opcional) cb() cuando OTRO dispositivo/pestaña guardó
-   Los errores son Error con `code`: 'auth' (sin sesión / sesión caducada) · 'network' · 'limit' · 'invalid' · 'server'.
+   Los errores son Error con `code`: 'auth' (sin sesión / sesión caducada) · 'network' · 'rate' · 'limit' · 'invalid' · 'server'.
    `save` puede lanzar un error con `partial = {applied, conflicts}` si ya se aplicó una parte (guardado en lotes).
 
    Este archivo implementa el adaptador SUPABASE (RPC spirit_collection_get / spirit_collection_save, ver
    sql/espiritus-progreso/001_espiritus_progreso.sql). Está DESACTIVADO por defecto: se activa solo con
      window.GEOARMY_ESPIRITUS_PROGRESS = { enabled: true }
    en js/geoarmy-config.js, y SOLO después de que el propietario apruebe y aplique la migración. El cliente de Supabase y la sesión son los
-   de la cuenta de GEO ARMY (window.GeoArmyAccount.client): este módulo no crea clientes ni guarda credenciales. El id de usuario NUNCA
-   viaja desde el navegador: el servidor usa auth.uid(). */
+   de la cuenta de GEO ARMY (window.GeoArmyAccount.client): este módulo no crea clientes ni guarda credenciales. El usuario y la sesión esperados solo actúan como precondiciones. El servidor usa la identidad del JWT. */
 (function () {
   'use strict';
   var NS = (window.GeoArmyEspiritusProgress = window.GeoArmyEspiritusProgress || {});
@@ -29,9 +28,10 @@
 
   /* Un solo punto de traducción de errores del servidor/red a códigos de la interfaz. */
   function mapError(err) {
-    if (err && err.code && !err.status && typeof err.code === 'string' && /^(auth|network|limit|invalid|server)$/.test(err.code)) return err;
+    if (err && err.code && !err.status && typeof err.code === 'string' && /^(auth|network|rate|limit|invalid|server)$/.test(err.code)) return err;
     var msg = String((err && (err.message || err.error_description)) || ''), code = String((err && err.code) || ''), status = err && err.status;
     if (msg === 'not_authenticated' || code === '28000' || status === 401 || code === 'PGRST301' || /jwt|not authenticated|invalid token/i.test(msg)) return fail('auth', msg);
+    if (msg === 'rate_limited' || code === 'rate_limited' || status === 429) return fail('rate', msg);
     if (msg === 'collection_limit' || code === '54000') return fail('limit', msg);
     if (/^(invalid_|too_many_changes)/.test(msg) || code === '22023') return fail('invalid', msg);
     if (/failed to fetch|networkerror|network request failed|load failed|timeout|aborted|TEST_ENV/i.test(msg) || status === 0 || status === 503 || status === 502 || status === 504) return fail('network', msg);
@@ -58,6 +58,20 @@
     return { state: 'signed-in', userId: s.user.id, label: String(m.preferred_username || m.user_name || m.name || '').slice(0, 40) || null };
   }
 
+  function saveSession(c, expectedUser) {
+    return withTimeout(c.auth.getSession()).then(function (r) {
+      if (r && r.error) throw mapError(r.error);
+      var session = r && r.data && r.data.session;
+      if (!session || session.user.id !== expectedUser) throw fail('auth', 'session_changed');
+      var claims;
+      try {
+        claims = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      } catch (e) { throw fail('auth', 'session_changed'); }
+      if (claims.sub !== expectedUser || typeof claims.session_id !== 'string') throw fail('auth', 'session_changed');
+      return claims.session_id;
+    });
+  }
+
   var supabase = {
     name: 'supabase', synthetic: false,
     get enabled() { return cfg.enabled === true && !!client(); },
@@ -80,20 +94,25 @@
         return { rows: cleanRows(d.rows), serverTime: d.server_time || null };
       }));
     },
-    save: function (changes, device) {
+    save: function (changes, device, expectedUser) {
       var c = client(); if (!c) return Promise.reject(fail('server', 'sin cliente de cuenta'));
       var batches = [], i; for (i = 0; i < changes.length; i += BATCH) batches.push(changes.slice(i, i + BATCH));
-      var applied = [], conflicts = [], serverTime = null;
+      var applied = [], conflicts = [], serverTime = null, expectedSession;
+      var initial = saveSession(c, expectedUser).then(function (id) { expectedSession = id; });
       return batches.reduce(function (chain, batch) {
-        return chain.then(function () {
-          return withTimeout(Promise.resolve(c.rpc('spirit_collection_save', { p_changes: batch, p_device: device || null })).then(function (res) {
+        return chain.then(function () { return saveSession(c, expectedUser); }).then(function (currentSession) {
+          if (currentSession !== expectedSession) throw fail('auth', 'session_changed');
+          // Si el SDK adopta otra sesión antes de enviar la petición, la RPC rechaza la precondición.
+          return withTimeout(Promise.resolve(c.rpc('spirit_collection_save', {
+            p_changes: batch, p_expected_user: expectedUser, p_expected_session: expectedSession, p_device: device || null
+          })).then(function (res) {
             if (res.error) throw res.error;
             var d = res.data || {};
             if (!Array.isArray(d.applied) || !Array.isArray(d.conflicts)) throw fail('server', 'respuesta inválida');
             applied = applied.concat(cleanRows(d.applied)); conflicts = conflicts.concat(cleanRows(d.conflicts)); serverTime = d.server_time || serverTime;
           }));
         });
-      }, Promise.resolve()).then(function () { return { applied: applied, conflicts: conflicts, serverTime: serverTime }; },
+      }, initial).then(function () { return { applied: applied, conflicts: conflicts, serverTime: serverTime }; },
         function (e) { if (applied.length || conflicts.length) e.partial = { applied: applied, conflicts: conflicts }; throw e; });
     },
     onRemote: null    // Realtime es opcional (ver la sección comentada de la migración); sin él, la interfaz recarga al volver a la pestaña
