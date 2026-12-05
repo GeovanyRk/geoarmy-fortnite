@@ -21,3 +21,10 @@ alter default privileges in schema public grant all on tables to anon, authentic
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'test_ana@example.invalid'),
   ('00000000-0000-4000-8000-00000000000b', 'test_beto@example.invalid');
+
+-- Sesiones sintéticas de esta suite unitaria. La suite HTTP usa sesiones reales de Supabase Auth.
+create table auth.sessions (id uuid primary key, user_id uuid not null references auth.users on delete cascade);
+insert into auth.sessions (id, user_id) select id, id from auth.users;
+create function auth.jwt() returns jsonb language sql stable as $$
+  select jsonb_build_object('sub', auth.uid(), 'session_id', auth.uid())
+$$;

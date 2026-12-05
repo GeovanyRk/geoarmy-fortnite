@@ -27,7 +27,7 @@ data/                           ← datos simulados (ganadores / puntos)
 mundo-03/                       ← Mundo 03 modular: portal, escenario con 6 pines; Mi carrera, Ranking e Historial implementados con datos TEST
 docs/                           ← ENTORNO-TEST · MUNDO-03-ESTRUCTURA · MI-CARRERA-DATOS · RANKING-DATOS · HISTORIAL-DATOS · ESPIRITUS-CATALOGO · ESPIRITUS-PROGRESO · INTEGRACION-A-PRODUCCION · AUDITORIA-Y-BASE · PARCHES-COMPARTIDOS
 tools/                          ← verify-isolation.py · prepare-for-production.py · verify-espiritus-catalog.py · test-espiritus-progreso.js
-sql/espiritus-progreso/         ← PROPUESTA de migración Supabase (tablas + RLS) para guardar la colección de Espíritus: SOLO REVISIÓN, no aplicada en ningún Supabase
+sql/espiritus-progreso/         ← PROPUESTA de migración Supabase (tablas + RLS) para guardar la colección de Espíritus: validada en Supabase TEST local, pendiente de autorización para producción
 ```
 
 ## Antes de cada subida
