@@ -14,7 +14,12 @@
    }
    Cada combinación espíritu + variante es UNA tarjeta (item) con su propio «conseguido» y «dominado».
 
-   PROGRESO (lo guarda el usuario a mano): { schema:1, savedAt, seasons: { [seasonId]: { owned:[itemId…], mastered:[itemId…] } } }
+   PERSISTENCIA POR USUARIO: la colección se guarda en la cuenta de GEO ARMY como FILAS independientes por (temporada, espíritu, variante)
+   {season, spirit, variant, owned, mastered, rev} — NO por id de tarjeta ni por posición en el catálogo. Un cambio de catálogo (añadir,
+   reordenar, renombrar el texto, retirar) nunca borra progreso: las filas de elementos que el catálogo ya no tiene se CONSERVAN (huérfanas).
+   REGLA DE ORO DEL CATÁLOGO: nunca cambiar el id de una temporada, espíritu o variante ya publicada (ver docs/ESPIRITUS-PROGRESO.md).
+
+   PROGRESO EN MEMORIA (lo marca el usuario a mano): { schema:1, savedAt, seasons: { [seasonId]: { owned:[itemId…], mastered:[itemId…] } } }
    Regla: dominar implica tenerlo (dominado ⇒ conseguido); quitar «conseguido» quita también «dominado». Los ids que ya no existen
    en el catálogo se ignoran (no se pierde nada al añadir o reordenar). */
 (function (root) {
@@ -47,7 +52,7 @@
     raw.seasons.forEach(function (s) {
       if (!s || typeof s !== 'object' || !ID_RE.test(String(s.id || '')) || seenS[s.id]) return;
       seenS[s.id] = true;
-      var seenSp = {}, seenIt = {}, spirits = [], items = [];
+      var seenSp = {}, seenIt = {}, seenSV = {}, spirits = [], items = [];
       (Array.isArray(s.spirits) ? s.spirits : []).forEach(function (sp) {
         if (!sp || typeof sp !== 'object' || !ID_RE.test(String(sp.id || '')) || seenSp[sp.id] || !str(sp.name, 60)) return;
         seenSp[sp.id] = true;
@@ -55,8 +60,8 @@
         (Array.isArray(sp.variants) ? sp.variants : []).forEach(function (iv) {
           if (!iv || typeof iv !== 'object' || !vById[iv.variant]) return;          // una variante que el catálogo no declara no se inventa
           var v = vById[iv.variant], id = ID_RE.test(String(iv.id || '')) ? iv.id : sp.id + '-' + v.id;
-          if (seenIt[id]) return;
-          seenIt[id] = true;
+          if (seenIt[id] || seenSV[sp.id + '|' + v.id]) return;       // la clave de persistencia (temporada, espíritu, variante) es única
+          seenIt[id] = true; seenSV[sp.id + '|' + v.id] = true;
           var item = { id: id, spiritId: sp.id, spiritName: spirit.name, variant: v.id, variantLabel: v.label,
             name: str(iv.name, 80) || (v.prefix + spirit.name), image: safeImage(iv.image), order: items.length };
           items.push(item); spirit.itemIds.push(id);
@@ -135,6 +140,70 @@
     return { progress: p, corrupt: false };
   };
   E.sameProgress = function (a, b, catalog) { return E.serializeProgress(a, catalog, 'x') === E.serializeProgress(b, catalog, 'x'); };
+
+  /* ---------- filas (persistencia por usuario / temporada / espíritu / variante) ---------- */
+  E.rowKey = function (season, spirit, variant) { return season + '|' + spirit + '|' + variant; };
+  function eachItem(catalog, fn) {
+    catalog.seasons.forEach(function (s) { s.items.forEach(function (i) { fn(s, i, E.rowKey(s.id, i.spiritId, i.variant)); }); });
+  }
+  function setState(p, sid, id, owned, mastered) {
+    var b = bucket(p, sid); delete b.owned[id]; delete b.mastered[id];
+    if (mastered) { b.mastered[id] = true; b.owned[id] = true; } else if (owned) b.owned[id] = true;
+  }
+  /** Filas del servidor → progreso en memoria + revisiones por fila + filas huérfanas (que el catálogo ya no tiene; se conservan). */
+  E.rowsToProgress = function (rows, catalog) {
+    var p = E.emptyProgress(), revs = {}, byKey = {}, known = {}, orphans = 0, latest = null;
+    (Array.isArray(rows) ? rows : []).forEach(function (r) {
+      if (!r || typeof r.season !== 'string' || typeof r.spirit !== 'string' || typeof r.variant !== 'string') return;
+      byKey[E.rowKey(r.season, r.spirit, r.variant)] = r;
+      if (typeof r.updated_at === 'string' && (!latest || r.updated_at > latest)) latest = r.updated_at;
+    });
+    eachItem(catalog, function (s, i, key) {
+      known[key] = true; var r = byKey[key]; if (!r) return;
+      revs[key] = Number(r.rev) || 0;
+      setState(p, s.id, i.id, !!r.owned, !!r.mastered);
+    });
+    Object.keys(byKey).forEach(function (k) { if (!known[k]) orphans++; });
+    p.savedAt = latest;
+    return { progress: p, revs: revs, orphans: orphans };
+  };
+  /** Cambios pendientes (guardado manual): solo las tarjetas que difieren de lo guardado. NUNCA incluye filas que el catálogo no conoce,
+      así un guardado jamás toca ni borra el progreso de elementos retirados del catálogo. */
+  E.diffRows = function (saved, draft, catalog, revs) {
+    var out = [];
+    eachItem(catalog, function (s, i, key) {
+      var o0 = E.isOwned(saved, s.id, i.id), m0 = E.isMastered(saved, s.id, i.id), o1 = E.isOwned(draft, s.id, i.id), m1 = E.isMastered(draft, s.id, i.id);
+      if (o0 === o1 && m0 === m1) return;
+      out.push({ season: s.id, spirit: i.spiritId, variant: i.variant, owned: o1, mastered: m1, base_rev: (revs && revs[key]) || 0 });
+    });
+    return out;
+  };
+  /** Aplica filas devueltas por el servidor (aplicadas o en conflicto) a un progreso en memoria y a sus revisiones. */
+  E.applyRows = function (progress, revs, rows, catalog) {
+    var idx = {};
+    eachItem(catalog, function (s, i, key) { idx[key] = { sid: s.id, id: i.id }; });
+    (rows || []).forEach(function (r) {
+      var key = E.rowKey(r.season, r.spirit, r.variant), t = idx[key]; if (!t) return;
+      setState(progress, t.sid, t.id, !!r.owned, !!r.mastered); revs[key] = Number(r.rev) || 0;
+    });
+  };
+  /** Rebase tras recargar del servidor con cambios locales pendientes: lo del servidor pasa a ser la base y se reaplican encima las
+      marcas pendientes del usuario. Nada se pierde en silencio; si el servidor cambió una tarjeta que el usuario también tocó (con otro
+      valor) se cuenta como conflicto y SE CONSERVA la marca del usuario para que la revise y vuelva a guardar. */
+  E.rebase = function (oldSaved, draft, server, catalog) {
+    var out = E.emptyProgress(), conflicts = 0, remote = 0;
+    out.savedAt = server.savedAt || null;
+    eachItem(catalog, function (s, i) {
+      var o0 = E.isOwned(oldSaved, s.id, i.id), m0 = E.isMastered(oldSaved, s.id, i.id);
+      var od = E.isOwned(draft, s.id, i.id), md = E.isMastered(draft, s.id, i.id);
+      var os = E.isOwned(server, s.id, i.id), ms = E.isMastered(server, s.id, i.id);
+      var pending = od !== o0 || md !== m0, remoteChanged = os !== o0 || ms !== m0;
+      if (remoteChanged) remote++;
+      if (pending) { if (remoteChanged && (od !== os || md !== ms)) conflicts++; setState(out, s.id, i.id, od, md); }
+      else setState(out, s.id, i.id, os, ms);
+    });
+    return { draft: out, conflicts: conflicts, remoteChanges: remote };
+  };
 
   /* ---------- estadísticas ---------- */
   /** Porcentaje legible: entero; nunca 100 % si falta alguno ni 0 % si hay alguno. */

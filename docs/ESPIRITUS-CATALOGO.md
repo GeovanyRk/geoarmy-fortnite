@@ -8,8 +8,10 @@ Sección **Espíritus** de Mundo 03 — hoy muestra «Próximamente — Nueva co
 | `mundo-03/espiritus.html` | Página (cabecera original, «← Volver al Mundo 03», pastilla TEST) |
 | `mundo-03/css/espiritus.css` | Estilo premium (reutiliza `mi-carrera.css` / `m3f-ui.js`) |
 | `mundo-03/css/pin-espiritus.css` | 7.º pin y reparto vertical 2-2-2-1 (`pines.css` no se modifica) |
-| `mundo-03/js/espiritus.js` | Controlador (render, filtros, guardado manual) |
-| `mundo-03/js/fortnite-espiritus.js` | Lógica pura (normaliza catálogo, progreso, %), con pruebas |
+| `mundo-03/js/espiritus.js` | Controlador (render, filtros, guardado manual con indicadores) |
+| `mundo-03/js/espiritus-progress.js` | Adaptador de progreso en la cuenta (Supabase, desactivado por defecto) |
+| `mundo-03/js/espiritus-progress-mock.js`, `espiritus-sim.js` | Solo TEST (`@gaf-test-only`): cuenta sintética y simulador |
+| `mundo-03/js/fortnite-espiritus.js` | Lógica pura (normaliza catálogo, progreso, %, filas/diff/rebase), con pruebas |
 | `mundo-03/data/espiritus.json` | **Catálogo independiente** (el único archivo que se edita para añadir contenido) |
 | `mundo-03/assets/espiritus/` | Imágenes de las tarjetas (hoy vacía: solo `.gitkeep`) |
 
@@ -24,9 +26,10 @@ Todo se hace en `data/espiritus.json` (esquema `schema: 1`):
 - `id`: minúsculas, números y guiones. Imagen: ruta relativa dentro del repo (sin `..` ni esquemas); si falta, la tarjeta muestra «Imagen pendiente».
 - Datos inválidos se ignoran de forma defensiva (no rompen la página). El progreso ya guardado se conserva aunque cambie el catálogo (los ids desconocidos se ignoran).
 
-## Progreso (solo TEST)
-- Se guarda **a mano** con «Guardar progreso» (nunca automáticamente) en `localStorage`, clave `m3f:espiritus:progress`; `env.js` la aísla con el prefijo `gaf-test:`. También hay «Descartar cambios» y «Reiniciar» (con confirmación), aviso de cambios sin guardar y avisos si el almacenamiento falla o el dato está dañado.
-- Cada tarjeta = espíritu × variante, con «Conseguido» y «Dominado» independientes.
+## Progreso
+- Se guarda **a mano** con «Guardar progreso» (nunca automáticamente) **en la cuenta del usuario** mediante un adaptador; también «Descartar cambios» y «Reiniciar» (con confirmación; solo cambia el borrador hasta guardar), aviso de cambios sin guardar y avisos de error. En TEST se usa una cuenta sintética y un servidor simulado en el navegador. Diseño completo, tablas, RLS y pruebas: **`docs/ESPIRITUS-PROGRESO.md`**.
+- Cada tarjeta = espíritu × variante, con «Conseguido» y «Dominado» independientes; el progreso se guarda por `(temporada, espíritu, variante)`.
+- **Regla de oro:** no cambiar nunca el `id` de una temporada, espíritu o variante ya publicada (se puede cambiar el texto, el orden y las imágenes). Comprobar con `python3 tools/verify-espiritus-catalog.py`.
 - **Supuestos (confirmar):** «Dominado» implica «Conseguido» (marcar dominado marca conseguido; desmarcar conseguido desmarca dominado). **Porcentaje de colección = conseguidos ÷ total de la temporada** (por temporada; nunca 100 % si falta alguno ni 0 % si hay alguno).
 
 ## Imágenes — procedencia y permisos
@@ -41,4 +44,4 @@ Sin espíritus publicados. Primera colección prevista: Infinite S1 (pendiente d
 7.º pin turquesa en `mundo-03/index.html` (39 % / 55 % en horizontal). En vertical el reparto pasa a 2-2-2-1 (mínimo 480 px de alto; la página puede desplazarse en móviles muy bajos). Los seis pines existentes conservan color, tamaño, enlace y posición horizontal; solo cambian sus coordenadas verticales para dejar sitio al séptimo.
 
 ## Pruebas
-Pruebas locales fuera del repo: lógica pura (25) y QA de navegador (124: catálogo real «Próximamente» + un catálogo de prueba con espíritus ficticios para verificar tarjetas, filtros, progreso y ampliación por JSON) 
+Pruebas: en el repo `tools/test-espiritus-progreso.js` (13) y `sql/espiritus-progreso/` (SQL, concurrencia y paridad); locales fuera del repo: lógica pura (25) y QA de navegador (122 de interfaz + 49 de persistencia con usuarios sintéticos: catálogo real «Próximamente» + un catálogo de prueba con espíritus ficticios para verificar tarjetas, filtros, progreso y ampliación por JSON) 

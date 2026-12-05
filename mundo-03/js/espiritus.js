@@ -1,7 +1,8 @@
 /* Mundo 03 — Fortnite · Controlador de «Espíritus».
    Pinta el catálogo (data/espiritus.json, normalizado por js/fortnite-espiritus.js) y gestiona el progreso del usuario.
-   El progreso se GUARDA A MANO («Guardar progreso») en localStorage; en TEST, env.js aísla ese almacenamiento con el prefijo «gaf-test:».
-   No usa estadísticas de Fortnite, Supabase ni ninguna API. Todo texto se inserta con textContent (DOM seguro). */
+   El progreso se GUARDA A MANO («Guardar progreso») en la cuenta de GEO ARMY mediante un ADAPTADOR (js/espiritus-progress.js; en TEST,
+   js/espiritus-progress-mock.js con usuarios sintéticos). Esta interfaz nunca habla con Supabase. No usa estadísticas de Fortnite.
+   Todo texto se inserta con textContent (DOM seguro). */
 (function () {
   'use strict';
   var UI = window.GeoArmyUI, E = window.GeoArmyEspiritus;
@@ -9,7 +10,8 @@
   var el = UI.el, fill = UI.fill, icon = UI.icon, chip = UI.chip, announce = UI.announce;
   var IS_TEST = !!window.__GAF_TEST_ENV__;
   var CATALOG_URL = 'data/espiritus.json';
-  var STORE_KEY = 'm3f:espiritus:progress';
+  var DEVICE_KEY = 'm3f:espiritus:device';
+  var P = window.GeoArmyEspiritusProgress || null;
 
   UI.ICONS.ghost = '<path d="M6 20.5V10.5a6 6 0 0 1 12 0v10l-2-1.8-2 1.8-2-1.8-2 1.8-2-1.8z"/><circle cx="9.9" cy="10.6" r=".9"/><circle cx="14.1" cy="10.6" r=".9"/>';
   UI.ICONS.save = '<path d="M5 4.5h11.5L19.5 7.5V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M8 4.5v4.5h7V4.5"/><path d="M8 20v-6h8v6"/>';
@@ -18,14 +20,32 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var S = { catalog: null, saved: null, draft: null, seasonId: null, q: '', variant: 'all', spirit: 'all', status: 'all', sort: 'catalog', view: 'grid',
-    storageOk: true, corrupt: false, confirmReset: false, savedNote: '' };
+    confirmReset: false, savedNote: '',
+    adapter: null, session: null, owner: null, revs: {}, orphans: 0,
+    loaded: false, loading: false, loadError: null, saving: false, saveError: null, keptDraft: false, lastRefresh: 0 };
 
-  /* ---------- almacenamiento ---------- */
-  var store = {
-    get: function () { try { return window.localStorage.getItem(STORE_KEY); } catch (e) { S.storageOk = false; return null; } },
-    set: function (v) { try { window.localStorage.setItem(STORE_KEY, v); return true; } catch (e) { S.storageOk = false; return false; } },
-    del: function () { try { window.localStorage.removeItem(STORE_KEY); return true; } catch (e) { S.storageOk = false; return false; } }
+  /* ---------- progreso en la cuenta (adaptador) ---------- */
+  /* Identificador aleatorio de este navegador (sin datos personales): permite saber qué dispositivo hizo el último cambio. */
+  var DEVICE = (function () {
+    var v = null;
+    try { v = window.localStorage.getItem(DEVICE_KEY); } catch (e) { /* sin almacenamiento */ }
+    if (!v || !/^[A-Za-z0-9_-]{1,64}$/.test(v)) {
+      v = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      try { window.localStorage.setItem(DEVICE_KEY, v); } catch (e) { /* se usa solo en memoria */ }
+    }
+    return v;
+  })();
+  function signedIn() { return !!S.session && S.session.state === 'signed-in'; }
+  function hasItems() { return !!S.catalog && S.catalog.seasons.some(function (x) { return x.items.length > 0; }); }
+  function canEdit() { return signedIn() && S.loaded && !S.saving; }
+  var ERR_TEXT = {
+    network: 'No se pudo conectar con tu cuenta. Tus marcas siguen aquí, sin guardar: comprueba tu conexión y vuelve a pulsar «Guardar progreso».',
+    auth: 'Tu sesión terminó. Inicia sesión de nuevo para guardar: tus marcas pendientes se conservan en esta página.',
+    limit: 'Tu colección alcanzó el límite de elementos guardables. Escribe al equipo de GEO ARMY.',
+    invalid: 'El servidor rechazó los datos. Recarga la página; si se repite, avisa al equipo de GEO ARMY.',
+    server: 'Hubo un error del servidor al guardar. Tus marcas siguen aquí: inténtalo de nuevo en unos minutos.'
   };
+  function errInfo(e) { var c = e && e.code && ERR_TEXT[e.code] ? e.code : 'server'; return { code: c, text: ERR_TEXT[c] }; }
 
   /* ---------- utilidades ---------- */
   function season() { return S.catalog.seasons.filter(function (s) { return s.id === S.seasonId; })[0]; }
@@ -39,9 +59,17 @@
   /* ---------- cabecera: chips y avisos ---------- */
   function renderChips() {
     var list = [];
-    if (IS_TEST) list.push(chip('test', 'flask', 'TEST · progreso solo en este navegador'));
-    if (!S.catalog) { fill($('m3fChips'), list); return; }
-    if (dirty()) list.push(chip('warn', 'alert', 'Cambios sin guardar'));
+    if (IS_TEST) list.push(chip('test', 'flask', 'TEST · ' + (S.adapter && S.adapter.synthetic ? 'cuenta sintética' + (signedIn() && S.session.label ? ': ' + S.session.label : '') : 'entorno de pruebas')));
+    if (!S.catalog || !hasItems()) { fill($('m3fChips'), list); return; }
+    if (!S.adapter) list.push(chip('err', 'alert', 'Guardado no disponible'));
+    else if (!S.session) list.push(chip('idle', 'info', 'Comprobando sesión…'));
+    else if (!signedIn() && !(S.keptDraft && dirty())) list.push(chip('warn', 'info', 'Sin sesión'));
+    else if (S.saving) list.push(chip('idle', 'info', 'Guardando…'));
+    else if (S.saveError) list.push(chip('err', 'alert', S.saveError.code === 'auth' ? 'Sesión terminada' : 'Error al guardar'));
+    else if (!S.loaded && S.loadError) list.push(chip('err', 'alert', 'Error al cargar tu colección'));
+    else if (!S.loaded) list.push(chip('idle', 'info', 'Cargando tu colección…'));
+    else if (dirty()) list.push(chip('warn', 'alert', 'Cambios sin guardar'));
+    else if (S.loadError) list.push(chip('warn', 'alert', 'No se pudo actualizar'));
     else if (S.saved.savedAt && fmtDate(S.saved.savedAt)) list.push(chip('ok', 'check', 'Guardado · ' + fmtDate(S.saved.savedAt)));
     else list.push(chip('idle', 'info', 'Sin progreso guardado'));
     fill($('m3fChips'), list);
@@ -52,10 +80,26 @@
   }
   function renderBanner() {
     var b = [];
-    if (!S.storageOk) b.push(banner('err', 'alert', 'No se puede guardar en este navegador',
-      'El almacenamiento local está bloqueado o lleno: puedes marcar espíritus, pero el progreso se perderá al cerrar la página.'));
-    if (S.corrupt) b.push(banner('warn', 'alert', 'El progreso guardado no se pudo leer',
-      'Estaba dañado, así que empiezas con la colección vacía. Si guardas ahora, se sustituirá.'));
+    if (S.catalog && hasItems()) {
+      if (!S.adapter) b.push(banner('err', 'alert', 'El guardado de la colección no está disponible',
+        'No hay ningún origen de datos de progreso configurado. Puedes mirar el catálogo, pero no marcar ni guardar.'));
+      else if (S.session && !signedIn()) {
+        var kept = S.keptDraft && dirty();
+        var body = el('div', { class: 'm3f-banner-body' },
+          el('strong', { text: kept ? 'Cerraste sesión con cambios sin guardar' : 'Inicia sesión para marcar y guardar tu colección' }),
+          el('span', { text: (kept ? 'Siguen en esta página mientras no la cierres: vuelve a iniciar sesión con la misma cuenta para guardarlos. ' : '') +
+            'Tu colección se guarda en tu cuenta de GEO ARMY, aparece en todos tus dispositivos y se conserva al cerrar sesión.' + (IS_TEST ? ' En TEST usa el simulador de usuarios, al final de la página.' : '') }));
+        if (!IS_TEST && window.GeoArmyAccount && typeof window.GeoArmyAccount.signInWithTwitch === 'function')
+          body.appendChild(el('button', { type: 'button', class: 'm3f-btn m3f-btn-primary', onclick: function () { window.GeoArmyAccount.signInWithTwitch(); }, text: 'Iniciar sesión con Twitch' }));
+        b.push(el('div', { class: 'm3f-banner m3f-tone-warn', role: 'status' }, icon('info'), body));
+      }
+      if (S.loadError && !S.loaded) b.push(el('div', { class: 'm3f-banner m3f-tone-err', role: 'alert' }, icon('alert'),
+        el('div', { class: 'm3f-banner-body' }, el('strong', { text: 'No se pudo cargar tu colección' }),
+          el('span', { text: S.loadError.code === 'network' ? 'Sin conexión con tu cuenta. Tu progreso guardado no se ha tocado.' : 'Hubo un problema al leer tu colección. Tu progreso guardado no se ha tocado.' }),
+          el('button', { type: 'button', class: 'm3f-btn m3f-btn-primary', onclick: function () { loadProgress(); }, text: 'Reintentar' }))));
+      if (S.saveError) b.push(banner('err', 'alert', S.saveError.code === 'auth' ? 'Tu sesión terminó' : 'No se pudo guardar', S.saveError.text));
+      if (S.notice) b.push(banner(S.notice.tone, S.notice.tone === 'warn' ? 'alert' : 'info', S.notice.title, S.notice.text));
+    }
     fill($('m3fBanner'), b);
   }
 
@@ -118,41 +162,150 @@
     var host = $('m3fEsSave'), s = season();
     if (s.status === 'coming_soon') { host.hidden = true; return; }
     var d = dirty(), note;
-    if (!S.storageOk) note = 'No se puede guardar en este navegador.';
+    if (!S.adapter) note = 'El guardado no está disponible ahora.';
+    else if (!S.session) note = 'Comprobando tu sesión…';
+    else if (!signedIn()) note = 'Inicia sesión para marcar y guardar tu colección.';
+    else if (S.saving) note = 'Guardando tu progreso…';
+    else if (S.saveError) note = 'No se guardó. Tus cambios siguen aquí.';
+    else if (!S.loaded) note = S.loadError ? 'No se pudo cargar tu colección.' : 'Cargando tu colección…';
     else if (d) note = 'Tienes cambios sin guardar. El progreso no se guarda solo.';
     else if (S.savedNote) note = S.savedNote;
-    else note = S.saved.savedAt ? 'Todo guardado.' : 'Marca los espíritus que tienes y pulsa «Guardar progreso».';
+    else note = S.saved.savedAt ? 'Todo guardado en tu cuenta.' : 'Marca los espíritus que tienes y pulsa «Guardar progreso».';
+    if (S.orphans) note += S.orphans === 1 ? ' Se conserva 1 marca de un elemento que ya no está en el catálogo.' : ' Se conservan ' + S.orphans + ' marcas de elementos que ya no están en el catálogo.';
+    var ready = signedIn() && S.loaded && !S.saving;
     var reset = S.confirmReset
       ? el('div', { class: 'm3f-confirm', role: 'alertdialog', 'aria-label': 'Confirmar reinicio' },
-          el('p', { text: '¿Borrar TODO el progreso guardado de todas las temporadas? No se puede deshacer.' }),
+          el('p', { text: '¿Quitar TODAS las marcas de la colección? Se aplicará al pulsar «Guardar progreso»; antes puedes deshacerlo con «Descartar cambios».' }),
           el('div', { class: 'm3f-actions' },
-            el('button', { type: 'button', class: 'm3f-btn m3f-btn-danger', id: 'm3fEsResetOk', onclick: doReset, text: 'Sí, borrar todo' }),
+            el('button', { type: 'button', class: 'm3f-btn m3f-btn-danger', id: 'm3fEsResetOk', onclick: doReset, text: 'Sí, quitar todo' }),
             el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', onclick: function () { S.confirmReset = false; renderSave(); focusId('m3fEsResetAsk'); }, text: 'Cancelar' })))
       : null;
     fill(host, el('div', { class: 'm3f-card m3f-es-savecard' },
       el('p', { class: 'm3f-es-savenote' + (d ? ' is-dirty' : ''), role: 'status', text: note }),
       el('div', { class: 'm3f-actions m3f-es-saveactions' },
-        el('button', { type: 'button', id: 'm3fEsSaveBtn', class: 'm3f-btn m3f-btn-primary', disabled: !d || !S.storageOk ? true : false, onclick: doSave }, icon('save'), el('span', { text: 'Guardar progreso' })),
-        el('button', { type: 'button', id: 'm3fEsDiscard', class: 'm3f-btn m3f-btn-ghost', disabled: !d, onclick: doDiscard }, icon('undo'), el('span', { text: 'Descartar cambios' })),
-        el('button', { type: 'button', id: 'm3fEsResetAsk', class: 'm3f-btn m3f-btn-ghost m3f-es-resetbtn', onclick: function () { S.confirmReset = true; renderSave(); focusId('m3fEsResetOk'); }, text: 'Reiniciar progreso' })),
+        el('button', { type: 'button', id: 'm3fEsSaveBtn', class: 'm3f-btn m3f-btn-primary', disabled: !d || !ready ? true : false, onclick: doSave }, icon('save'), el('span', { text: S.saving ? 'Guardando…' : (S.saveError && d ? 'Reintentar guardado' : 'Guardar progreso') })),
+        el('button', { type: 'button', id: 'm3fEsDiscard', class: 'm3f-btn m3f-btn-ghost', disabled: !d || S.saving, onclick: doDiscard }, icon('undo'), el('span', { text: 'Descartar cambios' })),
+        el('button', { type: 'button', id: 'm3fEsResetAsk', class: 'm3f-btn m3f-btn-ghost m3f-es-resetbtn', disabled: !ready ? true : false, onclick: function () { S.confirmReset = true; renderSave(); focusId('m3fEsResetOk'); }, text: 'Reiniciar progreso' })),
       reset));
     host.hidden = false;
   }
   function focusId(id) { var n = $(id); if (n) n.focus(); }
+  function refreshAll() { renderChips(); renderBanner(); renderStats(); renderSave(); renderGrid(); }
+
   function doSave() {
-    var at = new Date().toISOString(), text = E.serializeProgress(S.draft, S.catalog, at);
-    if (!store.set(text)) { renderBanner(); renderSave(); renderChips(); announce('No se pudo guardar el progreso en este navegador.'); return; }
-    S.saved = E.parseProgress(text, S.catalog).progress; S.draft = E.cloneProgress(S.saved); S.corrupt = false;
-    S.savedNote = 'Progreso guardado' + (IS_TEST ? ' en este navegador (almacenamiento de pruebas aislado).' : ' en este navegador.');
-    renderBanner(); renderChips(); renderSave(); focusId('m3fEsSaveBtn'); announce('Progreso guardado.');
+    if (S.saving || !signedIn() || !S.loaded || !S.adapter) return;
+    var changes = E.diffRows(S.saved, S.draft, S.catalog, S.revs);
+    if (!changes.length) return;
+    var uid = S.session.userId;
+    S.saving = true; S.saveError = null; S.notice = null; S.savedNote = ''; renderChips(); renderBanner(); renderSave(); renderGrid();
+    announce('Guardando tu progreso.');
+    function finish(res) {                                         // aplica lo que el servidor confirmó (aplicado o en conflicto)
+      if (S.session && S.session.userId !== uid) return;
+      E.applyRows(S.saved, S.revs, (res.applied || []).concat(res.conflicts || []), S.catalog);
+      var latest = (res.applied || []).concat(res.conflicts || []).map(function (r) { return r.updated_at; }).filter(Boolean).sort().pop();
+      if (latest && (!S.saved.savedAt || latest > S.saved.savedAt)) S.saved.savedAt = latest;
+    }
+    S.adapter.save(changes, DEVICE).then(function (res) {
+      S.saving = false; finish(res);
+      var conflicts = (res.conflicts || []).filter(function (r) {   // un «conflicto» cuyo valor del servidor ya coincide con lo marcado no lo es
+        return E.isOwned(S.draft, r.season && seasonOf(r), itemOf(r)) !== r.owned || E.isMastered(S.draft, seasonOf(r), itemOf(r)) !== r.mastered;
+      });
+      if (conflicts.length) {
+        S.notice = { tone: 'warn', title: 'Otro dispositivo cambió ' + conflicts.length + (conflicts.length === 1 ? ' espíritu' : ' espíritus'),
+          text: 'No se sobrescribió nada. Se conservaron tus marcas pendientes sobre lo último guardado: revísalas y vuelve a pulsar «Guardar progreso».' };
+        S.savedNote = '';
+        announce('Hay ' + conflicts.length + ' cambios en conflicto con otro dispositivo. Revisa y vuelve a guardar.');
+      } else {
+        S.savedNote = 'Progreso guardado en tu cuenta' + (S.adapter.synthetic ? ' (cuenta sintética de pruebas).' : '.');
+        announce('Progreso guardado.');
+      }
+      refreshAll(); focusId('m3fEsSaveBtn');
+    }, function (e) {
+      S.saving = false; if (e && e.partial) finish(e.partial);
+      S.saveError = errInfo(e);
+      if (S.saveError.code === 'auth') { S.keptDraft = true; S.session = { state: 'signed-out' }; }
+      refreshAll(); announce('No se pudo guardar el progreso.'); focusId('m3fEsSaveBtn');
+    });
+  }
+  /* Una fila del servidor → (temporada, id de tarjeta) del catálogo actual. */
+  function seasonOf(r) { return r.season; }
+  function itemOf(r) {
+    var sn = S.catalog.seasons.filter(function (x) { return x.id === r.season; })[0];
+    var it = sn && sn.items.filter(function (i) { return i.spiritId === r.spirit && i.variant === r.variant; })[0];
+    return it ? it.id : null;
   }
   function doDiscard() {
-    S.draft = E.cloneProgress(S.saved); S.savedNote = 'Cambios descartados.';
-    render(); announce('Cambios descartados.');
+    S.draft = E.cloneProgress(S.saved); S.savedNote = 'Cambios descartados.'; S.notice = null; S.saveError = null;
+    refreshAll(); announce('Cambios descartados.');
   }
   function doReset() {
-    store.del(); S.saved = E.emptyProgress(); S.draft = E.emptyProgress(); S.confirmReset = false; S.corrupt = false; S.savedNote = 'Progreso reiniciado.';
-    renderBanner(); render(); announce('Progreso reiniciado.');
+    S.draft = E.emptyProgress(); S.confirmReset = false; S.notice = null;
+    S.savedNote = dirty() ? 'Marcas quitadas. Pulsa «Guardar progreso» para confirmarlo o «Descartar cambios» para deshacerlo.' : 'No había marcas que quitar.';
+    refreshAll(); announce('Marcas quitadas. Falta guardar.');
+  }
+
+  /* ---------- carga y sincronización con la cuenta ---------- */
+  function resetProgress() {
+    S.saved = E.emptyProgress(); S.draft = E.emptyProgress(); S.revs = {}; S.orphans = 0; S.loaded = false; S.keptDraft = false;
+    S.saveError = null; S.loadError = null; S.notice = null; S.savedNote = ''; S.confirmReset = false;
+  }
+  function applySession(sess) {
+    var prevOwner = S.owner;
+    S.session = sess;
+    if (sess.state === 'signed-in') {
+      if (prevOwner && prevOwner !== sess.userId) resetProgress();        // otra cuenta: jamás se arrastran marcas ni cambios ajenos
+      S.owner = sess.userId; S.saveError = null;
+      loadProgress();
+    } else if (S.loaded && dirty()) {
+      S.keptDraft = true;                                                 // se conservan en memoria SOLO para la misma cuenta
+    } else { resetProgress(); S.owner = null; }
+    if (S.catalog) { if (hasItems()) { refreshAll(); } }
+  }
+  function loadProgress() {
+    if (!S.catalog || !S.adapter || !signedIn() || S.loading || S.saving || !hasItems()) return;
+    var uid = S.session.userId, first = !S.loaded;
+    S.loading = true; S.loadError = null; if (first) { renderChips(); renderBanner(); renderSave(); renderGrid(); }
+    S.adapter.load().then(function (res) {
+      S.loading = false; S.lastRefresh = Date.now();
+      if (!signedIn() || S.session.userId !== uid) return;                // la sesión cambió mientras se cargaba: se descarta
+      var server = E.rowsToProgress(res.rows, S.catalog);
+      if (first && !S.keptDraft) {
+        S.saved = server.progress; S.draft = E.cloneProgress(server.progress);
+      } else {
+        var wasDirty = dirty(), rb = E.rebase(S.saved, S.draft, server.progress, S.catalog);
+        S.saved = server.progress; S.draft = rb.draft; S.keptDraft = false;
+        if (rb.conflicts) {
+          S.notice = { tone: 'warn', title: 'Otro dispositivo cambió ' + rb.conflicts + (rb.conflicts === 1 ? ' espíritu' : ' espíritus') + ' que también tocaste',
+            text: 'Se conservaron tus marcas pendientes sobre lo último guardado. Revísalas y pulsa «Guardar progreso» si son las correctas.' };
+          announce('Hay cambios de otro dispositivo en espíritus que también tocaste. Revisa tus marcas.');
+        } else if (rb.remoteChanges) {
+          S.notice = null;
+          S.savedNote = wasDirty ? 'Se actualizó desde otro dispositivo; tus cambios pendientes se mantienen.' : 'Colección actualizada desde otro dispositivo.';
+          announce('Colección actualizada desde otro dispositivo.');
+        }
+      }
+      S.revs = server.revs; S.orphans = server.orphans; S.loaded = true; S.owner = uid;
+      refreshAll();
+    }, function (e) {
+      S.loading = false; S.lastRefresh = Date.now();
+      if (e && e.code === 'auth') { S.session = { state: 'signed-out' }; if (S.loaded && dirty()) S.keptDraft = true; else resetProgress(); }
+      else S.loadError = { code: (e && e.code) || 'server' };
+      refreshAll();
+    });
+  }
+  /* Sincronización entre dispositivos: al volver a la pestaña, al recuperar la conexión y cuando otro dispositivo guarda. */
+  function softRefresh(force) {
+    if (!S.loaded || S.loading || S.saving || !signedIn()) return;
+    if (!force && Date.now() - S.lastRefresh < 4000) return;
+    loadProgress();
+  }
+  function startSession() {
+    if (!S.adapter) { refreshAll(); return; }
+    S.adapter.session().then(applySession, function (e) { S.session = { state: 'signed-out' }; S.loadError = { code: (e && e.code) || 'server' }; if (S.catalog) refreshAll(); });
+    S.adapter.onSession(applySession);
+    if (typeof S.adapter.onRemote === 'function') S.adapter.onRemote(function () { softRefresh(true); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') softRefresh(false); });
+    window.addEventListener('online', function () { softRefresh(true); });
   }
 
   /* ---------- buscador y filtros ---------- */
@@ -199,7 +352,7 @@
   }
   function check(item, kind, on) {
     var id = 'es-' + kind + '-' + item.id, label = kind === 'owned' ? 'Conseguido' : 'Dominado';
-    var input = el('input', { type: 'checkbox', id: id, 'data-id': item.id, 'data-kind': kind, checked: on ? true : false, 'aria-label': label + ': ' + item.name });
+    var input = el('input', { type: 'checkbox', id: id, 'data-id': item.id, 'data-kind': kind, checked: on ? true : false, disabled: canEdit() ? false : true, 'aria-label': label + ': ' + item.name });
     input.addEventListener('change', onToggle);
     return el('label', { class: 'm3f-es-check m3f-es-check--' + kind, for: id }, input, el('span', { class: 'm3f-es-box', 'aria-hidden': 'true' }, icon('check')), el('span', { text: label }));
   }
@@ -216,11 +369,12 @@
     setVar(c, '--vc', vcolor); return c;
   }
   function onToggle(e) {
+    if (!canEdit()) { e.target.checked = !e.target.checked; return; }
     var id = e.target.getAttribute('data-id'), kind = e.target.getAttribute('data-kind'), on = e.target.checked;
     if (kind === 'owned') E.setOwned(S.draft, S.seasonId, id, on); else E.setMastered(S.draft, S.seasonId, id, on);
-    S.savedNote = ''; S.confirmReset = false;
+    S.savedNote = ''; S.confirmReset = false; S.saveError = null; S.notice = null;
     var keep = e.target.id;
-    renderChips(); renderStats(); renderSave(); renderGrid();
+    renderChips(); renderBanner(); renderStats(); renderSave(); renderGrid();
     focusId(keep);
   }
   function renderGrid() {
@@ -283,9 +437,10 @@
       'Cada tarjeta es un espíritu en una variante (las variantes las define el catálogo). «Conseguido» y «Dominado» se marcan por separado en cada una.',
       'Dominar un espíritu implica tenerlo: al marcar «Dominado» se marca también «Conseguido», y al quitar «Conseguido» se quita «Dominado».',
       'El porcentaje de colección es conseguidos ÷ total de espíritus de la colección.',
-      'Tus marcas NO se guardan solas: pulsa «Guardar progreso». ' + (IS_TEST ? 'En TEST se guardan solo en este navegador, en un almacenamiento aislado de pruebas.' : 'Se guardan solo en este navegador.') + ' No se envían a ningún servidor ni dan recompensas.',
+      'Tus marcas NO se guardan solas: pulsa «Guardar progreso». Se guardan en tu cuenta de GEO ARMY (hace falta iniciar sesión), aparecen en todos tus dispositivos y se conservan al cerrar sesión. Nadie más puede ver ni cambiar tu colección. No dan recompensas.' + (IS_TEST ? ' En TEST se usa una cuenta sintética y un servidor simulado en este navegador.' : ''),
+      'Si guardas desde dos dispositivos a la vez, nada se sobrescribe en silencio: la página te avisa de lo que cambió en el otro y conserva tus marcas pendientes para que las revises.',
       'Mientras no haya espíritus publicados (hoy, la colección de Infinite S1) se muestra «Próximamente»: no se inventan espíritus, cantidades ni variantes.',
-      'Los espíritus nuevos se añaden desde el catálogo (data/espiritus.json) sin tocar la página: tu progreso guardado se conserva.'
+      'Los espíritus nuevos se añaden desde el catálogo (data/espiritus.json) sin tocar la página. Cuando el catálogo cambia, tu progreso se conserva: las marcas de elementos retirados se guardan igualmente por si vuelven.'
     ];
     fill($('m3fEsRules'), r.map(function (t) { return el('li', { text: t }); }));
   }
@@ -296,12 +451,12 @@
     fetch(CATALOG_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (raw) {
         S.catalog = E.normalizeCatalog(raw);
-        var parsed = E.parseProgress(store.get(), S.catalog); S.corrupt = parsed.corrupt;
-        S.saved = parsed.progress; S.draft = E.cloneProgress(S.saved);
+        resetProgress();
         var want = (location.hash || '').replace('#', '');
         var first = S.catalog.seasons.filter(function (s) { return s.status === 'available'; })[0] || S.catalog.seasons[0];
         S.seasonId = S.catalog.seasons.some(function (s) { return s.id === want; }) ? want : first.id;
         renderSeasons(); setupTools(); render();
+        if (S.session && signedIn()) { S.owner = null; loadProgress(); }
       })
       .catch(function () { S.catalog = null; showError(); });
   }
@@ -314,6 +469,8 @@
       if (S.catalog && want !== S.seasonId && S.catalog.seasons.some(function (x) { return x.id === want; })) selectSeason(want, false);
     });
     window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+    S.adapter = P && P.pick ? P.pick() : null;
+    startSession();
     renderChips(); load();
   }
   window.GeoArmyEspiritusUI = { reload: load, state: S };

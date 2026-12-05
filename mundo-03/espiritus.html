@@ -113,6 +113,10 @@
         <p class="m3f-fineprint" id="m3fEsLegal">Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic.</p>
       </section>
 
+      <!-- GAF-TEST:BEGIN -->
+      <details class="m3f-es-sim"><summary>Simulador TEST · usuarios sintéticos</summary><div id="m3fEsSim"></div></details>
+      <!-- GAF-TEST:END -->
+
       <div id="m3fLive" class="m3f-sr" aria-live="polite" role="status"></div>
       <noscript><p class="m3f-fineprint">Esta página necesita JavaScript para mostrar la colección.</p></noscript>
     </main>
@@ -122,8 +126,15 @@
   <script src="../js/geoarmy-account.js"></script>
   <script src="js/mundo-03.js"></script>
   <script src="js/m3f-ui.js"></script>
-  <!-- Catálogo (data/espiritus.json) + progreso: esta página no usa estadísticas de Fortnite ni adaptadores -->
+  <!-- Catálogo (data/espiritus.json) + progreso por usuario en la cuenta de GEO ARMY (adaptador; sin estadísticas de Fortnite) -->
   <script src="js/fortnite-espiritus.js"></script>
+  <script src="js/espiritus-progress.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/espiritus-progress-mock.js"></script>
+  <!-- GAF-TEST:END -->
   <script src="js/espiritus.js"></script>
+  <!-- GAF-TEST:BEGIN -->
+  <script src="js/espiritus-sim.js"></script>
+  <!-- GAF-TEST:END -->
 </body>
 </html>

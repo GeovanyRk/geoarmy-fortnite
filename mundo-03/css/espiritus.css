@@ -145,3 +145,7 @@
 }
 @media (max-width:360px){.m3f-es-grid{gap:8px}.m3f-es-name{font-size:12.5px}.m3f-es-check{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.m3f-skel{animation:none}.m3f-es-card,.m3f-es-vtile,.m3f-es-art img{transition:none}.m3f-es-card:hover{transform:none}}
+
+/* Simulador TEST (solo en la maqueta): plegado al final de la página, no altera el diseño aprobado */
+.m3f-es-sim{margin:18px 0 0;font:500 12px Inter,system-ui,sans-serif;color:#ffe3a0}
+.m3f-es-sim>summary{cursor:pointer;padding:6px 2px}
