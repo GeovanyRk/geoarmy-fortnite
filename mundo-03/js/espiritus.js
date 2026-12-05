@@ -41,6 +41,7 @@
   var ERR_TEXT = {
     network: 'No se pudo conectar con tu cuenta. Tus marcas siguen aquí, sin guardar: comprueba tu conexión y vuelve a pulsar «Guardar progreso».',
     auth: 'Tu sesión terminó. Inicia sesión de nuevo para guardar: tus marcas pendientes se conservan en esta página.',
+    rate: 'Has guardado muchas veces en poco tiempo. Espera un minuto y vuelve a pulsar «Guardar progreso».',
     limit: 'Tu colección alcanzó el límite de elementos guardables. Escribe al equipo de GEO ARMY.',
     invalid: 'El servidor rechazó los datos. Recarga la página; si se repite, avisa al equipo de GEO ARMY.',
     server: 'Hubo un error del servidor al guardar. Tus marcas siguen aquí: inténtalo de nuevo en unos minutos.'
@@ -199,7 +200,8 @@
     var changes = E.diffRows(S.saved, S.draft, S.catalog, S.revs);
     if (!changes.length) return;
     var uid = S.session.userId;
-    S.saving = true; S.saveError = null; S.notice = null; S.savedNote = ''; renderChips(); renderBanner(); renderSave(); renderGrid();
+    var operation = {};
+    S.saving = operation; S.saveError = null; S.notice = null; S.savedNote = ''; renderChips(); renderBanner(); renderSave(); renderGrid();
     announce('Guardando tu progreso.');
     function finish(res) {                                         // aplica lo que el servidor confirmó (aplicado o en conflicto)
       if (S.session && S.session.userId !== uid) return;
@@ -207,7 +209,8 @@
       var latest = (res.applied || []).concat(res.conflicts || []).map(function (r) { return r.updated_at; }).filter(Boolean).sort().pop();
       if (latest && (!S.saved.savedAt || latest > S.saved.savedAt)) S.saved.savedAt = latest;
     }
-    S.adapter.save(changes, DEVICE).then(function (res) {
+    S.adapter.save(changes, DEVICE, uid).then(function (res) {
+      if (S.saving !== operation) return;
       S.saving = false; finish(res);
       var conflicts = (res.conflicts || []).filter(function (r) {   // un «conflicto» cuyo valor del servidor ya coincide con lo marcado no lo es
         return E.isOwned(S.draft, r.season && seasonOf(r), itemOf(r)) !== r.owned || E.isMastered(S.draft, seasonOf(r), itemOf(r)) !== r.mastered;
@@ -223,6 +226,7 @@
       }
       refreshAll(); focusId('m3fEsSaveBtn');
     }, function (e) {
+      if (S.saving !== operation) return;
       S.saving = false; if (e && e.partial) finish(e.partial);
       S.saveError = errInfo(e);
       if (S.saveError.code === 'auth') { S.keptDraft = true; S.session = { state: 'signed-out' }; }
@@ -248,6 +252,7 @@
 
   /* ---------- carga y sincronización con la cuenta ---------- */
   function resetProgress() {
+    S.saving = false; S.loading = false;
     S.saved = E.emptyProgress(); S.draft = E.emptyProgress(); S.revs = {}; S.orphans = 0; S.loaded = false; S.keptDraft = false;
     S.saveError = null; S.loadError = null; S.notice = null; S.savedNote = ''; S.confirmReset = false;
   }
@@ -265,9 +270,10 @@
   }
   function loadProgress() {
     if (!S.catalog || !S.adapter || !signedIn() || S.loading || S.saving || !hasItems()) return;
-    var uid = S.session.userId, first = !S.loaded;
-    S.loading = true; S.loadError = null; if (first) { renderChips(); renderBanner(); renderSave(); renderGrid(); }
+    var uid = S.session.userId, first = !S.loaded, operation = {};
+    S.loading = operation; S.loadError = null; if (first) { renderChips(); renderBanner(); renderSave(); renderGrid(); }
     S.adapter.load().then(function (res) {
+      if (S.loading !== operation) return;
       S.loading = false; S.lastRefresh = Date.now();
       if (!signedIn() || S.session.userId !== uid) return;                // la sesión cambió mientras se cargaba: se descarta
       var server = E.rowsToProgress(res.rows, S.catalog);
@@ -289,6 +295,7 @@
       S.revs = server.revs; S.orphans = server.orphans; S.loaded = true; S.owner = uid;
       refreshAll();
     }, function (e) {
+      if (S.loading !== operation) return;
       S.loading = false; S.lastRefresh = Date.now();
       if (e && e.code === 'auth') { S.session = { state: 'signed-out' }; if (S.loaded && dirty()) S.keptDraft = true; else resetProgress(); }
       else S.loadError = { code: (e && e.code) || 'server' };

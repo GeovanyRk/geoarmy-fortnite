@@ -53,9 +53,10 @@
       });
     },
 
-    save: function (changes, device) {
+    save: function (changes, device, expectedUser) {
       return later(function () {
         var s = guard();
+        if (expectedUser != null && s.userId !== expectedUser) throw fail('auth', 'session_changed');   // como el servidor: la cuenta esperada es una precondición
         if (device != null && !DEV_RE.test(device)) throw fail('invalid', 'invalid_device');
         if (!Array.isArray(changes)) throw fail('invalid', 'invalid_changes');
         if (changes.length > MAX_CHANGES) throw fail('invalid', 'too_many_changes');

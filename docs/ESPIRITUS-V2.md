@@ -1,6 +1,6 @@
 # Espíritus V2 — ficha, compartir colección y Administrador de catálogo
 
-Ampliación de la sección **Espíritus** (solo **Infinite S1**) de Mundo 03, en `geoarmy-fortnite` (entorno TEST). Mantiene el diseño e identidad propios de GEO ARMY; no copia código ni imágenes de terceros (la referencia, fnsprites.info, solo inspira la *funcionalidad*). **No toca** producción, Supabase, Tracker, economía, XP, los siete pines ni el escenario, ni las RPC/SQL ni el adaptador de persistencia (`espiritus-progress*.js`).
+Ampliación de la sección **Espíritus** (solo **Infinite S1**) de Mundo 03, en `geoarmy-fortnite` (entorno TEST). Mantiene el diseño e identidad propios de GEO ARMY; no copia código ni imágenes de terceros (la referencia, fnsprites.info, solo inspira la *funcionalidad*). **No toca** producción, Supabase, Tracker, economía, XP, los siete pines ni el escenario. V2 por sí sola no modificó las RPC/SQL ni el adaptador de persistencia; la versión unificada con el guardado permanente se describe en `ESPIRITUS-PROGRESO.md` (sección «Integración con Espíritus V2»).
 
 El **JSON sigue siendo la fuente oficial** del catálogo (`mundo-03/data/espiritus.json`).
 
@@ -21,7 +21,7 @@ Schema 2 solo **añade campos opcionales**; un catálogo schema 1 sigue funciona
 El dato de la **variante sustituye** al del espíritu campo a campo (p. ej. una variante «Gold» con otra rareza).
 
 ### Contrato y validación (punto de coordinación con la validación del servidor)
-Para que ChatGPT de escritorio alinee la validación del servidor con el catálogo, el contrato es **uno solo**:
+Para que la validación del servidor (lista `spirit_collection_private.catalog` de la candidata de guardado) y el catálogo no diverjan, el contrato es **uno solo**:
 - **Estructura:** `mundo-03/data/espiritus.schema.json` (JSON Schema 2020-12; `unevaluatedProperties:false` en espíritu e ítem).
 - **Reglas que JSON Schema no expresa** (unicidad, referencias, fechas reales, límites, imágenes): `GeoArmyEspiritus.validateCatalog(raw, {onlySeasons, imageExists})` en `js/fortnite-espiritus.js` — el *mismo* validador que usan el administrador y la CLI.
 - **CLI:** `node tools/validate-espiritus-catalog.js [archivo] [--root dir] [--allow-other-seasons] [--strict]` (por defecto solo `infinite-s1`; sale 0 válido · 1 errores/avisos con `--strict` · 2 no se pudo leer).
@@ -61,7 +61,7 @@ Se **bloquea** mientras haya errores de validación (el JSON sale como `espiritu
 ### Flujo recomendado
 1. Abrir el administrador → «Cargar catálogo publicado» (fija los ids protegidos).
 2. Declarar variantes/rarezas reales; añadir espíritus con sus datos e imágenes (con permiso verificado y `imageCredit` completo).
-3. Cuando el estado sea correcto: exportar paquete → descomprimir en la raíz del repo → `node tools/validate-espiritus-catalog.js --strict` y `python3 tools/verify-espiritus-catalog.py` → PR.
+3. Cuando el estado sea correcto: exportar paquete → descomprimir en la raíz del repo → `node tools/validate-espiritus-catalog.js --strict`, `python3 tools/verify-espiritus-catalog.py` y `node tools/generate-espiritus-catalog-sql.cjs` (regenera la lista de escritura del servidor) → PR.
 
 ## 5. Pruebas (locales, datos ficticios fuera del repo)
 Ficha + compartir 41 · Administrador 45 (ids bloqueados/duplicados/inválidos, WebP, ZIP íntegro y su contenido, bloqueos, sin red externa, móvil) · librería/validador 32 · esquema JSON (ajv) 7 · regresiones: persistencia 49, Espíritus 122, Historial 99, Ranking 106 · en el repo: `tools/test-espiritus-progreso.js` (13) · `tools/verify-isolation.py` OK · `prepare-for-production.py` omite el administrador. Ningún dato ficticio está en el repo.
@@ -70,5 +70,5 @@ Ficha + compartir 41 · Administrador 45 (ids bloqueados/duplicados/inválidos, 
 1. Permiso/fuente de las imágenes de Infinite (el administrador exige documentarlo en `imageCredit`).
 2. Datos reales del catálogo de Infinite S1 (no se inventó ninguno: sigue «Próximamente»).
 3. Confirmar las definiciones de «me faltan» / «me falta dominar» y el texto/branding del PNG compartido (y si debe incluir una URL).
-4. Coordinar con ChatGPT de escritorio la validación del servidor usando el contrato de la sección 1.
+4. La validación del servidor ya existe en la candidata de guardado (`spirit_collection_private.catalog`, generada con `tools/generate-espiritus-catalog-sql.cjs`, que usa `validateCatalog`); su aplicación en Supabase espera la autorización del propietario.
 5. Si se quiere publicar la ficha y «Compartir» en producción: añadir `js/espiritus-ficha.js`, `js/espiritus-share.js`, `data/espiritus.schema.json` y `tools/validate-espiritus-catalog.js` a la lista (ver `INTEGRACION-A-PRODUCCION.md`).
