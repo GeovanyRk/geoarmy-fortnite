@@ -1,7 +1,7 @@
 -- Pruebas de la migración 005 (consulta voluntaria de listas de deseos). Tras 001 + 004 + 005 y los asistentes de 01_tests.sql.
 -- Usuarios SINTÉTICOS: Ana (…0a), Beto (…0b), Cleo (…0c).
 insert into spirit_collection_private.catalog values ('infinite-s1','fin','infinito'), ('infinite-s1','nox','infinito'), ('infinite-s1','cammo','infinito');
-create table public.profiles (id uuid primary key, display_name text, avatar_url text);
+create table if not exists public.profiles (id uuid primary key, display_name text, avatar_url text);
 insert into auth.users (id, email) values ('00000000-0000-4000-8000-00000000000c', 'test_cleo@example.invalid');
 insert into auth.sessions (id, user_id) values ('00000000-0000-4000-8000-00000000000c', '00000000-0000-4000-8000-00000000000c');
 insert into public.profiles values

@@ -9,9 +9,9 @@ Validada en un Supabase TEST local independiente. Para producción se requiere a
 | `003_espiritus_retencion.sql` | Tarea de `pg_cron` diaria a las 04:25 según `cron.timezone`, UTC por defecto |
 | `004_espiritus_deseos.sql` | **Lista de deseos** (aditiva sobre 001): columna `wished`, regla «conseguido ⇒ no deseado», historial `old/new_wished`; reemplaza `spirit_collection_get` y `apply_changes` con las mismas firmas. Un cliente que no envía `wished` conserva el valor guardado |
 | `004_espiritus_deseos.rollback.sql` | Restaura las funciones de 001 y elimina las columnas de deseos (se pierden las marcas de deseo: exportarlas antes) |
-| `006_espiritus_candado_owner.sql` | **Candado OWNER**: toda RPC exige `public.ga_is_my_owner_v1()` (existe en producción); núcleos `*_core` y `assert_owner` sin permisos para clientes. Aplicar tras 001–005 |
-| `006_espiritus_candado_owner.rollback.sql` | Deshace el candado (aplicar antes que la reversión de 005) |
-| `test/07_candado.sql` | 31 pruebas: usuario normal bloqueado en las 12 rutas, núcleos inaccesibles, anon/service_role, OWNER intacto |
+| `006_espiritus_candado_owner.sql` | **Candado de acceso con modos `owner`/`public`** (valor inicial `owner`): toda RPC exige acceso según el modo; en `public` cualquier miembro autenticado (con fila en `public.profiles`) gestiona SOLO lo suyo. Solo el OWNER cambia el modo con `public.spirit_access_set_v1('owner'\|'public')`. Núcleos `*_core`, `assert_*` y la configuración sin permisos para clientes. Aplicar tras 001–005 |
+| `006_espiritus_candado_owner.rollback.sql` | Deshace el candado y la configuración (aplicar antes que la reversión de 005; tras revertir, las RPC quedan abiertas a todo usuario autenticado) |
+| `test/07_candado.sql` | 95 pruebas: usuario normal bloqueado en las 12 rutas (modo owner), núcleos inaccesibles, anon/service_role, cambio de modo solo OWNER, modo public (acceso propio, aislamiento entre cuentas, sin perfil bloqueado, límite 30/min, consentimiento voluntario desactivado por defecto) y vuelta a owner |
 | `test/05_wishlist.sql` | 19 pruebas de 004 (se ejecutan en `run-tests.sh` sobre una base con 001+004; incluye 30 guardados/minuto, aislamiento y reversión) |
 | `001_espiritus_progreso.rollback.sql` | Retira la tarea y borra tablas, marcas e historial de Espíritus. Exportar los datos antes de revertir |
 | `test/04_http.mjs` | Supabase Auth real, PostgREST y pruebas de concurrencia, RLS y sesiones |

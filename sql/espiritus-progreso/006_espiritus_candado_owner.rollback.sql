@@ -1,5 +1,10 @@
--- Reversión de 006: devuelve cada operación a su nombre y envoltura anteriores (sin candado OWNER). Ejecutar ANTES que la reversión de 005.
+-- Reversión de 006: devuelve cada operación a su nombre y envoltura anteriores (sin candado de acceso). Ejecutar ANTES que la reversión de 005.
+-- ATENCIÓN: tras revertir, cualquier usuario autenticado vuelve a poder usar las RPC; hacerlo solo si 001–005 se revierten también o el modo es otro cierre.
 begin;
+drop function public.spirit_access_v1();
+drop function public.spirit_access_set_v1(text);
+drop function spirit_collection_private.access_state();
+drop function spirit_collection_private.access_set(text);
 drop function public.spirit_collection_get();
 drop function public.spirit_wishlist_sharing_get();
 drop function spirit_collection_private.get();
@@ -30,7 +35,10 @@ create function public.spirit_wishlist_members() returns jsonb language sql secu
 begin atomic select spirit_collection_private.members_list(); end;
 create function public.spirit_wishlist_member_get(p_member uuid) returns jsonb language sql security invoker set search_path = ''
 begin atomic select spirit_collection_private.member_get(p_member); end;
+drop function spirit_collection_private.assert_access();
+drop function spirit_collection_private.access_role();
 drop function spirit_collection_private.assert_owner();
+drop table spirit_collection_private.access_config;
 revoke all on all functions in schema spirit_collection_private from public, anon, authenticated, service_role;
 grant execute on function spirit_collection_private.save(jsonb, uuid, uuid, text) to authenticated;
 grant execute on function spirit_collection_private.sharing_set(boolean, uuid, uuid) to authenticated;
