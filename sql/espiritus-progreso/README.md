@@ -9,6 +9,9 @@ Validada en un Supabase TEST local independiente. Para producción se requiere a
 | `003_espiritus_retencion.sql` | Tarea de `pg_cron` diaria a las 04:25 según `cron.timezone`, UTC por defecto |
 | `004_espiritus_deseos.sql` | **Lista de deseos** (aditiva sobre 001): columna `wished`, regla «conseguido ⇒ no deseado», historial `old/new_wished`; reemplaza `spirit_collection_get` y `apply_changes` con las mismas firmas. Un cliente que no envía `wished` conserva el valor guardado |
 | `004_espiritus_deseos.rollback.sql` | Restaura las funciones de 001 y elimina las columnas de deseos (se pierden las marcas de deseo: exportarlas antes) |
+| `006_espiritus_candado_owner.sql` | **Candado OWNER**: toda RPC exige `public.ga_is_my_owner_v1()` (existe en producción); núcleos `*_core` y `assert_owner` sin permisos para clientes. Aplicar tras 001–005 |
+| `006_espiritus_candado_owner.rollback.sql` | Deshace el candado (aplicar antes que la reversión de 005) |
+| `test/07_candado.sql` | 31 pruebas: usuario normal bloqueado en las 12 rutas, núcleos inaccesibles, anon/service_role, OWNER intacto |
 | `test/05_wishlist.sql` | 19 pruebas de 004 (se ejecutan en `run-tests.sh` sobre una base con 001+004; incluye 30 guardados/minuto, aislamiento y reversión) |
 | `001_espiritus_progreso.rollback.sql` | Retira la tarea y borra tablas, marcas e historial de Espíritus. Exportar los datos antes de revertir |
 | `test/04_http.mjs` | Supabase Auth real, PostgREST y pruebas de concurrencia, RLS y sesiones |

@@ -471,10 +471,34 @@
   /* ---------- render principal ---------- */
   function render() {
     var s = season(); $('m3fEsMain').setAttribute('aria-busy', 'false');
-    renderChips(); renderBanner(); renderCredit();
+    renderChips(); renderBanner(); renderCredit(); renderPending();
     if (s.status === 'coming_soon') { showComing(s); return; }
     $('m3fEsTools').hidden = false; fill($('m3fEsState')); $('m3fEsState').className = 'm3f-es-state';
     renderView(); renderStats(); renderSave(); renderCalendar(); renderMembers(); renderGrid();
+  }
+  /* ---------- espíritus anunciados sin combinación espíritu–variante confirmada (solo lectura: sin tarjeta, sin marcas, sin guardado) ---------- */
+  function renderPending() {
+    var host = $('m3fEsPending'); if (!host) return;
+    var s = S.catalog && season(), list = (s && s.pending) || [];
+    if (!list.length) { host.hidden = true; fill(host); return; }
+    var src = {}; (S.catalog.sources || []).forEach(function (x) { src[x.id] = x; });
+    var rows = list.map(function (p) {
+      var i = p.info || {};
+      return el('li', { class: 'm3f-cal-row' }, el('strong', { text: p.name }),
+        i.generationLabel ? el('span', { class: 'm3f-cal-type', text: i.generationLabel }) : null,
+        i.ability && i.ability.text ? el('span', { class: 'm3f-dim m3f-cal-note', text: (i.ability.name ? i.ability.name + ': ' : '') + i.ability.text }) : null);
+    });
+    var vars = (S.catalog.variants || []).filter(function (v) { return v.effect; }).map(function (v) {
+      return el('li', { class: 'm3f-cal-row' }, el('strong', { text: v.label }), el('span', { class: 'm3f-dim m3f-cal-note', text: v.effect }));
+    });
+    var used = {}; list.forEach(function (p) { if (p.info && p.info.source) used[p.info.source] = true; }); (S.catalog.variants || []).forEach(function (v) { if (v.source) used[v.source] = true; });
+    var notes = Object.keys(used).map(function (id) { var x = src[id]; if (!x) return null;
+      return el('p', { class: 'm3f-fineprint' }, 'Fuente de los datos: ', x.url ? el('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer', text: x.label }) : x.label, x.date ? ' (' + E.formatDate(x.date) + ')' : '', x.note ? '. ' + x.note : ''); });
+    var kids = [el('h2', { class: 'm3f-hs-sub', id: 'm3fEsPendTitle', text: 'Espíritus anunciados · variantes por confirmar' }),
+      el('p', { class: 'm3f-dim', text: 'Todavía no están confirmadas las combinaciones de espíritu y variante, así que por ahora no se pueden marcar ni guardar. Rareza, imágenes y fechas siguen pendientes.' }),
+      el('ul', { class: 'm3f-cal-list' }, rows)];
+    if (vars.length) kids.push(el('h3', { class: 'm3f-cal-weekhead', text: 'Variantes anunciadas' }), el('ul', { class: 'm3f-cal-list' }, vars));
+    fill(host, kids.concat(notes)); host.hidden = false;
   }
   /* ---------- calendario semanal de llegadas, regresos y retiradas (solo con fechas del catálogo; nunca inventadas) ---------- */
   function renderCalendar() {

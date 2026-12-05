@@ -36,6 +36,7 @@
     if (err && err.code && !err.status && typeof err.code === 'string' && /^(auth|network|rate|limit|invalid|server|unavailable)$/.test(err.code)) return err;
     var msg = String((err && (err.message || err.error_description)) || ''), code = String((err && err.code) || ''), status = err && err.status;
     if (msg === 'not_authenticated' || code === '28000' || status === 401 || code === 'PGRST301' || /jwt|not authenticated|invalid token/i.test(msg)) return fail('auth', msg);
+    if (msg === 'forbidden' || code === '42501' || status === 403) return fail('unavailable', msg);   // candado OWNER (006): sin acceso
     if (msg === 'rate_limited' || code === 'rate_limited' || status === 429) return fail('rate', msg);
     if (msg === 'collection_limit' || code === '54000') return fail('limit', msg);
     if (/^(invalid_|too_many_changes)/.test(msg) || code === '22023') return fail('invalid', msg);

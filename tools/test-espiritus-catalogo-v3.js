@@ -100,25 +100,37 @@ ok('ficha: generación, ubicación, habilidad y obtención solo si existen', () 
   const f = E.itemFacts(E.normalizeCatalog(c).seasons[0].items[0]).map(x => x.key); assert.deepStrictEqual(f, ['variant', 'generation', 'ability', 'obtain', 'location', 'availability']);
   assert.deepStrictEqual(E.itemFacts(E.normalizeCatalog(base()).seasons[0].items[2]).map(x => x.key), ['variant', 'generation', 'availability']);
 });
-ok('catálogo real: 10 espíritus comunicados, nada inventado (todo lo demás pendiente)', () => {
+ok('catálogo real: 10 espíritus con habilidad y fuente, SIN combinaciones ni datos inventados', () => {
   const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real), s = c.seasons[0];
-  assert.deepStrictEqual(s.spirits.map(x => x.name), ['Fin', 'Nox', 'Stitchup', 'Fixem', 'Dirk', 'Maddival', 'Specks', 'Burdie', 'Durrry', 'Cammo']);
+  assert.deepStrictEqual(s.pending.map(x => x.name), ['Fin', 'Nox', 'Stitchup', 'Fixem', 'Dirk', 'Maddival', 'Specks', 'Burdie', 'Durrry', 'Cammo']);
   assert.deepStrictEqual(c.variants.map(x => x.label), ['Infinito', 'De vuelta']);
-  assert.strictEqual(s.items.length, 10); assert.strictEqual(s.calendar.length, 0); assert.strictEqual(s.status, 'available');
-  s.items.forEach(i => { assert.strictEqual(i.image, null); assert.strictEqual(i.availability, null);
-    ['rarity', 'ability', 'obtain', 'location', 'added', 'availabilityNote'].forEach(k => assert.ok(!(k in i.info), k + ' no se inventa')); });
+  assert.ok(c.variants.every(v => v.effect && v.source === 'nerfradar-fn-v44-00'));
+  // sin combinación confirmada: ninguna tarjeta, ninguna clave de persistencia, temporada «próximamente»
+  assert.strictEqual(s.items.length, 0); assert.strictEqual(s.spirits.length, 0); assert.strictEqual(s.calendar.length, 0); assert.strictEqual(s.status, 'coming_soon');
+  s.pending.forEach(p => { assert.ok(p.info.ability.text && p.info.sourceLabel && p.info.sourceUrl.startsWith('https://nerfradar.com/'));
+    ['rarity', 'obtain', 'location', 'added', 'availability', 'availabilityNote'].forEach(k => assert.ok(!(k in p.info), k + ' no se inventa')); });
   assert.deepStrictEqual(E.validateCatalog(real, { onlySeasons: ['infinite-s1'] }).errors, []);
-  assert.deepStrictEqual(E.itemFacts(s.items[0]).map(x => x.key), ['variant', 'generation']);        // la ficha solo muestra lo conocido
+  assert.strictEqual(c.sources.length, 1); assert.ok(/Unvaulted/.test(c.sources[0].note));
+  assert.strictEqual(JSON.stringify(E.canonicalCatalog(real)), JSON.stringify(real));      // el JSON publicado es canónico
 });
-ok('filtros: dominados, NO dominados (incluye sin conseguir), conseguidos sin dominar, deseados', () => {
+ok('fuentes: una referencia a una fuente no declarada es error y se descarta; la ficha muestra la fuente', () => {
+  const c = base(); c.sources = [{ id: 'src1', label: 'Fuente uno', url: 'https://example.com/x', date: '2026-12-05' }];
+  c.seasons[0].spirits[0].source = 'src1'; c.seasons[0].spirits[1].source = 'nope';
+  const e = E.validateCatalog(c).errors; assert.ok(e.some(x => /fuente no declarada/.test(x.msg) && /spirits\[1\]/.test(x.path))); assert.ok(!e.some(x => /spirits\[0\]/.test(x.path)));
+  const it = E.normalizeCatalog(c).seasons[0].items; assert.strictEqual(it[0].info.sourceLabel, 'Fuente uno');
+  assert.ok(E.itemFacts(it[0]).some(x => x.key === 'source' && x.href === 'https://example.com/x'));
+  assert.ok(!E.normalizeCatalog(c).seasons[0].items.find(i => i.spiritId === c.seasons[0].spirits[1].id).info.source);
+  c.sources[0].url = 'http://inseguro.test/'; assert.ok(E.validateCatalog(c).errors.some(x => /URL https/.test(x.path + x.msg)));
+});
+ok('filtros: dominados, NO dominados (solo conseguidos sin dominar), deseados', () => {
   const s = E.normalizeCatalog(base()).seasons[0], p = E.emptyProgress(), id = k => s.items[k].id;
   E.setMastered(p, s.id, id(0), true); E.setOwned(p, s.id, id(1), true); E.setWished(p, s.id, id(2), true);
   const f = st => E.filterItems(s, p, { status: st }).map(i => i.id);
   assert.deepStrictEqual(f('mastered'), ['a-base']);
-  assert.deepStrictEqual(f('notmastered'), ['a-gold', 'b-base']);        // todo lo no dominado, lo tengas o no
-  assert.deepStrictEqual(f('unmastered'), ['a-gold']);                   // solo lo conseguido y sin dominar
+  assert.deepStrictEqual(f('notmastered'), ['a-gold']);                  // «No dominados» = solo lo conseguido que aún no se domina (lo que no tienes NO cuenta)
+  assert.deepStrictEqual(f('unmastered'), f('notmastered'));            // alias heredado: mismo resultado
   assert.deepStrictEqual(f('wished'), ['b-base']); assert.deepStrictEqual(f('owned'), ['a-base', 'a-gold']);
-  assert.deepStrictEqual(E.filterItems(s, p, { status: 'notmastered', generation: 'g0', availability: 'retired' }).map(i => i.id), ['b-base']);   // se combinan
+  E.setOwned(p, s.id, id(2), true); assert.deepStrictEqual(E.filterItems(s, p, { status: 'notmastered', generation: 'g0', availability: 'retired' }).map(i => i.id), ['b-base']);   // se combinan
   assert.ok(E.STATUSES.some(x => x.id === 'notmastered' && x.label === 'No dominados'));
 });
 ok('calendario semanal: lunes–domingo, semana en curso, pasadas y orden por fecha y tipo', () => {

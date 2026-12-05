@@ -36,6 +36,15 @@ psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 005_espiritus_deseos_miembros.sql
 (sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/06_members.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB5"
 psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 005_espiritus_deseos_miembros.rollback.sql
 psql -q -t -A -d "$DB5" -c "select case when to_regclass('public.spirit_wishlist_sharing') is null and to_regprocedure('public.spirit_wishlist_members()') is null and to_regprocedure('public.spirit_collection_save(jsonb,uuid,uuid,text)') is not null then 'reversión 005 OK' else 'REVERSIÓN 005 INCOMPLETA' end"
+# Candado OWNER (006): base propia con 001 + 004 + 005 + 006; las pruebas de 005 se repiten como regresión con usuarios OWNER
+DB6="${DB}_o"
+createdb "$DB6"
+trap 'dropdb --if-exists "$DB"; dropdb --if-exists "$DB4"; dropdb --if-exists "$DB5"; dropdb --if-exists "$DB6"' EXIT
+psql -v ON_ERROR_STOP=1 -q -d "$DB6" -f test/00_supabase_stub.sql
+for f in 001_espiritus_progreso.sql 004_espiritus_deseos.sql 005_espiritus_deseos_miembros.sql 006_espiritus_candado_owner.sql; do psql -v ON_ERROR_STOP=1 -q -d "$DB6" -f "$f"; done
+(sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/06_members.sql test/07_candado.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB6"
+psql -v ON_ERROR_STOP=1 -q -d "$DB6" -f 006_espiritus_candado_owner.rollback.sql
+psql -q -t -A -d "$DB6" -c "select case when to_regprocedure('spirit_collection_private.assert_owner()') is null and to_regprocedure('spirit_collection_private.get_core()') is null and to_regprocedure('public.spirit_collection_get()') is not null and to_regprocedure('spirit_collection_private.save(jsonb,uuid,uuid,text)') is not null then 'reversión 006 OK' else 'REVERSIÓN 006 INCOMPLETA' end"
 # Reversión limpia
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f 001_espiritus_progreso.rollback.sql
 psql -q -t -A -d "$DB" -c "select case when to_regclass('public.spirit_collection_items') is null and to_regclass('public.spirit_collection_log') is null and not exists (select 1 from pg_proc where proname like 'spirit_collection%') then 'reversión OK' else 'REVERSIÓN INCOMPLETA' end"

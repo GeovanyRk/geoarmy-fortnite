@@ -72,6 +72,7 @@
     if (typeof o.availability === 'string' && AVAIL[o.availability]) r.availability = o.availability;
     var an2 = str(o.availabilityNote, 200); if (an2) r.availabilityNote = an2;
     if (typeof o.generation === 'string' && ID_RE.test(o.generation)) r.generation = o.generation;
+    if (typeof o.source === 'string' && ID_RE.test(o.source)) r.source = o.source;   // id de una fuente declarada en «sources»
     return r;
   }
 
@@ -87,9 +88,15 @@
     (Array.isArray(raw.variants) ? raw.variants : []).forEach(function (v) {
       if (!v || typeof v !== 'object' || !ID_RE.test(String(v.id || '')) || seenV[v.id]) return;
       seenV[v.id] = true;
-      variants.push({ id: v.id, label: str(v.label, 30) || v.id, prefix: typeof v.prefix === 'string' ? v.prefix.slice(0, 20) : '', color: COLOR_RE.test(v.color || '') ? v.color : null, order: variants.length });
+      variants.push({ id: v.id, label: str(v.label, 30) || v.id, prefix: typeof v.prefix === 'string' ? v.prefix.slice(0, 20) : '', color: COLOR_RE.test(v.color || '') ? v.color : null, effect: str(v.effect, 300), source: typeof v.source === 'string' && ID_RE.test(v.source) ? v.source : '', order: variants.length });
     });
-    var vById = {}; variants.forEach(function (v) { vById[v.id] = v; });
+    // Procedencia de los datos: cada fuente se declara una vez y cada dato la referencia por id. Una referencia a una fuente no declarada se descarta.
+    var sources = [], srcById = {};
+    (Array.isArray(raw.sources) ? raw.sources : []).forEach(function (x) {
+      if (!x || typeof x !== 'object' || !ID_RE.test(String(x.id || '')) || srcById[x.id]) return;
+      srcById[x.id] = { id: x.id, label: str(x.label, 140) || x.id, url: typeof x.url === 'string' && HTTPS_RE.test(x.url.trim()) ? x.url.trim() : '', date: validDate(x.date) ? x.date : '', note: str(x.note, 600) }; sources.push(srcById[x.id]);
+    });
+    var vById = {}; variants.forEach(function (v) { vById[v.id] = v; if (v.source && !srcById[v.source]) v.source = ''; v.sourceLabel = v.source ? srcById[v.source].label : ''; });
     var rarities = [], rById = {};
     (Array.isArray(raw.rarities) ? raw.rarities : []).forEach(function (r) {
       if (!r || typeof r !== 'object' || !ID_RE.test(String(r.id || '')) || rById[r.id]) return;
@@ -102,11 +109,17 @@
       gById[g.id] = { id: g.id, label: str(g.label, 40) || g.id, note: str(g.note, 200), current: g.current === true, order: generations.length }; generations.push(gById[g.id]);
     });
 
+    var resolveInfo = function (inf) {
+      if (inf.rarity) { var rr = rById[inf.rarity]; inf.rarityLabel = rr ? rr.label : inf.rarity; inf.rarityColor = rr ? rr.color : null; }
+      if (inf.generation) { var gg = gById[inf.generation]; if (gg) { inf.generationLabel = gg.label; inf.generationCurrent = gg.current; } else delete inf.generation; }   // una generación no declarada no se inventa
+      if (inf.source) { var sc = srcById[inf.source]; if (sc) { inf.sourceLabel = sc.label; inf.sourceUrl = sc.url; } else delete inf.source; }
+      return inf;
+    };
     var seenS = {}, seasons = [];
     raw.seasons.forEach(function (s) {
       if (!s || typeof s !== 'object' || !ID_RE.test(String(s.id || '')) || seenS[s.id]) return;
       seenS[s.id] = true;
-      var seenSp = {}, seenIt = {}, seenSV = {}, spirits = [], items = [];
+      var seenSp = {}, seenIt = {}, seenSV = {}, spirits = [], items = [], pending = [];
       (Array.isArray(s.spirits) ? s.spirits : []).forEach(function (sp) {
         if (!sp || typeof sp !== 'object' || !ID_RE.test(String(sp.id || '')) || seenSp[sp.id] || !str(sp.name, 60)) return;
         seenSp[sp.id] = true;
@@ -119,12 +132,13 @@
           var item = { id: id, spiritId: sp.id, spiritName: spirit.name, variant: v.id, variantLabel: v.label,
             name: str(iv.name, 80) || (v.prefix + spirit.name), image: safeImage(iv.image), order: items.length };
           var inf = Object.assign({}, spInfo, readInfo(iv));                // lo de la variante prevalece; lo ausente NO se inventa
-          if (inf.rarity) { var rr = rById[inf.rarity]; inf.rarityLabel = rr ? rr.label : inf.rarity; inf.rarityColor = rr ? rr.color : null; }
-          if (inf.generation) { var gg = gById[inf.generation]; if (gg) { inf.generationLabel = gg.label; inf.generationCurrent = gg.current; } else delete inf.generation; }   // una generación no declarada no se inventa
+          resolveInfo(inf);
           item.info = inf; item.generation = inf.generation || null; item.availability = inf.availability || null;
           items.push(item); spirit.itemIds.push(id);
         });
         if (spirit.itemIds.length) spirits.push(spirit);
+        // Espíritu anunciado SIN combinación espíritu–variante confirmada: se muestra como pendiente, no tiene tarjeta y no se puede guardar su progreso.
+        else pending.push({ id: sp.id, name: spirit.name, info: resolveInfo(Object.assign({}, spInfo)) });
       });
       // Calendario de lanzamientos y regresos: solo entradas con fecha válida que apuntan a un espíritu (y variante) del catálogo; el resto se descarta.
       var calendar = [], seenCal = {};
@@ -144,12 +158,12 @@
         id: s.id, label: str(s.label, 40) || s.id,
         // sin espíritus ⇒ próxima actualización, aunque el JSON diga «available»: no se muestra una colección vacía como si fuera real
         status: s.status === 'coming_soon' || !items.length ? 'coming_soon' : 'available',
-        message: str(s.message, 300), imageCredit: credit, spirits: spirits, items: items, calendar: calendar
+        message: str(s.message, 300), imageCredit: credit, spirits: spirits, items: items, calendar: calendar, pending: pending
       });
     });
     return {
       schema: raw.schema === 3 ? 3 : raw.schema === 2 ? 2 : 1, generations: generations, updated: str(raw.updated, 20), rarities: rarities, disclaimer: raw.legal && typeof raw.legal.disclaimer === 'string' ? raw.legal.disclaimer.trim().slice(0, 500) : '',
-      variants: variants, seasons: seasons
+      variants: variants, sources: sources, seasons: seasons
     };
   };
 
@@ -313,7 +327,7 @@
   /* ---------- búsqueda, filtros y orden ---------- */
   E.STATUSES = [
     { id: 'all', label: 'Todos' }, { id: 'owned', label: 'Conseguidos' }, { id: 'missing', label: 'Sin conseguir' },
-    { id: 'mastered', label: 'Dominados' }, { id: 'notmastered', label: 'No dominados' }, { id: 'unmastered', label: 'Conseguidos sin dominar' }, { id: 'wished', label: 'En mi lista de deseos' }
+    { id: 'mastered', label: 'Dominados' }, { id: 'notmastered', label: 'No dominados' }, { id: 'wished', label: 'En mi lista de deseos' }
   ];
   E.SORTS = [
     { id: 'catalog', label: 'Catálogo' }, { id: 'az', label: 'Nombre (A–Z)' }, { id: 'za', label: 'Nombre (Z–A)' },
@@ -331,7 +345,7 @@
         case 'owned': if (!o) return false; break;
         case 'missing': if (o) return false; break;
         case 'mastered': if (!m) return false; break;
-        case 'notmastered': if (m) return false; break;
+        case 'notmastered':   // «No dominados» = conseguidos que todavía no se han dominado (lo que no se tiene NO cuenta)
         case 'unmastered': if (!o || m) return false; break;
         case 'wished': if (!E.isWished(p, season.id, i.id)) return false; break;
       }
@@ -400,6 +414,7 @@
     if (i.location) out.push({ key: 'location', label: 'Ubicación', value: i.location });
     if (i.added) out.push({ key: 'added', label: 'Fecha de incorporación', value: E.formatDate(i.added) });
     if (i.availability) out.push({ key: 'availability', label: 'Disponibilidad', value: AVAIL[i.availability], tone: i.availability, note: i.availabilityNote || '' });
+    if (i.sourceLabel) out.push({ key: 'source', label: 'Fuente del dato', value: i.sourceLabel, href: i.sourceUrl || '' });
     return out;
   };
 
@@ -445,11 +460,12 @@
      normalizeCatalog es tolerante (la página nunca debe romperse); validateCatalog es el CONTRATO: todo lo que descarta en silencio
      aquí es un error o un aviso. opts: { onlySeasons: ['infinite-s1'], imageExists: function (ruta) → true|false|undefined } */
   var KNOWN = {
-    root: ['schema', 'updated', '_comentario', 'legal', 'variants', 'rarities', 'generations', 'seasons'],
-    variant: ['id', 'label', 'prefix', 'color', 'order'], rarity: ['id', 'label', 'color'],
+    root: ['schema', 'updated', '_comentario', 'legal', 'variants', 'rarities', 'generations', 'sources', 'seasons'],
+    source: ['id', 'label', 'url', 'date', 'note'],
+    variant: ['id', 'label', 'prefix', 'color', 'order', 'effect', 'source'], rarity: ['id', 'label', 'color'],
     season: ['id', 'label', 'status', 'message', 'imageCredit', 'calendar', 'spirits'], generation: ['id', 'label', 'note', 'current'], calendar: ['id', 'type', 'date', 'spirit', 'variant', 'note', 'source'], credit: ['owner', 'source', 'permission', 'checked'],
-    spirit: ['id', 'name', 'variants', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation'],
-    item: ['variant', 'id', 'name', 'image', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation']
+    spirit: ['id', 'name', 'variants', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source'],
+    item: ['variant', 'id', 'name', 'image', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source']
   };
   E.CATALOG_LIMITS = { itemsPerSeason: 5000 };
   E.validateCatalog = function (raw, opts) {
@@ -462,14 +478,25 @@
     if (raw.schema !== 1 && raw.schema !== 2 && raw.schema !== 3) err('schema', 'schema debe ser 1, 2 o 3');
     unknown(raw, KNOWN.root, '$');
     if (raw.updated != null && !validDate(raw.updated)) err('updated', 'fecha no válida (YYYY-MM-DD)');
-    var vIds = {}, rIds = {};
+    var vIds = {}, rIds = {}, srcIds = {};
     var checkId = function (id, path, what) {
       if (typeof id !== 'string' || !ID_RE.test(id)) { err(path, 'id de ' + what + ' no válido (solo letras, números, _ y -; 1–64; empieza por letra o número)'); return false; } return true; };
+    if (raw.sources != null && !Array.isArray(raw.sources)) err('sources', 'debe ser una lista');
+    (Array.isArray(raw.sources) ? raw.sources : []).forEach(function (x, n) {
+      var p = 'sources[' + n + ']'; if (!isObj(x)) { err(p, 'debe ser un objeto'); return; } unknown(x, KNOWN.source, p);
+      if (checkId(x.id, p + '.id', 'fuente')) { if (srcIds[x.id]) err(p + '.id', 'fuente duplicada: ' + x.id); srcIds[x.id] = true; }
+      if (!str(x.label, 140)) err(p + '.label', 'la fuente necesita una etiqueta');
+      if (x.url != null && (typeof x.url !== 'string' || !HTTPS_RE.test(x.url.trim()))) err(p + '.url', 'URL https no válida');
+      if (x.date != null && !validDate(x.date)) err(p + '.date', 'fecha no válida (YYYY-MM-DD)');
+      if (x.note != null && (typeof x.note !== 'string' || x.note.length > 600)) err(p + '.note', 'texto (máx. 600)');
+    });
     if (raw.variants != null && !Array.isArray(raw.variants)) err('variants', 'debe ser una lista');
     (Array.isArray(raw.variants) ? raw.variants : []).forEach(function (v, n) {
       var p = 'variants[' + n + ']'; if (!isObj(v)) { err(p, 'debe ser un objeto'); return; } unknown(v, KNOWN.variant, p);
       if (checkId(v.id, p + '.id', 'variante')) { if (vIds[v.id]) err(p + '.id', 'variante duplicada: ' + v.id); vIds[v.id] = true; }
       if (!str(v.label, 30)) warn(p + '.label', 'sin etiqueta: se mostrará el id'); if (v.color != null && !COLOR_RE.test(v.color)) err(p + '.color', 'color debe ser #rrggbb');
+      if (v.effect != null && (typeof v.effect !== 'string' || v.effect.length > 300)) err(p + '.effect', 'texto (máx. 300)');
+      if (v.source != null && (typeof v.source !== 'string' || !srcIds[v.source])) err(p + '.source', 'fuente no declarada en «sources»: ' + String(v.source));
     });
     if (raw.rarities != null && !Array.isArray(raw.rarities)) err('rarities', 'debe ser una lista');
     (Array.isArray(raw.rarities) ? raw.rarities : []).forEach(function (r, n) {
@@ -497,6 +524,7 @@
       if (o.added != null && !validDate(o.added)) err(p + '.added', 'fecha no válida (YYYY-MM-DD)');
       if (o.availability != null && !AVAIL[o.availability]) err(p + '.availability', 'valor no válido; permitidos: ' + E.AVAILABILITY.map(function (a) { return a.id; }).join(', '));
       if (o.availabilityNote != null && (typeof o.availabilityNote !== 'string' || o.availabilityNote.length > 200)) err(p + '.availabilityNote', 'texto (máx. 200)');
+      if (o.source != null && (typeof o.source !== 'string' || !srcIds[o.source])) err(p + '.source', 'fuente no declarada en «sources»: ' + String(o.source));
       if (o.generation != null) { if (typeof o.generation !== 'string' || !ID_RE.test(o.generation)) err(p + '.generation', 'id de generación no válido'); else if (!gIds[o.generation]) err(p + '.generation', 'generación no declarada en «generations»: ' + o.generation); }
     };
     raw.seasons.forEach(function (s, sn) {
@@ -514,7 +542,7 @@
         if (checkId(sp.id, p + '.id', 'espíritu')) { if (spIds[sp.id]) err(p + '.id', 'espíritu duplicado en la temporada: ' + sp.id); spIds[sp.id] = true; }
         if (!str(sp.name, 60)) err(p + '.name', 'el espíritu necesita nombre'); else { var nk = E.normText(sp.name); if (names[nk]) err(p + '.name', 'mismo nombre que otro espíritu («' + sp.name + '»): un espíritu que regresa conserva su id original (así conserva su progreso); no se añade como uno nuevo'); names[nk] = true; }
         checkInfo(sp, p);
-        if (!Array.isArray(sp.variants) || !sp.variants.length) { warn(p + '.variants', 'sin variantes: este espíritu no aparecerá'); return; }
+        if (!Array.isArray(sp.variants) || !sp.variants.length) { warn(p + '.variants', 'sin combinación espíritu–variante confirmada: se muestra como pendiente y su progreso no se puede guardar'); return; }
         sp.variants.forEach(function (v, k) {
           var q = p + '.variants[' + k + ']'; if (!isObj(v)) { err(q, 'debe ser un objeto'); return; } unknown(v, KNOWN.item, q); nItems++; stats.items++;
           if (typeof v.variant !== 'string' || !vIds[v.variant]) err(q + '.variant', 'variante no declarada en «variants»: ' + String(v.variant)); else {
@@ -556,13 +584,14 @@
   /** Forma canónica para exportar: orden de campos fijo, sin vacíos, sin campos desconocidos (salida estable y revisable en git). */
   E.canonicalCatalog = function (raw) {
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (Array.isArray(v) && !v.length && k !== 'spirits' && k !== 'variants') return; r[k] = v; }); return r; };
-    var info = function (o) { var r = {}; ['rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation'].forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (k === 'ability' && typeof v === 'object' && !v.name && !v.text) return; r[k] = v; }); return r; };
+    var info = function (o) { var r = {}; ['rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source'].forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (k === 'ability' && typeof v === 'object' && !v.name && !v.text) return; r[k] = v; }); return r; };
     var out = { schema: 3 };
     if (raw.updated) out.updated = raw.updated;
     if (raw._comentario) out._comentario = raw._comentario;
     if (raw.legal && raw.legal.disclaimer) out.legal = { disclaimer: raw.legal.disclaimer };
     out.variants = (raw.variants || []).map(function (v) { return pick(v, KNOWN.variant); });
     if ((raw.rarities || []).length) out.rarities = raw.rarities.map(function (r) { return pick(r, KNOWN.rarity); });
+    if ((raw.sources || []).length) out.sources = raw.sources.map(function (x) { return pick(x, KNOWN.source); });
     if ((raw.generations || []).length) out.generations = raw.generations.map(function (g) { return pick(g, KNOWN.generation); });
     out.seasons = (raw.seasons || []).map(function (s) {
       var r = pick(s, ['id', 'label', 'status', 'message']);
