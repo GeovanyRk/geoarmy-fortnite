@@ -43,7 +43,7 @@ function createPreview({root,authorize,now=Date.now,secure=true}){
     if(!valid||sessions.get(id)!==s||s.until<=now()){sessions.delete(id);return false;}
     return true;
   }
-  return http.createServer(async(req,res)=>{
+  const server=http.createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
     headers(res);
     try{
       const pathname=new URL(req.url,'http://127.0.0.1').pathname;
@@ -80,6 +80,8 @@ function createPreview({root,authorize,now=Date.now,secure=true}){
       return res.end(req.method==='HEAD'?undefined:file.data);
     }catch{if(!res.headersSent)send(res,503,'Vista previa no disponible.');else res.end();}
   });
+  server.maxHeadersCount=60;
+  return server;
 }
 function supabaseAuthorizer(url,key){
   const base=new URL(url);if(base.protocol!=='https:'||!base.hostname.endsWith('.supabase.co')||base.username||base.password||!key)throw Error('Invalid Supabase configuration');

@@ -24,7 +24,7 @@
       var s=await session();if(!s||s.user.id!==owner||n!==gen)throw Error('session');
       var a=await client.rpc('ga_is_my_owner_v1');if(a.error||a.data!==true||n!==gen)throw Error('owner');
       var current=await session();if(!current||current.user.id!==owner||n!==gen)throw Error('session');
-      var form=document.createElement('form');form.method='POST';form.action=base+'enter';form.hidden=true;var token=document.createElement('input');token.type='hidden';token.name='access_token';token.value=current.access_token;form.append(token);document.body.append(form);form.submit();token.value='';form.remove();
+      var form=document.createElement('form');form.method='POST';form.action=base+'enter';form.hidden=true;var token=document.createElement('input');token.type='hidden';token.name='access_token';token.value=current.access_token;form.append(token);document.body.append(form);form.submit();
     }catch{close();}
     finally{if(b.isConnected)b.disabled=false;}
   }

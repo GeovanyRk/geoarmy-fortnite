@@ -1,0 +1,24 @@
+name: Owner preview review
+on:
+  push:
+    branches: ['review/mundo03-owner-preview']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout public production reference (no credentials)
+        run: |
+          git clone --no-checkout --filter=blob:none https://github.com/GeovanyRk/GeovanyRk.github.io.git /tmp/ga-prod
+          git -C /tmp/ga-prod checkout --detach 9aa796cff5ea3c5ae9640803757fa9127cde403b
+      - name: Build and test protected preview
+        run: |
+          node --check tools/owner-preview/server.cjs
+          node --check tools/owner-preview/portal-entry.js
+          node tools/owner-preview/build.cjs /tmp/ga-prod /tmp/ga-preview
+          GA_TEST_PREVIEW_ROOT=/tmp/ga-preview node --test tools/owner-preview/test.cjs

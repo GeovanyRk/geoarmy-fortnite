@@ -22,3 +22,5 @@ El constructor genera una lista exacta de ficheros y sus SHA-256. No incluye moc
 ## Portada
 
 portal-entry.js es el script para producción. Comprueba la sesión, RPC OWNER y health antes de mostrar el botón; repite la autorización al pulsarlo. El POST entrega el JWT a la ruta protegida mediante HTTPS, no por query string. La autorización efectiva siempre es del servidor. El portal común sigue sin enlace para otros usuarios. El TEST público original ya es accesible por URL; no confundir esta vista protegida con hacer privado ese repositorio o sus páginas de prueba.
+
+El constructor protege también la inicialización de Espíritus cuando no existe adaptador: no intenta renderizar antes de cargar el catálogo. La corrección es exclusiva de la copia de vista previa, sin modificar el controlador de V2 en main.
