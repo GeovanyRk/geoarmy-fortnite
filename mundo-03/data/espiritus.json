@@ -1,18 +1,135 @@
 {
   "schema": 3,
-  "updated": "2026-12-04",
-  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Hoy solo existe Infinite S1, sin espíritus publicados: no se inventan personajes, cantidades ni variantes. Al conocerse: declarar las variantes reales en «variants», añadir los espíritus en «spirits» y poner «status» en «available». El selector de temporadas solo aparece si hay 2 o más temporadas. Schema 3 añade, de forma opcional, «generations» (raíz), «generation» por espíritu/variante y «calendar» por temporada (lanzamientos y regresos con fecha y fuente oficial). Epic no ha publicado aún los espíritus de Infinite, sus fechas ni ubicaciones: no se declara nada hasta confirmarlo.",
+  "updated": "2026-12-05",
+  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo (o se usa el Administrador local) y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Infinite S1: los 10 nombres de los espíritus nuevos y las dos variantes (Infinito y De vuelta) las comunicó el propietario el 2026-12-05 con la fuente https://www.fortnite.com/news/fortnite-infinite-victory-is-only-the-beginning (el texto de esa página no pudo contrastarse desde el entorno de desarrollo). PENDIENTE de confirmar con las notas oficiales o el juego: habilidad, rareza, sello, ubicación, forma de obtención, imagen, disponibilidad y fechas de cada espíritu; qué variantes tiene cada uno (hoy se asigna «Infinito» a los nuevos y «De vuelta» queda declarada para los espíritus antiguos que regresen, que aún no se han nombrado); y el nombre «Durrry» (tres erres, tal como se comunicó). Lo desconocido se omite: la interfaz lo muestra como pendiente y nunca se inventa. Un espíritu que regresa conserva su id original (así conserva su progreso); no se añade de nuevo.",
   "legal": {
     "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic."
   },
-  "variants": [],
+  "variants": [
+    {
+      "id": "infinito",
+      "label": "Infinito"
+    },
+    {
+      "id": "de-vuelta",
+      "label": "De vuelta"
+    }
+  ],
   "seasons": [
     {
       "id": "infinite-s1",
       "label": "Infinite S1",
-      "status": "coming_soon",
+      "status": "available",
       "message": "Próximamente — Nueva colección de Infinite",
-      "spirits": []
+      "spirits": [
+        {
+          "id": "fin",
+          "name": "Fin",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "nox",
+          "name": "Nox",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "stitchup",
+          "name": "Stitchup",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "fixem",
+          "name": "Fixem",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "dirk",
+          "name": "Dirk",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "maddival",
+          "name": "Maddival",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "specks",
+          "name": "Specks",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "burdie",
+          "name": "Burdie",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "durrry",
+          "name": "Durrry",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        },
+        {
+          "id": "cammo",
+          "name": "Cammo",
+          "generation": "infinite",
+          "variants": [
+            {
+              "variant": "infinito"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generations": [
+    {
+      "id": "infinite",
+      "label": "Infinite",
+      "current": true
     }
   ]
 }

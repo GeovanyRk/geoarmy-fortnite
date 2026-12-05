@@ -305,6 +305,17 @@
       el('p', { class: 'm3f-dim', text: 'El orden de esta lista es el de la interfaz. No hay generaciones por defecto: declara solo las que Epic publique y asígnalas a cada espíritu o variante.' }), rows,
       el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', id: 'admAddGen', onclick: function () { arr.push({ id: '', label: '' }); touch(true); renderEditor(); }, text: '+ Añadir generación' }));
   }
+  /* Vista previa del calendario semanal (lunes–domingo) tal como la verá el público: solo entradas con fecha válida. */
+  function weekPreview(arr) {
+    var ok = arr.filter(function (c) { return /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') && !isNaN(Date.parse(c.date)); });
+    if (!ok.length) return el('p', { class: 'm3f-dim', id: 'admWeeks' }, 'Sin fechas confirmadas: la página pública no muestra calendario.');
+    var v = E.calendarWeeks({ calendar: ok }, null), label = {}; E.CALENDAR_TYPES.forEach(function (t) { label[t.id] = t.label; });
+    return el('div', { id: 'admWeeks', class: 'adm-weeks' }, el('h4', { text: 'Vista previa semanal (' + v.weeks.length + (v.weeks.length === 1 ? ' semana)' : ' semanas)') }),
+      v.weeks.map(function (w) {
+        return el('p', { class: 'adm-week', 'data-week': w.start }, el('strong', { text: 'Semana del ' + E.formatDate(w.start) + ' al ' + E.formatDate(w.end) + ': ' }),
+          document.createTextNode(w.entries.map(function (c) { var sp = spiritById(c.spirit); return (label[c.type] || c.type) + ' · ' + (sp ? sp.name || sp.id : '¿?') + ' (' + E.formatDate(c.date) + ')'; }).join(' — ')));
+      }));
+  }
   function calendarEditor() {
     var s = season(), arr = s.calendar = s.calendar || [];
     var rows = arr.map(function (c, i) {
@@ -325,7 +336,7 @@
         el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost adm-danger', onclick: function () { arr.splice(i, 1); touch(true); renderEditor(); }, text: 'Quitar' }));
     });
     return el('section', { class: 'adm-sec', id: 'admCalendar' }, el('h3', { class: 'm3f-hs-sub', text: 'Calendario de lanzamientos y regresos' }),
-      el('p', { class: 'm3f-dim', text: CAL_FIELDS_HELP }), rows,
+      el('p', { class: 'm3f-dim', text: CAL_FIELDS_HELP }), rows, weekPreview(arr),
       el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', id: 'admAddCal', disabled: s.spirits.length ? null : true, title: s.spirits.length ? '' : 'Añade primero algún espíritu', onclick: function () {
         var taken = {}; arr.forEach(function (c) { taken[c.id] = true; });
         arr.push({ id: uniqueId('entrada', taken), type: 'release', date: '', spirit: '' }); touch(true); renderEditor(); }, text: '+ Añadir fecha' }));

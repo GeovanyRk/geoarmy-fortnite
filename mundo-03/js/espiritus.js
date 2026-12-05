@@ -22,6 +22,7 @@
   var S = { catalog: null, saved: null, draft: null, seasonId: null, q: '', variant: 'all', spirit: 'all', status: 'all', generation: 'all', availability: 'all', sort: 'catalog', view: 'grid',
     confirmReset: false, savedNote: '',
     adapter: null, session: null, owner: null, revs: {}, orphans: 0,
+    mem: { enabled: null, busy: false, err: null, list: null, view: null, open: false },
     loaded: false, loading: false, loadError: null, saving: false, saveError: null, keptDraft: false, lastRefresh: 0 };
 
   /* ---------- progreso en la cuenta (adaptador) ---------- */
@@ -39,6 +40,8 @@
   function hasItems() { return !!S.catalog && S.catalog.seasons.some(function (x) { return x.items.length > 0; }); }
   function canEdit() { return signedIn() && S.loaded && !S.saving; }
   /* La lista de deseos solo existe si el servidor la soporta (migración 004 aplicada): sin ella no hay botones, filtro ni modo de compartir. */
+  /* Consulta voluntaria de listas de deseos entre miembros: solo si el servidor tiene aplicada la migración 005. */
+  function membersEnabled() { return wishlistEnabled() && !!(S.adapter.features && S.adapter.features.members); }
   function wishlistEnabled() { return !!(S.adapter && S.adapter.features && S.adapter.features.wishlist); }
   var ERR_TEXT = {
     network: 'No se pudo conectar con tu cuenta. Tus marcas siguen aquí, sin guardar: comprueba tu conexión y vuelve a pulsar «Guardar progreso».',
@@ -198,7 +201,7 @@
     host.hidden = false;
   }
   function focusId(id) { var n = $(id); if (n) n.focus(); }
-  function refreshAll() { renderChips(); renderBanner(); renderStats(); renderSave(); renderGrid(); }
+  function refreshAll() { renderChips(); renderBanner(); renderStats(); renderSave(); renderMembers(); renderGrid(); }
 
   function doSave() {
     if (S.saving || !signedIn() || !S.loaded || !S.adapter) return;
@@ -261,6 +264,7 @@
     S.saving = false; S.loading = false;
     S.saved = E.emptyProgress(); S.draft = E.emptyProgress(); S.revs = {}; S.orphans = 0; S.loaded = false; S.keptDraft = false;
     S.saveError = null; S.loadError = null; S.notice = null; S.savedNote = ''; S.confirmReset = false;
+    S.mem = { enabled: null, busy: false, err: null, list: null, view: null, open: false };
   }
   function applySession(sess) {
     var prevOwner = S.owner;
@@ -470,14 +474,14 @@
     renderChips(); renderBanner(); renderCredit();
     if (s.status === 'coming_soon') { showComing(s); return; }
     $('m3fEsTools').hidden = false; fill($('m3fEsState')); $('m3fEsState').className = 'm3f-es-state';
-    renderView(); renderStats(); renderSave(); renderCalendar(); renderGrid();
+    renderView(); renderStats(); renderSave(); renderCalendar(); renderMembers(); renderGrid();
   }
-  /* ---------- calendario de lanzamientos y regresos (solo con fechas del catálogo; nunca inventadas) ---------- */
+  /* ---------- calendario semanal de llegadas, regresos y retiradas (solo con fechas del catálogo; nunca inventadas) ---------- */
   function renderCalendar() {
     var host = $('m3fEsCal'), s = season();
     if (!host) return;
     if (!s || s.status === 'coming_soon' || !(s.calendar || []).length) { host.hidden = true; fill(host); return; }
-    var view = E.calendarView(s, E.isoToday()), byItem = {}; s.items.forEach(function (i) { byItem[i.id] = i; });
+    var view = E.calendarWeeks(s, E.isoToday()), byItem = {}; s.items.forEach(function (i) { byItem[i.id] = i; });
     function row(c) {
       var sp = byItem[c.itemIds[0]], label = sp ? sp.spiritName + (c.variant && sp.variantLabel ? ' · ' + sp.variantLabel : '') : c.spiritId;
       return el('li', { class: 'm3f-cal-row' }, el('time', { class: 'm3f-cal-date', datetime: c.date, text: E.formatDate(c.date) }),
@@ -486,9 +490,62 @@
         c.note ? el('span', { class: 'm3f-dim m3f-cal-note', text: c.note }) : null,
         c.source ? el('a', { class: 'm3f-cal-src', href: c.source, target: '_blank', rel: 'noopener noreferrer', text: 'Fuente oficial' }) : null);
     }
-    var kids = [el('h2', { class: 'm3f-hs-sub', id: 'm3fEsCalTitle', text: 'Calendario de lanzamientos y regresos' })];
-    kids.push(view.upcoming.length ? el('ul', { class: 'm3f-cal-list' }, view.upcoming.map(row)) : el('p', { class: 'm3f-dim', text: 'No hay próximas fechas confirmadas.' }));
-    if (view.past.length) kids.push(el('details', { class: 'm3f-cal-past' }, el('summary', { text: 'Fechas pasadas (' + view.past.length + ')' }), el('ul', { class: 'm3f-cal-list' }, view.past.map(row))));
+    function week(w) {
+      return el('section', { class: 'm3f-cal-week' + (w.current ? ' is-current' : ''), 'data-week': w.start, 'aria-label': 'Semana del ' + E.formatDate(w.start) + ' al ' + E.formatDate(w.end) },
+        el('h3', { class: 'm3f-cal-weekhead' }, el('span', { text: 'Semana del ' + E.formatDate(w.start) + ' al ' + E.formatDate(w.end) }), w.current ? el('span', { class: 'm3f-cal-now', text: 'Esta semana' }) : null),
+        el('ul', { class: 'm3f-cal-list' }, w.entries.map(row)));
+    }
+    var kids = [el('h2', { class: 'm3f-hs-sub', id: 'm3fEsCalTitle', text: 'Calendario semanal: llegadas, regresos y retiradas' })];
+    if (view.weeks.length) view.weeks.forEach(function (w) { kids.push(week(w)); });
+    else kids.push(el('p', { class: 'm3f-dim', text: 'No hay próximas fechas confirmadas.' }));
+    if (view.past.length) kids.push(el('details', { class: 'm3f-cal-past' }, el('summary', { text: 'Semanas pasadas (' + view.past.length + ')' }), view.past.map(week)));
+    fill(host, kids); host.hidden = false;
+  }
+  /* ---------- listas de deseos de otros miembros (voluntario, solo lectura) ---------- */
+  var MEM_ERR = {
+    auth: 'Tu sesión terminó. Inicia sesión de nuevo.', rate: 'Demasiadas consultas seguidas. Espera un minuto.', network: 'No se pudo conectar. Inténtalo de nuevo.',
+    unavailable: 'Esta lista ya no está disponible: el miembro dejó de compartirla o no tiene deseos pendientes.', invalid: 'No se pudo completar la consulta.', server: 'Hubo un error del servidor. Inténtalo más tarde.'
+  };
+  function memErr(e) { return MEM_ERR[e && e.code] ? e.code : 'server'; }
+  function memRun(task, onOk) {
+    if (S.mem.busy) return; var uid = S.session && S.session.userId;
+    S.mem.busy = true; S.mem.err = null; renderMembers();
+    task().then(function (r) { S.mem.busy = false; if (!signedIn() || S.session.userId !== uid) return; onOk(r); renderMembers(); },
+      function (e) { S.mem.busy = false; if (e && e.code === 'auth') { renderMembers(); return; } S.mem.err = memErr(e); if (S.mem.err === 'unavailable') S.mem.view = null; renderMembers(); });
+  }
+  function loadSharing() {
+    if (S.mem.enabled !== null || S.mem.busy) return;
+    memRun(function () { return S.adapter.sharingGet(); }, function (r) { S.mem.enabled = r.enabled; });
+  }
+  function toggleSharing(on) { var uid = S.session.userId; memRun(function () { return S.adapter.sharingSet(on, uid); }, function (r) { S.mem.enabled = r.enabled; }); }
+  function openMembers() { S.mem.open = true; S.mem.view = null; memRun(function () { return S.adapter.membersList(); }, function (r) { S.mem.list = r.members; }); }
+  function openMember(id) { memRun(function () { return S.adapter.memberGet(id); }, function (r) { S.mem.view = r; }); }
+  function renderMembers() {
+    var host = $('m3fEsMembers'); if (!host) return;
+    var s = S.catalog && season();
+    if (!membersEnabled() || !signedIn() || !s || s.status === 'coming_soon') { host.hidden = true; fill(host); return; }
+    if (S.mem.enabled === null && !S.mem.busy && !S.mem.err) setTimeout(loadSharing, 0);
+    var m = S.mem, kids = [el('h2', { class: 'm3f-hs-sub', id: 'm3fEsMembersTitle', text: 'Listas de deseos de otros miembros' }),
+      el('p', { class: 'm3f-dim', text: 'Es voluntario y está desactivado por defecto. Si lo activas, los miembros con sesión podrán ver solo los espíritus que deseas y aún no tienes (nunca lo que ya tienes ni lo que dominas). Puedes desactivarlo cuando quieras y deja de verse al instante.' }),
+      el('label', { class: 'm3f-check m3f-es-share-toggle' },
+        el('input', { type: 'checkbox', id: 'm3fEsShareOn', checked: m.enabled === true ? true : null, disabled: m.enabled === null || m.busy ? true : null,
+          onchange: function (e) { toggleSharing(e.target.checked); } }),
+        el('span', { text: 'Permitir que otros miembros vean mi lista de deseos' }))];
+    if (m.err) kids.push(el('p', { class: 'm3f-es-memerr', role: 'alert', text: MEM_ERR[m.err] }));
+    if (m.view) {
+      var items = m.view.rows.filter(function (r) { return r.season === s.id; }).map(function (r) { return s.items.filter(function (i) { return i.spiritId === r.spirit && i.variant === r.variant; })[0]; }).filter(Boolean);
+      kids.push(el('div', { class: 'm3f-es-memview' },
+        el('h3', { text: 'Lista de deseos de ' + m.view.member.name }),
+        items.length ? el('ul', { class: 'm3f-es-memlist' }, items.map(function (i) { return el('li', {}, el('button', { type: 'button', class: 'm3f-es-open', 'data-open': i.id, 'aria-haspopup': 'dialog', text: i.name })); }))
+          : el('p', { class: 'm3f-dim', text: 'Sus deseos no están en esta colección.' }),
+        el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost', id: 'm3fEsMemBack', onclick: function () { S.mem.view = null; renderMembers(); focusId('m3fEsMemOpen'); }, text: 'Volver a la lista' })));
+    } else if (m.open && m.list) {
+      kids.push(m.list.length
+        ? el('ul', { class: 'm3f-es-memlist', 'aria-label': 'Miembros que comparten su lista' }, m.list.map(function (x) { return el('li', {}, el('button', { type: 'button', class: 'm3f-btn m3f-btn-ghost m3f-es-mem', 'data-member': x.id, disabled: m.busy ? true : null, onclick: function () { openMember(x.id); },
+          text: x.name + ' · ' + x.wished + (x.wished === 1 ? ' deseo' : ' deseos') })); }))
+        : el('p', { class: 'm3f-dim', id: 'm3fEsMemEmpty', text: 'Todavía nadie comparte su lista de deseos.' }));
+    }
+    if (!m.view) kids.push(el('div', { class: 'm3f-actions' }, el('button', { type: 'button', id: 'm3fEsMemOpen', class: 'm3f-btn m3f-btn-ghost', disabled: m.busy ? true : null, onclick: openMembers, text: m.open ? 'Actualizar lista de miembros' : 'Ver listas de otros miembros' })));
     fill(host, kids); host.hidden = false;
   }
   function renderCredit() {
@@ -538,6 +595,7 @@
     window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
     $('m3fEsGrid').addEventListener('click', openFromGrid);
     $('m3fEsCal').addEventListener('click', openFromGrid);
+    $('m3fEsMembers').addEventListener('click', openFromGrid);
     S.adapter = P && P.pick ? P.pick() : null;
     startSession();
     renderChips(); load();

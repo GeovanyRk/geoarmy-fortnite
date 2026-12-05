@@ -311,7 +311,7 @@
   /* ---------- búsqueda, filtros y orden ---------- */
   E.STATUSES = [
     { id: 'all', label: 'Todos' }, { id: 'owned', label: 'Conseguidos' }, { id: 'missing', label: 'Sin conseguir' },
-    { id: 'mastered', label: 'Dominados' }, { id: 'unmastered', label: 'Sin dominar' }, { id: 'wished', label: 'En mi lista de deseos' }
+    { id: 'mastered', label: 'Dominados' }, { id: 'notmastered', label: 'No dominados' }, { id: 'unmastered', label: 'Conseguidos sin dominar' }, { id: 'wished', label: 'En mi lista de deseos' }
   ];
   E.SORTS = [
     { id: 'catalog', label: 'Catálogo' }, { id: 'az', label: 'Nombre (A–Z)' }, { id: 'za', label: 'Nombre (Z–A)' },
@@ -329,6 +329,7 @@
         case 'owned': if (!o) return false; break;
         case 'missing': if (o) return false; break;
         case 'mastered': if (!m) return false; break;
+        case 'notmastered': if (m) return false; break;
         case 'unmastered': if (!o || m) return false; break;
         case 'wished': if (!E.isWished(p, season.id, i.id)) return false; break;
       }
@@ -358,6 +359,25 @@
   };
   E.availabilityLabel = function (id) { return AVAIL[id] || ''; };
   /** Calendario ordenado por fecha. `today` ('YYYY-MM-DD') separa lo próximo de lo ya ocurrido; sin `today` todo se considera próximo. */
+  /* Semana (lunes a domingo) de una fecha ISO. Aritmética en UTC: no depende de la zona horaria del navegador. */
+  function weekStart(iso) {
+    var t = Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))), dow = (new Date(t).getUTCDay() + 6) % 7;
+    return new Date(t - dow * 86400000).toISOString().slice(0, 10);
+  }
+  function addDays(iso, n) { return new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) + n * 86400000).toISOString().slice(0, 10); }
+  E.weekStart = weekStart; E.addDays = addDays;
+  /** Calendario semanal: agrupa las entradas fechadas por semana (lunes–domingo). Devuelve {weeks:[{start,end,current,entries}], past:[…]};
+   *  «weeks» = semana en curso y futuras (cronológico); «past» = anteriores (la más reciente primero). Dentro de cada semana: por fecha y por tipo. */
+  E.calendarWeeks = function (season, today) {
+    var by = {}, order = { release: 0, return: 1, leave: 2 };
+    (season.calendar || []).forEach(function (c) { var w = weekStart(c.date); (by[w] = by[w] || []).push(c); });
+    var cur = today ? weekStart(today) : null;
+    var weeks = Object.keys(by).sort().map(function (w) {
+      var entries = by[w].slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (order[a.type] - order[b.type]); });
+      return { start: w, end: addDays(w, 6), current: w === cur, entries: entries };
+    });
+    return { weeks: weeks.filter(function (w) { return !cur || w.start >= cur; }), past: weeks.filter(function (w) { return cur && w.start < cur; }).reverse() };
+  };
   E.calendarView = function (season, today) {
     var up = [], past = [];
     (season.calendar || []).forEach(function (c) { (today && c.date < today ? past : up).push(c); });
@@ -490,7 +510,7 @@
       (s.spirits || []).forEach(function (sp, n) {
         var p = sp0 + '.spirits[' + n + ']'; if (!isObj(sp)) { err(p, 'debe ser un objeto'); return; } unknown(sp, KNOWN.spirit, p); stats.spirits++;
         if (checkId(sp.id, p + '.id', 'espíritu')) { if (spIds[sp.id]) err(p + '.id', 'espíritu duplicado en la temporada: ' + sp.id); spIds[sp.id] = true; }
-        if (!str(sp.name, 60)) err(p + '.name', 'el espíritu necesita nombre'); else { var nk = E.normText(sp.name); if (names[nk]) warn(p + '.name', 'mismo nombre que otro espíritu («' + sp.name + '»)'); names[nk] = true; }
+        if (!str(sp.name, 60)) err(p + '.name', 'el espíritu necesita nombre'); else { var nk = E.normText(sp.name); if (names[nk]) err(p + '.name', 'mismo nombre que otro espíritu («' + sp.name + '»): un espíritu que regresa conserva su id original (así conserva su progreso); no se añade como uno nuevo'); names[nk] = true; }
         checkInfo(sp, p);
         if (!Array.isArray(sp.variants) || !sp.variants.length) { warn(p + '.variants', 'sin variantes: este espíritu no aparecerá'); return; }
         sp.variants.forEach(function (v, k) {

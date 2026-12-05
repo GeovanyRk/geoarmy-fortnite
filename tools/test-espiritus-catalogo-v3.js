@@ -100,8 +100,46 @@ ok('ficha: generación, ubicación, habilidad y obtención solo si existen', () 
   const f = E.itemFacts(E.normalizeCatalog(c).seasons[0].items[0]).map(x => x.key); assert.deepStrictEqual(f, ['variant', 'generation', 'ability', 'obtain', 'location', 'availability']);
   assert.deepStrictEqual(E.itemFacts(E.normalizeCatalog(base()).seasons[0].items[2]).map(x => x.key), ['variant', 'generation', 'availability']);
 });
-ok('catálogo real: sin espíritus, sin generaciones ni calendario inventados', () => {
-  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real);
-  assert.strictEqual(c.generations.length, 0); assert.strictEqual(c.seasons[0].items.length, 0); assert.strictEqual(c.seasons[0].calendar.length, 0); assert.strictEqual(c.seasons[0].status, 'coming_soon');
+ok('catálogo real: 10 espíritus comunicados, nada inventado (todo lo demás pendiente)', () => {
+  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real), s = c.seasons[0];
+  assert.deepStrictEqual(s.spirits.map(x => x.name), ['Fin', 'Nox', 'Stitchup', 'Fixem', 'Dirk', 'Maddival', 'Specks', 'Burdie', 'Durrry', 'Cammo']);
+  assert.deepStrictEqual(c.variants.map(x => x.label), ['Infinito', 'De vuelta']);
+  assert.strictEqual(s.items.length, 10); assert.strictEqual(s.calendar.length, 0); assert.strictEqual(s.status, 'available');
+  s.items.forEach(i => { assert.strictEqual(i.image, null); assert.strictEqual(i.availability, null);
+    ['rarity', 'ability', 'obtain', 'location', 'added', 'availabilityNote'].forEach(k => assert.ok(!(k in i.info), k + ' no se inventa')); });
+  assert.deepStrictEqual(E.validateCatalog(real, { onlySeasons: ['infinite-s1'] }).errors, []);
+  assert.deepStrictEqual(E.itemFacts(s.items[0]).map(x => x.key), ['variant', 'generation']);        // la ficha solo muestra lo conocido
+});
+ok('filtros: dominados, NO dominados (incluye sin conseguir), conseguidos sin dominar, deseados', () => {
+  const s = E.normalizeCatalog(base()).seasons[0], p = E.emptyProgress(), id = k => s.items[k].id;
+  E.setMastered(p, s.id, id(0), true); E.setOwned(p, s.id, id(1), true); E.setWished(p, s.id, id(2), true);
+  const f = st => E.filterItems(s, p, { status: st }).map(i => i.id);
+  assert.deepStrictEqual(f('mastered'), ['a-base']);
+  assert.deepStrictEqual(f('notmastered'), ['a-gold', 'b-base']);        // todo lo no dominado, lo tengas o no
+  assert.deepStrictEqual(f('unmastered'), ['a-gold']);                   // solo lo conseguido y sin dominar
+  assert.deepStrictEqual(f('wished'), ['b-base']); assert.deepStrictEqual(f('owned'), ['a-base', 'a-gold']);
+  assert.deepStrictEqual(E.filterItems(s, p, { status: 'notmastered', generation: 'g0', availability: 'retired' }).map(i => i.id), ['b-base']);   // se combinan
+  assert.ok(E.STATUSES.some(x => x.id === 'notmastered' && x.label === 'No dominados'));
+});
+ok('calendario semanal: lunes–domingo, semana en curso, pasadas y orden por fecha y tipo', () => {
+  const cal = [['a', 'leave', '2026-12-09'], ['b', 'release', '2026-12-07'], ['c', 'return', '2026-12-13'], ['d', 'release', '2026-12-14'], ['e', 'release', '2026-11-30'], ['f', 'release', '2026-12-09']]
+    .map(([sp, t, d], k) => ({ id: 'x' + k, type: t, date: d, spirit: sp }));
+  const w = E.calendarWeeks({ calendar: cal }, '2026-12-10');
+  assert.deepStrictEqual(w.weeks.map(x => [x.start, x.end, x.current, x.entries.length]), [['2026-12-07', '2026-12-13', true, 4], ['2026-12-14', '2026-12-20', false, 1]]);
+  assert.deepStrictEqual(w.weeks[0].entries.map(c => c.spirit), ['b', 'f', 'a', 'c']);             // por fecha; el mismo día: llegada antes que retirada
+  assert.deepStrictEqual(w.past.map(x => x.start), ['2026-11-30']);
+  assert.strictEqual(E.weekStart('2026-12-13'), '2026-12-07'); assert.strictEqual(E.weekStart('2026-12-14'), '2026-12-14');   // domingo / lunes
+  assert.strictEqual(E.weekStart('2027-01-01'), '2026-12-28');                                      // cruce de año
+});
+ok('regreso sin duplicar: mismo nombre = error; el progreso de un espíritu retirado y devuelto se conserva', () => {
+  const dup = base(); dup.seasons[0].spirits.push({ id: 'a2', name: ' á ', variants: [{ variant: 'base' }] });
+  assert.ok(v(dup).errors.some(e => /mismo nombre/.test(e.msg)));
+  const c0 = E.normalizeCatalog(base()), s0 = c0.seasons[0], p = E.emptyProgress(); E.setMastered(p, s0.id, 'b-base', true);
+  const retired = base(); retired.seasons[0].spirits = retired.seasons[0].spirits.filter(x => x.id !== 'b');                // sale del catálogo
+  const c1 = E.normalizeCatalog(retired); assert.ok(!c1.seasons[0].items.some(i => i.id === 'b-base'));
+  const back = E.normalizeCatalog(base()), sb = back.seasons[0];                                                              // regresa con el MISMO id
+  assert.strictEqual(sb.items.filter(i => i.spiritId === 'b').length, 1);
+  assert.ok(E.isOwned(p, sb.id, 'b-base') && E.isMastered(p, sb.id, 'b-base'));                                                // progreso intacto
+  assert.strictEqual(E.seasonStats(sb, p, back).owned, 1);                                                                       // y contado una sola vez
 });
 console.log('\nTOTAL ' + n);

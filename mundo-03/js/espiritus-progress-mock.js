@@ -41,7 +41,7 @@
   });
 
   var mock = {
-    name: 'mock', synthetic: true, features: { wishlist: true }, users: USERS,
+    name: 'mock', synthetic: true, features: { wishlist: true, members: true }, users: USERS,
     session: function () { return later(function () { var f = fault().mode; if (f === 'offline') throw fail('network', 'sin conexión (simulada)'); return sessionNow(); }); },
     onSession: function (cb) { listeners.session.push(cb); return function () { listeners.session = listeners.session.filter(function (x) { return x !== cb; }); }; },
     onRemote: function (cb) { listeners.remote.push(cb); return function () { listeners.remote = listeners.remote.filter(function (x) { return x !== cb; }); }; },
@@ -87,6 +87,36 @@
         });
         writeServer(d); emitRemote();
         return { applied: applied, conflicts: conflicts, serverTime: now };
+      });
+    },
+
+    /* ---- Consulta voluntaria de listas de deseos (imita la migración 005) ---- */
+    sharingGet: function () { return later(function () { var s = guard(), d = readServer(); return { enabled: !!(d.sharing && d.sharing[s.userId] === true) }; }); },
+    sharingSet: function (enabled, expectedUser) {
+      return later(function () {
+        var s = guard(); if (expectedUser != null && s.userId !== expectedUser) throw fail('auth', 'session_changed');
+        if (typeof enabled !== 'boolean') throw fail('invalid', 'invalid_request');
+        var d = readServer(); d.sharing = d.sharing || {}; d.sharing[s.userId] = enabled; writeServer(d); emitRemote(); return { enabled: enabled };
+      });
+    },
+    membersList: function () {
+      return later(function () {
+        var s = guard(), d = readServer(), out = [];
+        USERS.forEach(function (u) {
+          if (u.id === s.userId || !(d.sharing && d.sharing[u.id] === true)) return;
+          var rows = (d.users[u.id] && d.users[u.id].rows) || {}, n = Object.keys(rows).filter(function (k) { return rows[k].wished === true && !rows[k].owned; }).length;
+          if (n) out.push({ id: u.id, name: u.label, avatar: null, wished: n });
+        });
+        return { members: out.sort(function (a, b) { return a.name < b.name ? -1 : 1; }) };
+      });
+    },
+    memberGet: function (memberId) {
+      return later(function () {
+        var s = guard(), d = readServer(), u = userOf(memberId);
+        var rows = u && memberId !== s.userId && d.sharing && d.sharing[memberId] === true && d.users[memberId] ? d.users[memberId].rows : null;
+        var list = rows ? Object.keys(rows).filter(function (k) { return rows[k].wished === true && !rows[k].owned; }).sort().map(function (k) { return { season: rows[k].season, spirit: rows[k].spirit, variant: rows[k].variant }; }) : [];
+        if (!list.length) throw fail('unavailable', 'not_available');
+        return { member: { id: u.id, name: u.label, avatar: null }, rows: list };
       });
     },
 

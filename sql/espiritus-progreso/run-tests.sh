@@ -25,6 +25,17 @@ psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 004_espiritus_deseos.sql
 # Reversión de 004 y de 001
 psql -v ON_ERROR_STOP=1 -q -d "$DB4" -f 004_espiritus_deseos.rollback.sql
 psql -q -t -A -d "$DB4" -c "select case when not exists (select 1 from information_schema.columns where table_name='spirit_collection_items' and column_name='wished') and to_regprocedure('public.spirit_collection_get()') is not null then 'reversión 004 OK' else 'REVERSIÓN 004 INCOMPLETA' end"
+# Listas de deseos de miembros (005): base propia con 001 + 004 + 005
+DB5="${DB}_m"
+createdb "$DB5"
+trap 'dropdb --if-exists "$DB"; dropdb --if-exists "$DB4"; dropdb --if-exists "$DB5"' EXIT
+psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f test/00_supabase_stub.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 001_espiritus_progreso.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 004_espiritus_deseos.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 005_espiritus_deseos_miembros.sql
+(sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/06_members.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB5"
+psql -v ON_ERROR_STOP=1 -q -d "$DB5" -f 005_espiritus_deseos_miembros.rollback.sql
+psql -q -t -A -d "$DB5" -c "select case when to_regclass('public.spirit_wishlist_sharing') is null and to_regprocedure('public.spirit_wishlist_members()') is null and to_regprocedure('public.spirit_collection_save(jsonb,uuid,uuid,text)') is not null then 'reversión 005 OK' else 'REVERSIÓN 005 INCOMPLETA' end"
 # Reversión limpia
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f 001_espiritus_progreso.rollback.sql
 psql -q -t -A -d "$DB" -c "select case when to_regclass('public.spirit_collection_items') is null and to_regclass('public.spirit_collection_log') is null and not exists (select 1 from pg_proc where proname like 'spirit_collection%') then 'reversión OK' else 'REVERSIÓN INCOMPLETA' end"
