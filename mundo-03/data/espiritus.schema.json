@@ -4,41 +4,365 @@
   "title": "GEO ARMY · Catálogo de Espíritus (schema 1 y 2)",
   "description": "Contrato ESTRUCTURAL del catálogo. Lo que JSON Schema no puede expresar (unicidad de ids, referencias a variantes declaradas, fechas reales, límites por temporada) lo exige el validador estricto: mundo-03/js/fortnite-espiritus.js → validateCatalog (CLI: tools/validate-espiritus-catalog.js). Los ids deben coincidir con las reglas del servidor: sql/espiritus-progreso (season_id, spirit_id, variant_id).",
   "type": "object",
-  "required": ["schema", "seasons"],
+  "required": [
+    "schema",
+    "seasons"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "enum": [1, 2] },
-    "updated": { "$ref": "#/$defs/date" },
-    "_comentario": { "type": "string" },
-    "legal": { "type": "object", "additionalProperties": false, "properties": { "disclaimer": { "type": "string", "maxLength": 500 } } },
-    "variants": { "type": "array", "items": { "$ref": "#/$defs/variant" } },
-    "rarities": { "type": "array", "items": { "$ref": "#/$defs/rarity" } },
-    "seasons": { "type": "array", "items": { "$ref": "#/$defs/season" } }
+    "schema": {
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "updated": {
+      "$ref": "#/$defs/date"
+    },
+    "_comentario": {
+      "type": "string"
+    },
+    "legal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "disclaimer": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "rarities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rarity"
+      }
+    },
+    "seasons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/season"
+      }
+    },
+    "generations": {
+      "type": "array",
+      "description": "(schema 3) Generaciones de espíritus, en el orden en que se muestran. Sin lista por defecto: se declaran solo las que Epic publica.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "current": {
+            "type": "boolean",
+            "description": "true en la generación vigente (solo informativo)."
+          }
+        }
+      }
+    }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", "description": "Identificador ESTABLE: no se cambia nunca una vez publicado (el progreso de los usuarios cuelga de él)." },
-    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-    "image": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9_\\-][A-Za-z0-9_\\-./]*\\.(webp|png|jpg|jpeg|avif)$", "not": { "pattern": "\\.\\." }, "description": "Ruta relativa a mundo-03/ (recomendado assets/espiritus/<espiritu>-<variante>.webp)." },
-    "variant": { "type": "object", "required": ["id"], "additionalProperties": false, "properties": {
-      "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 30 }, "prefix": { "type": "string", "maxLength": 20 }, "color": { "$ref": "#/$defs/color" }, "order": { "type": "number" } } },
-    "rarity": { "type": "object", "required": ["id"], "additionalProperties": false, "properties": {
-      "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 30 }, "color": { "$ref": "#/$defs/color" } } },
-    "info": { "type": "object", "properties": {
-      "rarity": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Id de «rarities» si se declaran; si no, texto tal cual." },
-      "ability": { "oneOf": [ { "type": "string", "maxLength": 500 }, { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 60 }, "text": { "type": "string", "maxLength": 500 } } } ] },
-      "obtain": { "type": "string", "maxLength": 500 },
-      "location": { "type": "string", "maxLength": 200 },
-      "added": { "$ref": "#/$defs/date" },
-      "availability": { "enum": ["available", "limited", "upcoming", "retired", "unavailable"] },
-      "availabilityNote": { "type": "string", "maxLength": 200 } } },
-    "item": { "allOf": [ { "$ref": "#/$defs/info" } ], "type": "object", "required": ["variant"], "unevaluatedProperties": false,
-      "properties": { "variant": { "$ref": "#/$defs/id" }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "maxLength": 80 }, "image": { "$ref": "#/$defs/image" } } },
-    "spirit": { "allOf": [ { "$ref": "#/$defs/info" } ], "type": "object", "required": ["id", "name", "variants"], "unevaluatedProperties": false,
-      "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1, "maxLength": 60 }, "variants": { "type": "array", "items": { "$ref": "#/$defs/item" } } } },
-    "season": { "type": "object", "required": ["id"], "additionalProperties": false, "properties": {
-      "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 40 }, "status": { "enum": ["available", "coming_soon"] }, "message": { "type": "string", "maxLength": 300 },
-      "imageCredit": { "type": "object", "additionalProperties": false, "properties": { "owner": { "type": "string", "maxLength": 80 }, "source": { "type": "string", "maxLength": 300 }, "permission": { "type": "string", "maxLength": 400 }, "checked": { "type": "string", "maxLength": 20 } } },
-      "spirits": { "type": "array", "items": { "$ref": "#/$defs/spirit" } } } }
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "description": "Identificador ESTABLE: no se cambia nunca una vez publicado (el progreso de los usuarios cuelga de él)."
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "image": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_\\-][A-Za-z0-9_\\-./]*\\.(webp|png|jpg|jpeg|avif)$",
+      "not": {
+        "pattern": "\\.\\."
+      },
+      "description": "Ruta relativa a mundo-03/ (recomendado assets/espiritus/<espiritu>-<variante>.webp)."
+    },
+    "variant": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "order": {
+          "type": "number"
+        }
+      }
+    },
+    "rarity": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "rarity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Id de «rarities» si se declaran; si no, texto tal cual."
+        },
+        "ability": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          ]
+        },
+        "obtain": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "added": {
+          "$ref": "#/$defs/date"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "upcoming",
+            "retired",
+            "limited",
+            "unavailable"
+          ],
+          "description": "available = Disponible · upcoming = Próximamente · retired = Retirado temporalmente · limited y unavailable se conservan por compatibilidad."
+        },
+        "availabilityNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "generation": {
+          "$ref": "#/$defs/id",
+          "description": "(schema 3) Id de una generación declarada en «generations»."
+        }
+      }
+    },
+    "item": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/info"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "variant"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "variant": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        }
+      }
+    },
+    "spirit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/info"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "variants"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "season": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "enum": [
+            "available",
+            "coming_soon"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageCredit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "owner": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "permission": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "checked": {
+              "type": "string",
+              "maxLength": 20
+            }
+          }
+        },
+        "spirits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/spirit"
+          }
+        },
+        "calendar": {
+          "type": "array",
+          "description": "(schema 3) Calendario de lanzamientos y regresos. Solo fechas confirmadas por Epic (con enlace a la fuente).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "date",
+              "spirit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "enum": [
+                  "release",
+                  "return",
+                  "leave"
+                ]
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "spirit": {
+                "$ref": "#/$defs/id"
+              },
+              "variant": {
+                "$ref": "#/$defs/id"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^https://\\S{4,290}$"
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

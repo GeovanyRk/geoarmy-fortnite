@@ -2,15 +2,15 @@
 /* Prueba de PARIDAD: el adaptador simulado del navegador (mundo-03/js/espiritus-progress-mock.js) debe comportarse igual que las funciones SQL
    reales (001_espiritus_progreso.sql) ante la misma secuencia aleatoria (con semilla) de operaciones de dos usuarios sintéticos.
    Requiere Postgres local DESECHABLE: PGHOST=/tmp PGPORT=54329 PGUSER=postgres node 03_parity.js [semilla] [operaciones]
-   Nunca habla con Supabase. */
+   Contrasta las reglas comunes del simulador; la suite HTTP cubre sesión y cuota del servidor. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
-const SEED = Number(process.argv[2] || 12345), OPS = Number(process.argv[3] || 400);
+const SEED = Number(process.argv[2] || 12345), OPS = Number(process.argv[3] || 400), WISH = process.argv[4] === 'wishlist';   // 'wishlist' aplica también 004 y compara los deseos
 const DB = 'espiritus_parity_' + process.pid, root = path.join(__dirname, '..');
 const sh = (cmd, input) => cp.execSync(cmd, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 sh(`createdb ${DB}`);
 process.on('exit', () => { try { sh(`dropdb --if-exists ${DB}`); } catch (e) { /* limpio */ } });
-for (const f of ['test/00_supabase_stub.sql', '001_espiritus_progreso.sql']) sh(`psql -v ON_ERROR_STOP=1 -q -d ${DB} -f ${path.join(root, f)}`);
+for (const f of ['test/00_supabase_stub.sql', '001_espiritus_progreso.sql'].concat(WISH ? ['004_espiritus_deseos.sql'] : [])) sh(`psql -v ON_ERROR_STOP=1 -q -d ${DB} -f ${path.join(root, f)}`);
 
 // --- lado navegador: el archivo real, con un window/localStorage mínimos
 const store = {}, listeners = {};
@@ -28,21 +28,24 @@ const USERS = { 'u-test-ana': '00000000-0000-4000-8000-00000000000a', 'u-test-be
 // --- lado Postgres
 function pg(uid, fn, args) {
   const lit = v => v === null || v === undefined ? 'null' : `'${String(typeof v === 'string' ? v : JSON.stringify(v)).replace(/'/g, "''")}'`;
-  const call = fn === 'get' ? 'public.spirit_collection_get()' : `public.spirit_collection_save(${lit(args[0])}::jsonb, ${lit(args[1])})`;
-  const sql = `begin; select set_config('request.jwt.claim.sub','${uid}',true); set local role authenticated; select ${call}::text; commit;`;
-  try { const out = sh(`psql -v ON_ERROR_STOP=1 -q -t -A -d ${DB}`, sql).trim().split('\n').filter(l => l.startsWith('{')).pop(); return { ok: JSON.parse(out) }; }
+  const call = fn === 'get' ? 'public.spirit_collection_get()' : `public.spirit_collection_save(${lit(args[0])}::jsonb, '${uid}', '${uid}', ${lit(args[1])})`;
+  const sql = `begin; delete from spirit_collection_private.save_limits where user_id='${uid}'; select set_config('request.jwt.claim.sub','${uid}',true); set local role authenticated; select ${call}::text; commit;`;
+  try { const out = sh(`psql -v ON_ERROR_STOP=1 -q -t -A -d ${DB}`, sql).trim().split('\n').filter(l => l.startsWith('{')).pop(); const data = JSON.parse(out); return data.code ? { err: data.message } : { ok: data }; }
   catch (e) { const m = /ERROR:\s+([a-z_]+)/.exec(String(e.stderr)); return { err: m ? m[1] : String(e.stderr).slice(0, 200) }; }
 }
-function norm(rows) { return rows.map(r => `${r.season}|${r.spirit}|${r.variant}|${r.owned}|${r.mastered}|${r.rev}`).sort(); }
+function norm(rows) { return rows.map(r => `${r.season}|${r.spirit}|${r.variant}|${r.owned}|${r.mastered}|${WISH ? r.wished + '|' : ''}${r.rev}`).sort(); }
 
 // --- operaciones aleatorias con semilla
 let s = SEED >>> 0; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const pick = a => a[Math.floor(rnd() * a.length)];
 const SEASONS = ['s1', 's2'], SPIRITS = ['a', 'b', 'c', 'd'], VARS = ['base', 'gold', 'x_1'];
+const tuples=SEASONS.flatMap(season=>SPIRITS.flatMap(spirit=>VARS.map(variant=>`('${season}','${spirit}','${variant}')`)));
+sh(`psql -v ON_ERROR_STOP=1 -q -d ${DB}`, 'insert into spirit_collection_private.catalog values ' + tuples.join(','));
 const known = { 'u-test-ana': {}, 'u-test-beto': {} };
 function change(uid) {
   const c = { season: pick(SEASONS), spirit: pick(SPIRITS), variant: pick(VARS), owned: rnd() < .6, mastered: rnd() < .3, base_rev: 0 };
   const k = `${c.season}|${c.spirit}|${c.variant}`, rev = known[uid][k] || 0, r = rnd();
   c.base_rev = r < .7 ? rev : r < .85 ? Math.max(0, rev - 1) : rev + 1;
+  if (WISH) { const w = rnd(); if (w < .45) c.wished = rnd() < .5; else if (w < .5) c.wished = true; /* resto: cliente anterior, sin «wished» */ }
   return c;
 }
 function bad() {
@@ -51,7 +54,7 @@ function bad() {
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false, base_rev: -1 }),
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false, base_rev: 1.5 }),
     () => ({ season: 's1', spirit: 'a', variant: 'base', owned: true, mastered: false }),
-    () => ({ season: 's1', spirit: '', variant: 'base', owned: true, mastered: false, base_rev: 0 })])();
+    () => ({ season: 's1', spirit: '', variant: 'base', owned: true, mastered: false, base_rev: 0 })].concat(WISH ? [() => ({ season: 's1', spirit: 'a', variant: 'base', owned: false, mastered: false, wished: 'si', base_rev: 0 }), () => ({ season: 's1', spirit: 'a', variant: 'base', owned: false, mastered: false, wished: null, base_rev: 0 })] : []))();
 }
 let fails = 0, checked = 0, conflicts = 0, applied = 0, errors = 0;
 (async () => {
@@ -60,7 +63,12 @@ let fails = 0, checked = 0, conflicts = 0, applied = 0, errors = 0;
     mock.setSession(uid);
     let changes = [], n = 1 + Math.floor(rnd() * 5);
     for (let j = 0; j < n; j++) changes.push(change(uid));
-    if (rnd() < .08) changes.push(bad());
+    changes = Array.from(new Map(changes.map(c=>[c.season+'|'+c.spirit+'|'+c.variant,c])).values());
+    if (rnd() < .08) {
+      const invalid=bad();
+      changes=changes.filter(c=>c.season!==invalid.season || c.spirit!==invalid.spirit || c.variant!==invalid.variant);
+      changes.push(invalid);
+    }
     if (rnd() < .03) changes = Array.from({ length: 501 }, () => change(uid));
     const d = rnd() < .03 ? 'bad dev!' : dev;
     let m, p;

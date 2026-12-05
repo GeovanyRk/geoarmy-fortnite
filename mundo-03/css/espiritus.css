@@ -27,7 +27,7 @@
 .m3f-es-main [hidden]{display:none!important}
 
 /* resumen */
-.m3f-es-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m3f-es-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .m3f-es-vlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .m3f-es-vtile{--vc:#9fb3d1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;cursor:pointer;text-align:left;color:#fff;
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid var(--line);border-left:4px solid var(--vc);transition:border-color .2s,background .2s,transform .2s}
@@ -51,6 +51,8 @@
 /* buscador y filtros */
 .m3f-es-tools{padding:16px 18px}
 .m3f-es-tools-row{display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(4,minmax(120px,1fr)) auto;gap:12px;align-items:end}
+.m3f-es-tools-row{grid-template-columns:minmax(200px,1.5fr) repeat(auto-fit,minmax(130px,1fr)) auto}   /* con generación y disponibilidad hay hasta 6 listas */
+.m3f-es-tools-row [hidden]{display:none}
 .m3f-es-search{grid-column:auto}
 .m3f-es-viewwrap{display:flex;flex-direction:column;gap:6px}
 .m3f-es-view .m3f-tab{padding:0 14px;min-height:46px}
@@ -205,3 +207,40 @@ html.m3f-fx-lock{overflow:hidden}
 .m3f-sh-preview{min-width:0;max-height:min(78vh,820px);overflow:auto;border-radius:14px;border:1px solid var(--line);background:#050914}
 .m3f-sh-canvas{display:block;width:100%;height:auto}
 @media (max-width:760px){.m3f-sh-panel{grid-template-columns:minmax(0,1fr)}.m3f-sh-preview{max-height:46vh}}
+
+
+/* ===== Espíritus Infinite: generación, disponibilidad, lista de deseos y calendario (se añade; no cambia el diseño aprobado) ===== */
+.m3f-es-av{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:999px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:rgba(7,10,26,.86);border:1px solid currentColor;backdrop-filter:blur(2px)}
+.m3f-es-gen{margin:0;font:600 11.5px Inter,system-ui,sans-serif;color:var(--dim)}
+.m3f-es-check--wished{--c:#ff7ac8}
+.m3f-es-check--wished input:checked+.m3f-es-box{color:#2a0a1d;background:#ff7ac8;border-color:#ff7ac8;box-shadow:0 0 10px rgba(255,122,200,.5)}
+.m3f-es-check--wished input:disabled{cursor:not-allowed}
+.m3f-es-check--wished:has(input:disabled:not(:checked)){opacity:.55}
+.m3f-es-card.is-wished{border-color:rgba(255,122,200,.55)}
+.m3f-es-wish.is-on{border-color:#ff7ac8;color:#ffc2e6}.m3f-es-wish[disabled]{opacity:.55}
+.m3f-fx-wish{align-self:flex-start;margin-top:4px}
+.m3f-fx-cal{margin:6px 0 2px}
+.m3f-fx-callist,.m3f-cal-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.m3f-fx-callist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px Inter,system-ui,sans-serif;color:#dbe8fb}
+.m3f-es-cal{padding:16px 18px}
+.m3f-cal-row{display:grid;grid-template-columns:110px auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid rgba(130,190,255,.16);border-radius:12px;background:rgba(14,22,46,.55)}
+.m3f-cal-date{font:700 13px Inter,system-ui,sans-serif;color:#fff}
+.m3f-cal-type{display:inline-block;padding:2px 10px;border-radius:999px;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;border:1px solid currentColor;white-space:nowrap}
+.m3f-cal-type--release{color:#17e0c4}.m3f-cal-type--return{color:#ffc83d}.m3f-cal-type--leave{color:#93a6c6}
+.m3f-cal-name{justify-self:start;background:none;border:0;padding:4px 0;color:#fff;font:700 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+.m3f-cal-name:focus-visible,.m3f-cal-src:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+.m3f-cal-note,.m3f-cal-src{grid-column:2/-1;font:500 12.5px Inter,system-ui,sans-serif}
+.m3f-cal-src{color:#8fe9db}
+.m3f-cal-past{margin-top:12px}.m3f-cal-past summary{cursor:pointer;min-height:32px;font:700 13px Inter,system-ui,sans-serif;color:var(--c-soft)}
+@media (max-width:700px){.m3f-cal-row{grid-template-columns:1fr auto}.m3f-cal-name,.m3f-cal-note,.m3f-cal-src{grid-column:1/-1}}
+
+/* ===== Calendario semanal y listas de deseos de miembros (Espíritus Infinite) ===== */
+.m3f-cal-week{margin-top:14px;padding:12px;border:1px solid rgba(130,190,255,.14);border-radius:14px;background:rgba(10,16,36,.45)}
+.m3f-cal-week.is-current{border-color:rgba(23,224,196,.5);box-shadow:0 0 0 1px rgba(23,224,196,.18) inset}
+.m3f-cal-weekhead{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:800 13px Inter,system-ui,sans-serif;color:#dfe9ff;letter-spacing:.02em}
+.m3f-cal-now{padding:2px 10px;border-radius:999px;background:rgba(23,224,196,.16);color:#17e0c4;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.m3f-cal-past>.m3f-cal-week{opacity:.82}
+.m3f-es-members .m3f-es-share-toggle{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}
+.m3f-es-memlist{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.m3f-es-memerr{margin:8px 0;color:#ffb4a8;font-weight:600}
+.m3f-es-memview h3{margin:8px 0;font:800 15px Inter,system-ui,sans-serif;color:#fff}

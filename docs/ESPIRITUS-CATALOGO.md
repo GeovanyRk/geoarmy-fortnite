@@ -18,6 +18,8 @@ Sección **Espíritus** de Mundo 03 — hoy muestra «Próximamente — Nueva co
 | `mundo-03/data/espiritus.json` | **Catálogo independiente** (el único archivo que se edita para añadir contenido) |
 | `mundo-03/assets/espiritus/` | Imágenes de las tarjetas (hoy vacía: solo `.gitkeep`) |
 
+> **Schema 3** (generaciones, calendario, disponibilidad y deseos): ver [ESPIRITUS-INFINITE.md](ESPIRITUS-INFINITE.md).
+
 ## Añadir contenido sin tocar HTML/CSS/JS
 Todo se hace en `data/espiritus.json` (`schema: 1` o `2`; el schema 2 añade campos opcionales —rareza, habilidad, obtención, ubicación, fecha, disponibilidad— descritos en `ESPIRITUS-V2.md`). Se puede editar a mano o con el **Administrador de Espíritus** (`admin-espiritus.html`, local):
 - **Variantes** → declararlas en `variants` (`{ "id": "…", "label": "…", "prefix": "…", "color": "#rrggbb" }`). **No hay lista por defecto**: un espíritu solo puede usar variantes declaradas ahí (si no, se descarta). Aparecen solas en filtros y resumen.
@@ -32,7 +34,7 @@ Todo se hace en `data/espiritus.json` (`schema: 1` o `2`; el schema 2 añade cam
 ## Progreso
 - Se guarda **a mano** con «Guardar progreso» (nunca automáticamente) **en la cuenta del usuario** mediante un adaptador; también «Descartar cambios» y «Reiniciar» (con confirmación; solo cambia el borrador hasta guardar), aviso de cambios sin guardar y avisos de error. En TEST se usa una cuenta sintética y un servidor simulado en el navegador. Diseño completo, tablas, RLS y pruebas: **`docs/ESPIRITUS-PROGRESO.md`**.
 - Cada tarjeta = espíritu × variante, con «Conseguido» y «Dominado» independientes; el progreso se guarda por `(temporada, espíritu, variante)`.
-- **Regla de oro:** no cambiar nunca el `id` de una temporada, espíritu o variante ya publicada (se puede cambiar el texto, el orden y las imágenes). Comprobar con `python3 tools/verify-espiritus-catalog.py`.
+- **Regla de oro:** no cambiar nunca el `id` de una temporada, espíritu o variante ya publicada (se puede cambiar el texto, el orden y las imágenes). Comprobar con `python3 tools/verify-espiritus-catalog.py`. Regenerar la lista de escritura del servidor con `node tools/generate-espiritus-catalog-sql.cjs`. Desplegar el SQL y el JSON del mismo commit.
 - **Supuestos (confirmar):** «Dominado» implica «Conseguido» (marcar dominado marca conseguido; desmarcar conseguido desmarca dominado). **Porcentaje de colección = conseguidos ÷ total de la temporada** (por temporada; nunca 100 % si falta alguno ni 0 % si hay alguno).
 
 ## Imágenes — procedencia y permisos
