@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera, SIN publicar nada, los artefactos de la vista protegida OWNER de Espíritus (acceso anticipado en geoarmy.tv).
-Uso: python3 tools/build-owner-espiritus.py <salida/>
+Uso: python3 tools/build-owner-espiritus.py <salida/> [--minimal-catalog]
+  --minimal-catalog  incrusta el catálogo mínimo de reserva (data/espiritus.fallback.json, 10 espíritus sin tarjetas) en lugar del catálogo completo:
+                     la función de borde sustituye ese contenido por el catálogo vigente del servidor (spirit_catalog_v1) y solo usa el mínimo si esa lectura falla.
 Produce:
   <salida>/espiritus.preview.html             HTML que la función de borde entrega SOLO a la cuenta OWNER (clave «espiritus»). Sin <script>;
                                               el catálogo viaja incrustado en <div id="gafCatalog"> (no hay peticiones desde el iframe aislado).
@@ -9,8 +11,9 @@ Produce:
   <salida>/MANIFEST.json                      Hashes SHA-256 y commit de origen (la «release» que fijan la función de borde y el padre).
 Nunca modifica el repositorio. Quita los bloques GAF-TEST, el simulador y los adaptadores @gaf-test-only."""
 import hashlib, html, json, os, re, subprocess, sys
-if len(sys.argv) != 2: sys.exit(__doc__)
-out = sys.argv[1]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); m3 = os.path.join(root, 'mundo-03')
+args = [a for a in sys.argv[1:] if a != '--minimal-catalog']; MINIMAL = '--minimal-catalog' in sys.argv[1:]
+if len(args) != 1: sys.exit(__doc__)
+out = args[0]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); m3 = os.path.join(root, 'mundo-03')
 rd = lambda p: open(os.path.join(m3, p), encoding='utf-8').read()
 SITE = 'https://geoarmy.tv/'
 src = rd('espiritus.html')
@@ -30,7 +33,7 @@ src = re.sub(r'(href|src)="\.\./([^"]+)"', lambda m: '%s="%s%s"' % (m.group(1), 
 src = re.sub(r'href="(index\.html[^"]*)"', lambda m: 'href="%smundo-03/%s"' % (SITE, m.group(1)), src)
 src = re.sub(r'<a\b(?![^>]*\btarget=)([^>]*\bhref="https://(?:geoarmy\.tv|twitch\.tv)[^"]*"[^>]*)>', r'<a target="_top" \1>', src)
 # catálogo incrustado (datos protegidos: solo viajan dentro de la respuesta de la función de borde)
-cat = json.dumps(json.load(open(os.path.join(m3, 'data/espiritus.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
+cat = json.dumps(json.load(open(os.path.join(m3, 'data/espiritus.fallback.json' if MINIMAL else 'data/espiritus.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
 src = src.replace('</main>', '</main>\n<div id="gafCatalog" hidden>' + html.escape(cat, quote=False) + '</div>', 1)
 assert not re.search(r'<script\b', src, re.I), 'la vista no puede contener <script>'
 assert not re.search(r'GAF-TEST|fortnite-test|gaf-test|\.invalid|TEST — FORTNITE|mock|espiritus-sim', src), 'resto de entorno de pruebas'
@@ -47,5 +50,5 @@ commit = subprocess.run(['git', '-C', root, 'rev-parse', 'HEAD'], capture_output
 dirty = bool(subprocess.run(['git', '-C', root, 'status', '--porcelain'], capture_output=True, text=True).stdout.strip())
 sha = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()
 json.dump({'source_commit': commit, 'working_tree_clean': not dirty, 'preview_html_sha256': sha(src), 'bundle_sha256': sha(bundle),
-           'preview_html_bytes': len(src.encode()), 'bundle_bytes': len(bundle.encode())}, open(os.path.join(out, 'MANIFEST.json'), 'w'), indent=2)
+           'minimal_catalog': MINIMAL, 'preview_html_bytes': len(src.encode()), 'bundle_bytes': len(bundle.encode())}, open(os.path.join(out, 'MANIFEST.json'), 'w'), indent=2)
 print('OK', out, '· commit', commit[:12], '· limpio' if not dirty else '· ÁRBOL SIN COMMIT (no usar como release)')

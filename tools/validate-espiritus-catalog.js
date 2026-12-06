@@ -15,7 +15,7 @@ const file = args.filter((a, i) => !a.startsWith('--') && i !== rootIdx + 1)[0] 
 let raw;
 try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error('No se pudo leer/parsear ' + file + ': ' + e.message); process.exit(2); }
 const root = rootArg ? path.resolve(rootArg) : path.resolve(path.dirname(file), '..');
-const res = E.validateCatalog(raw, { onlySeasons: flag('--allow-other-seasons') ? null : ['infinite-s1'], imageExists: p => fs.existsSync(path.join(root, p)) });
+const res = E.validateCatalog(raw, { onlySeasons: flag('--only-infinite-s1') ? ['infinite-s1'] : null, imageExists: p => fs.existsSync(path.join(root, p)) });
 res.errors.forEach(e => console.log('✖ ' + e.path + ': ' + e.msg)); res.warnings.forEach(w => console.log('! ' + w.path + ': ' + w.msg));
 console.log(`${res.stats.seasons} temporada(s) · ${res.stats.spirits} espíritu(s) · ${res.stats.items} tarjeta(s) · imágenes encontradas ${res.stats.imagesFound} · faltantes ${res.stats.imagesMissing}`);
 console.log(res.errors.length ? `✖ ${res.errors.length} error(es)` : res.warnings.length ? `✔ válido con ${res.warnings.length} aviso(s)` : '✔ catálogo válido');

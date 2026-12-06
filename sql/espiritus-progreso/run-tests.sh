@@ -51,3 +51,15 @@ psql -q -t -A -d "$DB6" -c "select case when to_regprocedure('spirit_collection_
 # Reversión limpia
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f 001_espiritus_progreso.rollback.sql
 psql -q -t -A -d "$DB" -c "select case when to_regclass('public.spirit_collection_items') is null and to_regclass('public.spirit_collection_log') is null and not exists (select 1 from pg_proc where proname like 'spirit_collection%') then 'reversión OK' else 'REVERSIÓN INCOMPLETA' end"
+# Catálogo del proveedor (007): base propia con 001 + 004 + 005 + 006 + 007; las pruebas reutilizan los asistentes de 01_tests.sql, 06_members.sql y 07_candado.sql
+DB7="${DB}_c"
+createdb "$DB7"
+trap 'dropdb --if-exists "$DB"; dropdb --if-exists "$DB4"; dropdb --if-exists "$DB5"; dropdb --if-exists "$DB6"; dropdb --if-exists "$DB7"' EXIT
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f test/00_supabase_stub.sql
+for f in 001_espiritus_progreso.sql 004_espiritus_deseos.sql 005_espiritus_deseos_miembros.sql; do psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f "$f"; done
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -c "create table public.profiles (id uuid primary key, display_name text, avatar_url text)"
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 006_espiritus_candado_owner.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 007_espiritus_catalogo_proveedor.sql
+(sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/06_members.sql; sed -n '1,/^do \$\$/p' test/07_candado.sql | sed '$d'; cat test/08_catalogo.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB7"
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 007_espiritus_catalogo_proveedor.rollback.sql
+psql -q -t -A -d "$DB7" -c "select case when to_regclass('spirit_collection_private.catalog_versions') is null and to_regprocedure('public.spirit_catalog_v1()') is null and (select count(*) from spirit_collection_private.catalog) = 7 then 'reversión 007 OK (la lista de escritura se conserva)' else 'REVERSIÓN 007 INCOMPLETA' end"

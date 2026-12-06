@@ -1,148 +1,4717 @@
 {
-  "schema": 3,
-  "updated": "2026-12-05",
-  "_comentario": "Catálogo independiente de Espíritus. Para añadir contenido NO hay que tocar espiritus.html, espiritus.css ni espiritus.js: se edita solo este archivo (o se usa el Administrador local) y se suben las imágenes a mundo-03/assets/espiritus/. Guía completa en docs/ESPIRITUS-CATALOGO.md. Infinite S1 (2026-12-05): los 10 nombres y sus habilidades coinciden con las notas del parche v44.00 recopiladas en la fuente «nerfradar-fn-v44-00» (secundaria; el propietario las verificó) y las dos variantes (Infinito y De vuelta) con su efecto. NO CONFIRMADO, por eso no se inventa: qué variantes tiene cada espíritu (sin combinación confirmada no hay tarjeta y NO se puede guardar progreso: la lista de combinaciones permitidas en el servidor se genera de aquí y queda vacía), rareza, sello, imagen, ubicación, forma de obtención, disponibilidad y fechas. Cuando el propietario confirme las combinaciones reales, se añaden en «variants» de cada espíritu y se regenera la migración 002. Un espíritu que regresa conserva su id original (así conserva su progreso); no se añade de nuevo. Grafía «Durrry» (tres erres) tal como la indicó el propietario.",
-  "legal": {
-    "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic."
+ "schema": 3,
+ "updated": "2026-12-05",
+ "legal": {
+  "disclaimer": "Fortnite, los espíritus y sus imágenes son marcas y/o obras con copyright de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está respaldado por Epic. Datos del catálogo: FN Api (https://fn-api.cc), un servicio independiente, no oficial y no afiliado a Epic Games."
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "A"
   },
-  "variants": [
+  {
+   "id": "candy",
+   "label": "Candy"
+  },
+  {
+   "id": "galaxy",
+   "label": "Galaxy"
+  },
+  {
+   "id": "gem",
+   "label": "Gem"
+  },
+  {
+   "id": "gold",
+   "label": "Gold"
+  },
+  {
+   "id": "holofoil",
+   "label": "Holofoil"
+  },
+  {
+   "id": "cube",
+   "label": "Cube"
+  },
+  {
+   "id": "galactic",
+   "label": "Galactic"
+  },
+  {
+   "id": "base",
+   "label": "Base"
+  },
+  {
+   "id": "quack",
+   "label": "Quack"
+  },
+  {
+   "id": "cheatmaster",
+   "label": "Cheat Master"
+  },
+  {
+   "id": "loothacker",
+   "label": "Loot Hacker"
+  },
+  {
+   "id": "reaper",
+   "label": "Reaper"
+  },
+  {
+   "id": "tricktreat",
+   "label": "Trick Treat"
+  },
+  {
+   "id": "cursed",
+   "label": "Cursed"
+  },
+  {
+   "id": "jeweled",
+   "label": "Jeweled"
+  },
+  {
+   "id": "liquidgold",
+   "label": "Liquid Gold"
+  },
+  {
+   "id": "infinito",
+   "label": "Infinito",
+   "effect": "Genera polvo de espíritu periódicamente en POI de Infinito.",
+   "source": "nerfradar-fn-v44-00"
+  },
+  {
+   "id": "special",
+   "label": "Evento especial"
+  }
+ ],
+ "rarities": [
+  {
+   "id": "legendary",
+   "label": "Legendaria",
+   "color": "#FF8B19"
+  },
+  {
+   "id": "epic",
+   "label": "Épica",
+   "color": "#CE59FF"
+  },
+  {
+   "id": "mythic",
+   "label": "Mítica",
+   "color": "#E5C74F"
+  },
+  {
+   "id": "rare",
+   "label": "Rara",
+   "color": "#00AFFF"
+  }
+ ],
+ "sources": [
+  {
+   "id": "fn-api",
+   "label": "FN Api · catálogo de espíritus",
+   "url": "https://fn-api.cc/",
+   "date": "2026-12-05",
+   "note": "Servicio independiente, no oficial y no afiliado a Epic Games. Términos: https://fn-api.cc/tos. El proveedor marca el conjunto como incompleto (complete:false): no es un catálogo definitivo. Las fechas y la disponibilidad son las que publica el proveedor, en UTC."
+  },
+  {
+   "id": "nerfradar-fn-v44-00",
+   "label": "Nerf Radar · Notas del parche v44.00 de Fortnite Infinite",
+   "url": "https://nerfradar.com/patch/fn-v44-00",
+   "date": "2026-12-05",
+   "note": "Recopilación de las notas oficiales de Epic del 2026-12-05 (fuente secundaria, no es una página de Epic). Aporta los textos en español de las habilidades de los diez primeros espíritus y el efecto de la variante Infinito."
+  }
+ ],
+ "generations": [
+  {
+   "id": "infinite",
+   "label": "Infinite",
+   "current": true
+  }
+ ],
+ "stamps": [
+  {
+   "id": "FirstEdition",
+   "label": "First Edition Stamp",
+   "description": "Earned by extracting a sprite that spawned in this match."
+  },
+  {
+   "id": "WonMatch",
+   "label": "Victory Royale Stamp",
+   "description": "Earned by extracting a sprite through a Victory Royale."
+  }
+ ],
+ "seasons": [
+  {
+   "id": "infinite-s1",
+   "label": "Infinite S1",
+   "status": "available",
+   "calendar": [
     {
-      "id": "infinito",
-      "label": "Infinito",
-      "effect": "Genera polvo de espíritu periódicamente en POI de Infinito.",
-      "source": "nerfradar-fn-v44-00"
+     "id": "assassin-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "dirk",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
     },
     {
-      "id": "de-vuelta",
-      "label": "De vuelta",
-      "effect": "Aumenta ligeramente la obtención de PE de espíritu mientras se lleva equipado un espíritu que regresa.",
-      "source": "nerfradar-fn-v44-00"
-    }
-  ],
-  "sources": [
+     "id": "bookwyrm-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "specks",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
     {
-      "id": "nerfradar-fn-v44-00",
-      "label": "Nerf Radar · Notas del parche v44.00 de Fortnite Infinite",
-      "url": "https://nerfradar.com/patch/fn-v44-00",
-      "date": "2026-12-05",
-      "note": "Recopilación de las notas oficiales de Epic del 2026-12-05 (fuente secundaria, no es una página de Epic). Aporta nombres, habilidades y efecto de las dos variantes. NO da rareza, fechas ni qué variantes tiene cada espíritu. En la fuente la segunda variante se llama «Unvaulted»; «De vuelta» es el nombre en español que usa el propietario. Los textos están resumidos en español y la fuente puede incluir más detalle."
-    }
-  ],
-  "generations": [
+     "id": "burdee-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "burdie",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
     {
-      "id": "infinite",
-      "label": "Infinite",
-      "current": true
-    }
-  ],
-  "seasons": [
+     "id": "commando-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "cammo",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
     {
-      "id": "infinite-s1",
-      "label": "Infinite S1",
-      "status": "available",
-      "message": "Próximamente — Nueva colección de Infinite",
-      "spirits": [
-        {
-          "id": "fin",
-          "name": "Fin",
-          "ability": {
-            "text": "Permite equipar dos objetos de rareza infinita al nivel máximo. Progresa eliminando otros Infinites y permite autoextraer."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "nox",
-          "name": "Nox",
-          "ability": {
-            "text": "Reduce los tiempos de enfriamiento y recarga."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "stitchup",
-          "name": "Stitchup",
-          "ability": {
-            "text": "Aumenta la curación de los consumibles."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "fixem",
-          "name": "Fixem",
-          "ability": {
-            "text": "Mejora la salud y la autonomía de los vehículos."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "dirk",
-          "name": "Dirk",
-          "ability": {
-            "text": "Proporciona camuflaje temporal al permanecer agachado."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "maddival",
-          "name": "Maddival",
-          "ability": {
-            "text": "Genera un miniescudo burbuja al romperse el escudo."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "specks",
-          "name": "Specks",
-          "ability": {
-            "text": "Comparte PE con los espíritus del inventario."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "burdie",
-          "name": "Burdie",
-          "ability": {
-            "text": "Comparte parte de la curación con compañeros cercanos."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "durrry",
-          "name": "Durrry",
-          "ability": {
-            "text": "Permite encontrar comida en contenedores y aumenta su curación."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        },
-        {
-          "id": "cammo",
-          "name": "Cammo",
-          "ability": {
-            "text": "Proporciona munición al subir de nivel y, al máximo, con cada eliminación."
-          },
-          "generation": "infinite",
-          "source": "nerfradar-fn-v44-00",
-          "variants": []
-        }
-      ]
+     "id": "forageable-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "durrry",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "infinity-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "fin",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "infinity-variant-i-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "fin",
+     "variant": "infinito",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "knight-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "maddival",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "motorhead-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "fixem",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "nox-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "nox",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "triage-variant-base-llega",
+     "type": "release",
+     "date": "2026-12-05",
+     "spirit": "stitchup",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "assassin-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "dirk",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "bookwyrm-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "specks",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "burdee-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "burdie",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "commando-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "cammo",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "forageable-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "durrry",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "infinity-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "fin",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "infinity-variant-i-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "fin",
+     "variant": "infinito",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "knight-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "maddival",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "motorhead-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "fixem",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "nox-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "nox",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "triage-variant-base-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "stitchup",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
     }
-  ]
+   ],
+   "spirits": [
+    {
+     "id": "fin",
+     "name": "Fin",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Permite equipar dos objetos de rareza infinita al nivel máximo. Progresa eliminando otros Infinites y permite autoextraer."
+     },
+     "personalities": "Enérgico, Aventurero, Líder nato, Pendenciero, Tímido",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Fin",
+       "rarity": "mythic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Fin",
+       "rarity": "mythic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "burdie",
+     "name": "Burdie",
+     "rarity": "epic",
+     "ability": {
+      "text": "Comparte parte de la curación con compañeros cercanos."
+     },
+     "personalities": "Aventurero, Tímido, Líder nato, Enérgico, Pendenciero",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Burdie",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Burdee",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "cammo",
+     "name": "Cammo",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Proporciona munición al subir de nivel y, al máximo, con cada eliminación."
+     },
+     "personalities": "Pendenciero, Aventurero, Líder nato, Enérgico, Tímido",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Cammo",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Found rarely in Sprite Chests",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Cammo",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Found rarely in Sprite Chests",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "specks",
+     "name": "Specks",
+     "rarity": "rare",
+     "ability": {
+      "text": "Comparte PE con los espíritus del inventario."
+     },
+     "personalities": "Enérgico, Aventurero, Líder nato, Pendenciero, Tímido",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Specks",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Specks",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "durrry",
+     "name": "Durrry",
+     "rarity": "epic",
+     "ability": {
+      "text": "Permite encontrar comida en contenedores y aumenta su curación."
+     },
+     "personalities": "Aventurero, Tímido, Líder nato, Enérgico, Pendenciero",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Durrry",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Durrry",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "fixem",
+     "name": "Fixem",
+     "rarity": "rare",
+     "ability": {
+      "text": "Mejora la salud y la autonomía de los vehículos."
+     },
+     "personalities": "Líder nato, Aventurero, Pendenciero, Enérgico, Tímido",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Fixem",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Fixem",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "dirk",
+     "name": "Dirk",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Proporciona camuflaje temporal al permanecer agachado."
+     },
+     "personalities": "Aventurero, Tímido, Líder nato, Enérgico, Pendenciero",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Dirk",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Dirk",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "stitchup",
+     "name": "Stitchup",
+     "rarity": "rare",
+     "ability": {
+      "text": "Aumenta la curación de los consumibles."
+     },
+     "personalities": "Tímido, Aventurero, Líder nato, Enérgico, Pendenciero",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Stitchup",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Stitchup",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted in tests!",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "nox",
+     "name": "Nox",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Reduce los tiempos de enfriamiento y recarga."
+     },
+     "personalities": "Aventurero, Tímido, Líder nato, Enérgico, Pendenciero",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Nox",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo, Espíritu inicial",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Nox",
+       "rarity": "legendary",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "special",
+       "name": "Nox (Out of Time)",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "maddival",
+     "name": "Maddival",
+     "rarity": "epic",
+     "ability": {
+      "text": "Genera un miniescudo burbuja al romperse el escudo."
+     },
+     "personalities": "Aventurero, Líder nato, Pendenciero, Enérgico, Tímido",
+     "generation": "infinite",
+     "source": "nerfradar-fn-v44-00",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Maddival",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found rarely in Sprite Chests",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "infinito",
+       "name": "Infinite Maddival",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found rarely in Sprite Chests",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-03-04",
+       "source": "fn-api"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch7ms",
+   "label": "Capítulo 7 · Minitemporada",
+   "status": "available",
+   "calendar": [
+    {
+     "id": "barreloffish-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-04",
+     "spirit": "barreloffish",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "peelybones-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-04",
+     "spirit": "peelybones",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "squibbly-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-04",
+     "spirit": "squibbly",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "starlight-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-04",
+     "spirit": "starlight",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "treasurechest-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-04",
+     "spirit": "treasurechest",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "yortmelee-variant-a-llega",
+     "type": "return",
+     "date": "2027-02-18",
+     "spirit": "yortmelee",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "barreloffish-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "barreloffish",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "peelybones-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "peelybones",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "squibbly-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "squibbly",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "starlight-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "starlight",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "treasurechest-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "treasurechest",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "yortmelee-variant-a-sale",
+     "type": "leave",
+     "date": "2027-03-04",
+     "spirit": "yortmelee",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    }
+   ],
+   "spirits": [
+    {
+     "id": "feedjet",
+     "name": "Transponder Snail",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Grants extra resources on pickup, with Teammates who also have this Sprite equipped receiving some extra resources as well! Increased amount of resources received at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Transponder Snail",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "starlight",
+     "name": "Sweet Dreams",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Grants a random item at each level, exploding with Mythic loot at Max Level. Loot value increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Sweet Dreams",
+       "rarity": "mythic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "coinpile",
+     "name": "Plundarrgh",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Opening Chest grants increased pickaxe speed and movement speed. Increased duration with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Plundarrgh",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Plundarrgh",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Plundarrgh",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Plundarrgh",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "rookgecko",
+     "name": "Lil' Uzi Vert Jr.",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Generates a Chug Splash effect when restoring shields. Decreased cooldown with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Lil' Uzi Vert Jr.",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Lil' Uzi Vert Jr.",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Lil' Uzi Vert Jr.",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Lil' Uzi Vert Jr.",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "playmakerbrewery",
+     "name": "Lil' Flacko",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Creates a small shockwave on landing knocking back enemies, also nullifies fall damage. Increased knockback strength with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Lil' Flacko",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Lil' Flacko",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Lil' Flacko",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Lil' Flacko",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "squibbly",
+     "name": "Lil' Squibbly",
+     "rarity": "epic",
+     "ability": {
+      "text": "Fish fishing spots by jumping into them and gain bonus loot. Earn more and better items as you level up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Lil' Squibbly",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Lil' Squibbly",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Lil' Squibbly",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Lil' Squibbly",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "unbotheredfish",
+     "name": "Kelper",
+     "rarity": "epic",
+     "ability": {
+      "text": "Restores health over time when in water. Increased amount of health with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Kelper",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Kelper",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Kelper",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Kelper",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "compass",
+     "name": "Wayfinder",
+     "rarity": "rare",
+     "ability": {
+      "text": "Reveals Sprites nearby and grants more items when opening Buried Chests. Sprite detection radius increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Wayfinder",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Wayfinder",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Wayfinder",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Wayfinder",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "treasuremap",
+     "name": "Exmarks",
+     "rarity": "epic",
+     "ability": {
+      "text": "Reveals Treasure Maps and Wanted Posters. Spawns a Treasure Map at Max Level!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Exmarks",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Exmarks",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Exmarks",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Exmarks",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "barreloffish",
+     "name": "Barry O'Fish",
+     "rarity": "rare",
+     "ability": {
+      "text": "Reduces tactical sprint stamina drain when in water. Gain Slap at max level!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Barry O'Fish",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Barry O'Fish",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Barry O'Fish",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Barry O'Fish",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "treasurechest",
+     "name": "Chester",
+     "rarity": "epic",
+     "ability": {
+      "text": "Grants a chance to spawn extra loot from Treasure Chests and nullifies fall damage. Increased chance of spawning an extra loot item with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Chester",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Chester",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Chester",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Chester",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "parrot",
+     "name": "Re-Pete",
+     "rarity": "rare",
+     "ability": {
+      "text": "Increases reload speed, with a chance that reloading refunds ammo. Reload faster and higher chance of ammo refunds with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Re-Pete",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Re-Pete",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Re-Pete",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Re-Pete",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "peelybones",
+     "name": "Halfpeel'd",
+     "rarity": "rare",
+     "ability": {
+      "text": "Marks eliminations on the map. Effect radius increases with each level up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Halfpeel'd",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Halfpeel'd",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Halfpeel'd",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Halfpeel'd",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-04",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "yortmelee",
+     "name": "Zee",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Grants regenerating Zero Point dash charges. Max charges increase and recharge time decrease with Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Zee",
+       "rarity": "mythic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-02-18",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "daffodilchurn",
+     "name": "Mini Miku",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Grants a Friendship Bubble when emoting with other players. Decreased cooldown with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Mini Miku",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Mini Miku",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Mini Miku",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Mini Miku",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "whitetiger",
+     "name": "Sir Oscar the Second",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Grants increased Pickaxe damage, also gives a temporary speed boost when your Shield breaks. Increased Pickaxe damage and speed boost with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Sir Oscar the Second",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Sir Oscar the Second",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Sir Oscar the Second",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Sir Oscar the Second",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "piratecalamari",
+     "name": "Squiplash",
+     "rarity": "epic",
+     "ability": {
+      "text": "Deploys a Healing Smoke Bomb at low health. Decreased cooldown and increased duration and healing with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Squiplash",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cursed",
+       "name": "Cursed Squiplash",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "jeweled",
+       "name": "Fortune Squiplash",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "liquidgold",
+       "name": "Gold Squiplash",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch7s4",
+   "label": "Capítulo 7 · Temporada 4",
+   "status": "available",
+   "calendar": [
+    {
+     "id": "cosmicthunderdoublejumpsprite-variant-a-llega",
+     "type": "return",
+     "date": "2027-01-08",
+     "spirit": "cosmicthunderdoublejumpsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnerasprite-variant-a-llega",
+     "type": "return",
+     "date": "2027-01-08",
+     "spirit": "winnerasprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnerbsprite-variant-a-llega",
+     "type": "return",
+     "date": "2027-01-08",
+     "spirit": "winnerbsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnercsprite-variant-a-llega",
+     "type": "return",
+     "date": "2027-01-08",
+     "spirit": "winnercsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "cosmicthunderdoublejumpsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-02-04",
+     "spirit": "cosmicthunderdoublejumpsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnerasprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-02-04",
+     "spirit": "winnerasprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnerbsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-02-04",
+     "spirit": "winnerbsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "winnercsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-02-04",
+     "spirit": "winnercsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    }
+   ],
+   "spirits": [
+    {
+     "id": "cosmicthunderdoublejumpsprite",
+     "name": "Jackrabbit Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "(Active - Jump In Air) Double Jump. Cooldown between jumps decreases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Jackrabbit Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "reloadovertimesprite",
+     "name": "Shadow Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Automatically reload unequipped weapons over time. Reloads equipped weapon at max level. Automatic reload gets faster with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Shadow Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "bushrangersprite",
+     "name": "Bush Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Grants a bush on you after a duration, gain a bush on elimination at max level. Time between bush activating decreases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Bush Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Bush Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Bush Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Bush Sprite",
+       "rarity": "rare",
+       "ability": {
+        "text": "Grants a bush on you after a duration, gain a bush on elimination at max level."
+       },
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Bush Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Bush Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Bushranger Sprite",
+       "rarity": "rare",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "narrowfleamonkeysprite",
+     "name": "Tails Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "(Active - Jump In Air) Hover with the help of Tails! Hover speed increased with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Tails Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "killswitchsprite",
+     "name": "Killswitch Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "(Active - Aim In Air) Enter Hangtime with improved accuracy. Accuracy increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Killswitch Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "dwarfsprite",
+     "name": "Adventure Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Upgrades a random item in the player's inventory with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Adventure Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "klombosprite",
+     "name": "Klombo Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Grants random items at each level, only levels up by consuming items. Item quality increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Klombo Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "jonesysprite",
+     "name": "Jonesy Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Recover some health or shields after being damaged after a short duration. Increase amount healed with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Jonesy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "narrowfleasprite",
+     "name": "Sonic Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Gotta Go Fast! Sprint faster with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Sonic Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "crownsprite",
+     "name": "Crown Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Only levels up by winning matches while equipped. Mastery with 1 win.  New variants unlocked after mastering!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Crown Sprite",
+       "rarity": "mythic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "8bitblastersprite",
+     "name": "8-Bit Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Find an 8-Bit Shotgun in your first chest and gain a score multiplier for it."
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master 8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold 8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker 8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter 8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat 8-Bit Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "stormscoutsprite",
+     "name": "Storm Scout Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Applies Overdrive after taking a certain amount of storm damage. Reveals future Storm Circles at max level. Increases Overdrive duration with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Storm Scout Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "improvedslide",
+     "name": "Mega Man Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Slip and slide around with reduced friction while Sliding. Slide farther with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Mega Man Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "overshieldsprite",
+     "name": "Overshield Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Grants overshield, scaling with level."
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Overshield Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "winnerbsprite",
+     "name": "X-Ray Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Periodically mark enemies in an area around you. Mark more often with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat X-Ray Sprite",
+       "rarity": "legendary",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "winnercsprite",
+     "name": "Onigiri Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Applies Overdrive after eating or drinking a Consumable. Overdrive lasts longer with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Onigiri Sprite",
+       "rarity": "rare",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "increasehealssprite",
+     "name": "Morgana Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Increases the effectiveness of healing items. Healing effectiveness increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Morgana Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "bodyslamsprite",
+     "name": "Crash Bandicoot Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "(Active - Jump In Air) Triggers a whirlwind attack, damaging and knocking back nearby enemies. Damage increases and cooldown decreases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Crash Bandicoot Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "winnerasprite",
+     "name": "Pond Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "(Active) - Jump shortly after landing to trigger a Super Jump, if charges are present. Gain charges over time. Super jump strength increases and cooldown decreases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Pond Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "birthdaysprite",
+     "name": "Birthday Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Opening chests has a chance to spawn a piece of cake. Eliminations can spawn cake at max level. Chance to spawn cake increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Birthday Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "ghostdamage",
+     "name": "Blinky Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Grants cloak for a duration when you take damage. Cloak duration increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Blinky Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in the world at nighttime",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "winnerdsprite",
+     "name": "Dumpster Dive Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Food provides bonus healing. Find food when jumping out of hiding props, and a small chance when opening containers. Find better food with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Dumpster Dive Sprite",
+       "rarity": "epic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "increasedmeleesprite",
+     "name": "The Deer Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Melee attacks deal more damage. Melee attack damage increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheatmaster The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat The Deer Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "phasedashsprite",
+     "name": "Spooky Dash Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "(Active - Jump In Air) Spooky Dash lets you phase through some objects. Gain charges over time. Charge cooldown decreases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheat Master Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Spooky Dash Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "healthsiphonsprite",
+     "name": "Vampire Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Recover health when damaging an enemy. Health recovered percent increases with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheatmaster Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Vampire Sprite",
+       "rarity": "legendary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "winneresprite",
+     "name": "Honey Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Chance to spawn bees at the hit location upon dealing damage with a ranged weapon"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheatmaster Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat Honey Sprite",
+       "rarity": "epic",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "cargolyingsprite",
+     "name": "One Wish Willow Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Extract other players equipped Sprites when eliminating them. Push everything away when damaged. Gets upset when removed and marks you on the map"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cheatmaster",
+       "name": "Cheatmaster One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "loothacker",
+       "name": "Loot Hacker One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "reaper",
+       "name": "Bounty Hunter One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "tricktreat",
+       "name": "Trick or Treat One Wish Willow Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch7s3",
+   "label": "Capítulo 7 · Temporada 3",
+   "status": "available",
+   "calendar": [
+    {
+     "id": "ghostsprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-05",
+     "spirit": "ghostsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "peelysprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-05",
+     "spirit": "peelysprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "water-variant-base-llega",
+     "type": "return",
+     "date": "2026-12-05",
+     "spirit": "water",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "airsprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-12",
+     "spirit": "airsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "driftersprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-12",
+     "spirit": "driftersprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "sevensprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-12",
+     "spirit": "sevensprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "zeropointsprite-variant-a-llega",
+     "type": "return",
+     "date": "2026-12-12",
+     "spirit": "zeropointsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "airsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "airsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "driftersprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "driftersprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "ghostsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "ghostsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "peelysprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "peelysprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "sevensprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "sevensprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "water-variant-base-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "water",
+     "variant": "base",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    },
+    {
+     "id": "zeropointsprite-variant-a-sale",
+     "type": "leave",
+     "date": "2027-01-08",
+     "spirit": "zeropointsprite",
+     "variant": "a",
+     "note": "Según FN Api (UTC)",
+     "source": "https://fn-api.cc/"
+    }
+   ],
+   "spirits": [
+    {
+     "id": "llamasprite",
+     "name": "Llama Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Opening ammo boxes has a chance to grant a weapon upgrade. Chance increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Llama Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Llama Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Llama Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Llama Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Llama Sprite",
+       "rarity": "legendary",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "ducksprite",
+     "name": "Duck Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Emoting or Jamming replenishes shields. Increases in power at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Duck Sprite",
+       "rarity": "epic",
+       "obtain": "Found in the vault of a certain business mogul",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Duck Sprite",
+       "rarity": "epic",
+       "obtain": "Found in the vault of a certain business mogul",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Duck Sprite",
+       "rarity": "epic",
+       "obtain": "Found in the vault of a certain business mogul",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Duck Sprite",
+       "rarity": "epic",
+       "obtain": "Found in the vault of a certain business mogul",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Duck Sprite",
+       "rarity": "epic",
+       "obtain": "Found in the vault of a certain business mogul",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "ghostsprite",
+     "name": "Ghost Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Grants cloak for a duration upon reloading. Increases in duration at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Ghost Sprite",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found in the world at nighttime",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Ghost Sprite",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found in the world at nighttime",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Ghost Sprite",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found in the world at nighttime",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Ghost Sprite",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found in the world at nighttime",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Ghost Sprite",
+       "rarity": "epic",
+       "obtain": "Aparece en el mundo · Found in the world at nighttime",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "sleepysprite",
+     "name": "Dream Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Grants a random item at each level, exploding with legendary loot at Max Level. Loot value increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Dream Sprite",
+       "rarity": "legendary",
+       "obtain": "Sometimes found sleeping in the storage crates",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Dream Sprite",
+       "rarity": "legendary",
+       "obtain": "Sometimes found sleeping in the storage crates",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Dream Sprite",
+       "rarity": "legendary",
+       "obtain": "Sometimes found sleeping in the storage crates",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galactic",
+       "name": "Galaxy Dream Sprite",
+       "rarity": "legendary",
+       "obtain": "Sometimes found sleeping in the storage crates",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Dream Sprite",
+       "rarity": "legendary",
+       "obtain": "Sometimes found sleeping in the storage crates",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "kingsprite",
+     "name": "King Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Your Pickaxe deals more damage. Increases in damage at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "King Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy King Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy King Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold King Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil King Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "demonsprite",
+     "name": "Demon Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Siphon some health and shields when you eliminate an opponent. Increases in power at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Demon Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Demon Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Demon Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Demon Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Demon Sprite",
+       "rarity": "epic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "burntpeanut",
+     "name": "Burnt Peanut",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Goop! When eliminating players, you may find more loot. Sometimes mythic! Chance increases at each Level Up: 20% -> 30% -> 40% -> 50% -> 60% chance to find more loot. 10% chance to find Mythic at Max Level!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Burnt Peanut",
+       "rarity": "mythic",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "bosssprite",
+     "name": "Boss Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Grants an increase to your max HP and Shield. Increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Boss Sprite",
+       "rarity": "legendary",
+       "obtain": "Claimed from defeating a powerful adversary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Boss Sprite",
+       "rarity": "legendary",
+       "obtain": "Claimed from defeating a powerful adversary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Boss Sprite",
+       "rarity": "legendary",
+       "obtain": "Claimed from defeating a powerful adversary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Boss Sprite",
+       "rarity": "legendary",
+       "obtain": "Claimed from defeating a powerful adversary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Boss Sprite",
+       "rarity": "legendary",
+       "obtain": "Claimed from defeating a powerful adversary",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "sevensprite",
+     "name": "Seven Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Enemy player foot trails are visible in the world for your Squad. Duration increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Seven Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Seven Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Seven Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Seven Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Seven Sprite",
+       "rarity": "legendary",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "fishysprite",
+     "name": "Fishy Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Swim speed greatly increased. Taking damage also briefly increases movement speed. Increases in power at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Fishy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Fishy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Fishy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Fishy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Fishy Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "soccersprite",
+     "name": "Striker Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Gain the Overdrive effect when you Mantle, Hurdle, or Wall Scramble. Duration increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Striker Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Striker Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Striker Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Striker Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Striker Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "driftersprite",
+     "name": "Aura Sprite",
+     "rarity": "epic",
+     "ability": {
+      "text": "Gain a Shock Rock charge when you deal enough damage to enemies! Required damage decreases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Aura Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Aura Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Aura Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Aura Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Aura Sprite",
+       "rarity": "epic",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "airsprite",
+     "name": "Air Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Increases sprinting speed and sprinting jump height. Also nullifies fall damage. Jump height increased with each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Air Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Air Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Air Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Air Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Air Sprite",
+       "rarity": "rare",
+       "obtain": "Spotted near high and mountainous areas",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "water",
+     "name": "Water Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Replenish shield while in water for you and your nearby Squad! Healing power increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "base",
+       "name": "Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo, Espíritu inicial · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Water Sprite",
+       "rarity": "rare",
+       "obtain": "Aparece en el mundo, Recompensa · Spotted near rivers and beaches",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "pedicureantacidsprite",
+     "name": "Ironmouse Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Regenerate health over time when low. While regenerating, gain Cloak and low gravity! Health regenerated increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Ironmouse Sprite",
+       "rarity": "mythic",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "fossilmealsprite",
+     "name": "Batman Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Grants the ability to deploy the Bat Cape midair! Launch height increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Batman Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "fillergruntsprite",
+     "name": "John Wick Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Knocking players reveals others nearby. Mark duration increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "John Wick Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "cokeparmesansprite",
+     "name": "Vini Jr. Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Sprinting for a short time makes your slide destructive. Slidekicking enemies increases rate of fire and reload speed. Increases in power at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Vini Jr. Sprite",
+       "rarity": "mythic",
+       "obtain": "Found in Relic Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "peelysprite",
+     "name": "Peeky Peely Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Emits a ping for players with rare sprites nearby, but marks you on the map. Ping radius increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Peeky Peely Sprite",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo, Misión · Spotted near high and mountainous areas",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Peeky Peely Sprite",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted near high and mountainous areas",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Peeky Peely Sprite",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted near high and mountainous areas",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Peeky Peely Sprite",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted near high and mountainous areas",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Peeky Peely Sprite",
+       "rarity": "legendary",
+       "obtain": "Aparece en el mundo · Spotted near high and mountainous areas",
+       "stamps": "First Edition Stamp · Victory Royale Stamp",
+       "availability": "available",
+       "availabilityNote": "Según FN Api · sale 2027-01-08",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "companystargazer",
+     "name": "Pollo Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Upon earning an elimination, slowly replenish shield for you and nearby squad members for a duration. Duration increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Pollo Sprite",
+       "rarity": "mythic",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "earthsprite",
+     "name": "Earth Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "You have a chance to find additional rare items when opening chests. Chance increases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Earth Sprite",
+       "rarity": "rare",
+       "obtain": "Found wandering around forests and wooded regions",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "spitfire",
+     "name": "Fire Sprite",
+     "rarity": "rare",
+     "ability": {
+      "text": "Creates a fiery burst when you deal enough damage to an enemy! Required damage decreases at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Fire Sprite",
+       "rarity": "rare",
+       "obtain": "Located near urban areas",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "punksprite",
+     "name": "Punk Sprite",
+     "rarity": "legendary",
+     "ability": {
+      "text": "Gain infinite magazine size while this sprite is max level! Still consumes ammo."
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Punk Sprite",
+       "rarity": "legendary",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Punk Sprite",
+       "rarity": "legendary",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Punk Sprite",
+       "rarity": "legendary",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Punk Sprite",
+       "rarity": "legendary",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Punk Sprite",
+       "rarity": "legendary",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "grimsprite",
+     "name": "Grim Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Players who attack you are marked for a duration. Increases in duration at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Grim Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "retired",
+       "availabilityNote": "En la bóveda según FN Api",
+       "source": "fn-api"
+      }
+     ]
+    },
+    {
+     "id": "zeropointsprite",
+     "name": "Zero Point Sprite",
+     "rarity": "mythic",
+     "ability": {
+      "text": "Spawn a Shield Bubble Jr. when you use a healing item on yourself (excluding splashes and grenades). Increases in duration at each Level Up!"
+     },
+     "source": "fn-api",
+     "variants": [
+      {
+       "variant": "a",
+       "name": "Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "candy",
+       "name": "Gummy Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "cube",
+       "name": "Cube Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "galaxy",
+       "name": "Galaxy Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gem",
+       "name": "Gem Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "gold",
+       "name": "Gold Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "holofoil",
+       "name": "Holofoil Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      },
+      {
+       "variant": "quack",
+       "name": "Quack Zero Point Sprite",
+       "rarity": "mythic",
+       "obtain": "Found rarely in Sprite Chests",
+       "availability": "upcoming",
+       "availabilityNote": "Según FN Api · llega 2026-12-12",
+       "source": "fn-api"
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

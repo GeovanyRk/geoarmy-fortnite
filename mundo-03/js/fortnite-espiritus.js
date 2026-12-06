@@ -67,6 +67,8 @@
     if (typeof ab === 'string') { if (str(ab, 500)) r.ability = { name: '', text: str(ab, 500) }; }
     else if (ab && typeof ab === 'object') { var an = str(ab.name, 60), at = str(ab.text, 500); if (an || at) r.ability = { name: an, text: at }; }
     var ob = str(o.obtain, 500); if (ob) r.obtain = ob;
+    var pe = str(o.personalities, 200); if (pe) r.personalities = pe;   // texto ya redactado por el importador (solo informativo)
+    var stp = str(o.stamps, 200); if (stp) r.stamps = stp;
     var lo = str(o.location, 200); if (lo) r.location = lo;
     if (validDate(o.added)) r.added = o.added;
     if (typeof o.availability === 'string' && AVAIL[o.availability]) r.availability = o.availability;
@@ -411,6 +413,8 @@
     if (i.rarityLabel) out.push({ key: 'rarity', label: 'Rareza', value: i.rarityLabel, color: i.rarityColor || null });
     if (i.ability) out.push({ key: 'ability', label: 'Habilidad', name: i.ability.name, value: i.ability.text });
     if (i.obtain) out.push({ key: 'obtain', label: 'Método de obtención', value: i.obtain });
+    if (i.personalities) out.push({ key: 'personalities', label: 'Personalidades', value: i.personalities });
+    if (i.stamps) out.push({ key: 'stamps', label: 'Sellos', value: i.stamps });
     if (i.location) out.push({ key: 'location', label: 'Ubicación', value: i.location });
     if (i.added) out.push({ key: 'added', label: 'Fecha de incorporación', value: E.formatDate(i.added) });
     if (i.availability) out.push({ key: 'availability', label: 'Disponibilidad', value: AVAIL[i.availability], tone: i.availability, note: i.availabilityNote || '' });
@@ -460,12 +464,12 @@
      normalizeCatalog es tolerante (la página nunca debe romperse); validateCatalog es el CONTRATO: todo lo que descarta en silencio
      aquí es un error o un aviso. opts: { onlySeasons: ['infinite-s1'], imageExists: function (ruta) → true|false|undefined } */
   var KNOWN = {
-    root: ['schema', 'updated', '_comentario', 'legal', 'variants', 'rarities', 'generations', 'sources', 'seasons'],
+    root: ['schema', 'updated', '_comentario', 'legal', 'variants', 'rarities', 'generations', 'sources', 'stamps', 'seasons'],
     source: ['id', 'label', 'url', 'date', 'note'],
     variant: ['id', 'label', 'prefix', 'color', 'order', 'effect', 'source'], rarity: ['id', 'label', 'color'],
     season: ['id', 'label', 'status', 'message', 'imageCredit', 'calendar', 'spirits'], generation: ['id', 'label', 'note', 'current'], calendar: ['id', 'type', 'date', 'spirit', 'variant', 'note', 'source'], credit: ['owner', 'source', 'permission', 'checked'],
-    spirit: ['id', 'name', 'variants', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source'],
-    item: ['variant', 'id', 'name', 'image', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source']
+    spirit: ['id', 'name', 'variants', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source', 'personalities', 'stamps'],
+    item: ['variant', 'id', 'name', 'image', 'rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source', 'personalities', 'stamps']
   };
   E.CATALOG_LIMITS = { itemsPerSeason: 5000 };
   E.validateCatalog = function (raw, opts) {
@@ -584,7 +588,7 @@
   /** Forma canónica para exportar: orden de campos fijo, sin vacíos, sin campos desconocidos (salida estable y revisable en git). */
   E.canonicalCatalog = function (raw) {
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (Array.isArray(v) && !v.length && k !== 'spirits' && k !== 'variants') return; r[k] = v; }); return r; };
-    var info = function (o) { var r = {}; ['rarity', 'ability', 'obtain', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source'].forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (k === 'ability' && typeof v === 'object' && !v.name && !v.text) return; r[k] = v; }); return r; };
+    var info = function (o) { var r = {}; ['rarity', 'ability', 'obtain', 'personalities', 'stamps', 'location', 'added', 'availability', 'availabilityNote', 'generation', 'source'].forEach(function (k) { var v = o[k]; if (v === undefined || v === null || v === '') return; if (k === 'ability' && typeof v === 'object' && !v.name && !v.text) return; r[k] = v; }); return r; };
     var out = { schema: 3 };
     if (raw.updated) out.updated = raw.updated;
     if (raw._comentario) out._comentario = raw._comentario;
@@ -593,6 +597,7 @@
     if ((raw.rarities || []).length) out.rarities = raw.rarities.map(function (r) { return pick(r, KNOWN.rarity); });
     if ((raw.sources || []).length) out.sources = raw.sources.map(function (x) { return pick(x, KNOWN.source); });
     if ((raw.generations || []).length) out.generations = raw.generations.map(function (g) { return pick(g, KNOWN.generation); });
+    if ((raw.stamps || []).length) out.stamps = raw.stamps.map(function (x) { return pick(x, ['id', 'label', 'description']); });
     out.seasons = (raw.seasons || []).map(function (s) {
       var r = pick(s, ['id', 'label', 'status', 'message']);
       if (s.imageCredit && typeof s.imageCredit === 'object') { var c = pick(s.imageCredit, KNOWN.credit); if (Object.keys(c).length) r.imageCredit = c; }

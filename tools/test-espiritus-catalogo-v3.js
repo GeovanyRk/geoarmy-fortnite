@@ -100,8 +100,8 @@ ok('ficha: generación, ubicación, habilidad y obtención solo si existen', () 
   const f = E.itemFacts(E.normalizeCatalog(c).seasons[0].items[0]).map(x => x.key); assert.deepStrictEqual(f, ['variant', 'generation', 'ability', 'obtain', 'location', 'availability']);
   assert.deepStrictEqual(E.itemFacts(E.normalizeCatalog(base()).seasons[0].items[2]).map(x => x.key), ['variant', 'generation', 'availability']);
 });
-ok('catálogo real: 10 espíritus con habilidad y fuente, SIN combinaciones ni datos inventados', () => {
-  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real), s = c.seasons[0];
+ok('catálogo mínimo de reserva (espiritus.fallback.json): 10 espíritus con habilidad y fuente, SIN combinaciones ni datos inventados', () => {
+  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.fallback.json'), 'utf8')), c = E.normalizeCatalog(real), s = c.seasons[0];
   assert.deepStrictEqual(s.pending.map(x => x.name), ['Fin', 'Nox', 'Stitchup', 'Fixem', 'Dirk', 'Maddival', 'Specks', 'Burdie', 'Durrry', 'Cammo']);
   assert.deepStrictEqual(c.variants.map(x => x.label), ['Infinito', 'De vuelta']);
   assert.ok(c.variants.every(v => v.effect && v.source === 'nerfradar-fn-v44-00'));
@@ -112,6 +112,20 @@ ok('catálogo real: 10 espíritus con habilidad y fuente, SIN combinaciones ni d
   assert.deepStrictEqual(E.validateCatalog(real, { onlySeasons: ['infinite-s1'] }).errors, []);
   assert.strictEqual(c.sources.length, 1); assert.ok(/Unvaulted/.test(c.sources[0].note));
   assert.strictEqual(JSON.stringify(E.canonicalCatalog(real)), JSON.stringify(real));      // el JSON publicado es canónico
+});
+ok('catálogo importado de FN Api: 79 familias / 359 combinaciones, sin errores, canónico, con aviso legal y sin imágenes publicadas', () => {
+  const real = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../mundo-03/data/espiritus.json'), 'utf8')), c = E.normalizeCatalog(real);
+  assert.deepStrictEqual(E.validateCatalog(real, {}).errors, []);
+  assert.strictEqual(c.seasons.length, 4); assert.strictEqual(c.seasons.reduce((n, x) => n + x.spirits.length, 0), 79); assert.strictEqual(c.seasons.reduce((n, x) => n + x.items.length, 0), 359);
+  const ids = new Set(); c.seasons.forEach(se => se.spirits.forEach(sp => { assert.ok(!ids.has(se.id + '/' + sp.id), 'espíritu duplicado'); ids.add(se.id + '/' + sp.id); }));
+  const all = real.seasons.flatMap(se => se.spirits.flatMap(x => x.variants.map(v => v))), av = k => all.filter(v => v.availability === k).length;
+  assert.strictEqual(av('available'), 38); assert.strictEqual(av('available') + av('upcoming'), 122);      // las 122 de la temporada actual; 38 habilitadas
+  assert.strictEqual(all.filter(v => v.variant === 'infinito').length, 10, 'variante I = Infinito (no es rareza)');
+  assert.ok(all.some(v => /Out of Time/.test(v.name) && v.availability === 'available'), 'Nox (Out of Time) habilitada');
+  assert.ok(all.every(v => v.source === 'fn-api' && v.rarity), 'cada tarjeta con fuente y rareza del proveedor');
+  assert.ok(real.legal && /no oficial|not affiliated|FN Api/i.test(JSON.stringify(real.legal)), 'aviso y atribución');
+  assert.ok(!/https?:\/\/[^"]*\.(png|jpe?g|webp)/i.test(JSON.stringify(real)), 'no se publican URL de imágenes del proveedor');
+  assert.strictEqual(JSON.stringify(E.canonicalCatalog(real)), JSON.stringify(real));
 });
 ok('fuentes: una referencia a una fuente no declarada es error y se descarta; la ficha muestra la fuente', () => {
   const c = base(); c.sources = [{ id: 'src1', label: 'Fuente uno', url: 'https://example.com/x', date: '2026-12-05' }];
