@@ -612,7 +612,14 @@
       .catch(function () { S.catalog = null; showError(); });
   }
 
+  /* Aviso oficial de Epic (Fan Content Policy 1.10) en inglés: debe estar siempre en la página. Si la vista entregada no lo trae (versiones anteriores del HTML), se añade aquí. */
+  function ensureEpicNotice() {
+    var es = $('m3fEsLegal'); if (!es || $('m3fEsLegalEn') || !es.parentNode) return;
+    var p = document.createElement('p'); p.className = 'm3f-fineprint'; p.id = 'm3fEsLegalEn'; p.lang = 'en'; p.textContent = E.EPIC_NOTICE_EN;
+    es.parentNode.insertBefore(p, es.nextSibling);
+  }
   function init() {
+    ensureEpicNotice();
     rules(); bindTools();
     $('m3fEsSeasons').addEventListener('keydown', onSeasonKeys);
     window.addEventListener('hashchange', function () {

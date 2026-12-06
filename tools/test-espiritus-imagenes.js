@@ -18,6 +18,8 @@ ok(/id="m3fEsLegal" lang="es">[^<]*Epic Games, Inc[^<]*no oficial|id="m3fEsLegal
 ok(!/hidden/.test(mm[0]) && html.indexOf('m3fEsLegalEn') > html.indexOf('m3fEsLegal"'), 'el aviso en inglés va justo después del español y no está oculto');
 const share = fs.readFileSync(path.join(m3, 'js/espiritus-share.js'), 'utf8');
 ok(/E\.EPIC_NOTICE_EN/.test(share) && /footH = 134/.test(share), 'la imagen para compartir lleva el aviso oficial en inglés');
+const page = fs.readFileSync(path.join(m3, 'js/espiritus.js'), 'utf8');
+ok(/function ensureEpicNotice\(\)/.test(page) && /E\.EPIC_NOTICE_EN/.test(page) && /ensureEpicNotice\(\);\n/.test(page), 'el script de la página asegura el aviso oficial en inglés aunque la vista entregada sea anterior');
 const cat = JSON.parse(fs.readFileSync(path.join(m3, 'data/espiritus.json'), 'utf8'));
 const ids = []; cat.seasons.forEach((s) => s.spirits.forEach((sp) => sp.variants.forEach((v) => ids.push(sp.id + '-' + v.variant))));
 ok(ids.length === 359 && new Set(ids).size === 359, '359 combinaciones únicas en el catálogo');
