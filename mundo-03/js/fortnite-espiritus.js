@@ -40,6 +40,8 @@
 
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max || 200) : ''; }
   /* Ruta pública de una imagen del catálogo. En el sitio normal las rutas son relativas; en la vista protegida OWNER (iframe aislado) se define window.GAF_ASSET_BASE con la URL absoluta. */
+  /* Aviso oficial exigido por la Fan Content Policy de Epic (cláusula 1.10). Debe mostrarse tal cual, en inglés; el aviso en español va aparte. */
+  E.EPIC_NOTICE_EN = 'Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.';
   E.assetUrl = function (path) { return path ? String((typeof window !== 'undefined' && window.GAF_ASSET_BASE) || '') + path : path; };
   E.normText = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
 

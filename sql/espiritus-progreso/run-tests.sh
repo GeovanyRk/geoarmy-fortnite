@@ -61,5 +61,10 @@ psql -v ON_ERROR_STOP=1 -q -d "$DB7" -c "create table public.profiles (id uuid p
 psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 006_espiritus_candado_owner.sql
 psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 007_espiritus_catalogo_proveedor.sql
 (sed '/^insert into spirit_collection_private.catalog values/,$d' test/01_tests.sql; cat test/06_members.sql; sed -n '1,/^do \$\$/p' test/07_candado.sql | sed '$d'; cat test/08_catalogo.sql) | psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB7"
+# Interruptor de imágenes (009) sobre la misma base: se aplica tras las pruebas de 007, se prueba, se revierte y se comprueba que 007 sigue igual
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 009_espiritus_interruptor_imagenes.sql
+psql -v ON_ERROR_STOP=1 -q -t -A -d "$DB7" -f test/09_imagenes.sql
+psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 009_espiritus_interruptor_imagenes.rollback.sql
+psql -q -t -A -d "$DB7" -c "select case when not exists (select 1 from information_schema.columns where table_schema='spirit_collection_private' and table_name='access_config' and column_name like 'images%') and to_regprocedure('public.spirit_images_set_v1(boolean)') is null and to_regprocedure('public.spirit_catalog_v1()') is not null and not (pg_get_functiondef('public.spirit_catalog_v1()'::regprocedure) like '%images%') and (select count(*) from spirit_collection_private.catalog) = 7 then 'reversión 009 OK' else 'FALLO reversión 009' end" | tee /dev/stderr | grep -q 'reversión 009 OK'
 psql -v ON_ERROR_STOP=1 -q -d "$DB7" -f 007_espiritus_catalogo_proveedor.rollback.sql
 psql -q -t -A -d "$DB7" -c "select case when to_regclass('spirit_collection_private.catalog_versions') is null and to_regprocedure('public.spirit_catalog_v1()') is null and (select count(*) from spirit_collection_private.catalog) = 7 then 'reversión 007 OK (la lista de escritura se conserva)' else 'REVERSIÓN 007 INCOMPLETA' end"
