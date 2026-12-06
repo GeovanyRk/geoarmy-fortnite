@@ -32,3 +32,10 @@ PGHOST=/ruta/socket-test PGPORT=55438 PGUSER=postgres PGDATABASE=postgres ./run-
 ```
 
 Ejecutar los comandos solo contra el laboratorio. Esta suite crea bases desechables y las elimina al finalizar. La paridad compara las reglas que comparten el simulador y SQL. La suite HTTP comprueba por separado la cuota y la vinculación del JWT.
+
+
+## 007 y 008 — catálogo del proveedor (2026-12-05)
+- `007_espiritus_catalogo_proveedor.sql` (+ `.rollback.sql`): tablas `catalog_versions` y `catalog_import_log`, funciones `spirit_catalog_import_begin_v1`, `spirit_catalog_import_fail_v1`, `spirit_catalog_store_v1` (solo `service_role`), `spirit_catalog_v1` (miembros, con el candado de 006) y `spirit_catalog_status_v1` (solo OWNER). **Aditiva: sin TRUNCATE, sin tocar progreso.** La lista de escritura solo crece; un catálogo que retiraría combinaciones se rechaza entero. La reversión no toca la lista de escritura ni el progreso.
+- `008_espiritus_catalogo_clave_importacion.sql` (+ rollback): secreto aleatorio en Vault y `spirit_catalog_import_key_ok_v1` (solo `service_role`) para la tarea programada.
+- Pruebas: `run-tests.sh` (007) y `test/08_catalogo.sql`; 008 se probó con Vault simulado.
+- La tarea programada (pg_cron `espiritus-catalogo-fnapi`) se creó con `cron.schedule` en producción; no es parte de ningún archivo de migración.
