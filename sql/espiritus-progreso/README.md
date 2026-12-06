@@ -39,3 +39,8 @@ Ejecutar los comandos solo contra el laboratorio. Esta suite crea bases desechab
 - `008_espiritus_catalogo_clave_importacion.sql` (+ rollback): secreto aleatorio en Vault y `spirit_catalog_import_key_ok_v1` (solo `service_role`) para la tarea programada.
 - Pruebas: `run-tests.sh` (007) y `test/08_catalogo.sql`; 008 se probó con Vault simulado.
 - La tarea programada (pg_cron `espiritus-catalogo-fnapi`) se creó con `cron.schedule` en producción; no es parte de ningún archivo de migración.
+
+## 009 — interruptor central de imágenes (2026-12-05)
+- `009_espiritus_interruptor_imagenes.sql` (+ rollback): columnas `images_enabled` (por defecto `false`) e `images_updated_at` en `access_config`; `spirit_catalog_v1()` devuelve además `images: {enabled}`; `spirit_images_set_v1(boolean)` (solo OWNER). Aditiva: no toca progreso, lista de escritura ni catálogo.
+- Apagar ya: `update spirit_collection_private.access_config set images_enabled = false, images_updated_at = now();`
+- Pruebas: `test/09_imagenes.sql` (19) dentro de `run-tests.sh`, con reversión comprobada.
